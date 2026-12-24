@@ -16,7 +16,7 @@ const g={pos:new V3(),vel:new V3(),q:new Q(),w:new V3(),m:525,ctl:{p:0,r:0,y:0,b
 const st={on:false,tug:true,gl:true,ten:0,tenG:0,peak:0,phase:'slack',t:0,ev:[],up:0,upG:0,snag:-1,off:[0,0],rel:null,wings:0,wag:0,lapse:0,strN:0};
 const say=(k,v)=>st.ev.push([k,v,S.t]);
 const rnd=(()=>{let s=1;const f=()=>(s=(s*16807)%2147483647)/2147483647;f.seed=v=>{s=v%2147483646+1;for(let i=0;i<5;i++)f();};return f;})();
-const hookT=new V3(),hookG=new V3(),ext=[{r:hookT,F:new V3()}],tmp=new V3(),tmp2=new V3();
+const hookT=new V3(),hookG=new V3(),ext=[{r:hookT,F:new V3()},{r:new V3(),F:new V3()}],TOWCD=.355,tmp=new V3(),tmp2=new V3();
 let trail=[],trT=0,wT=0,per={h:0,d:0,vy:0,dv:0,phi:0},wan={h:0,d:0,th:0,td:0,t:0},ph0=0,I_h=0,rock={},wagl={},bias=[0,0],lap=null,react=null,sepT=0,goal=null,slackT=0,outT=0,liftAv=0,srch=0,relAgl=0;
 const L=()=>O.len/N;
 function hooks(){hookT.set(0,-.02,5.05).sub(sim.AC.cg);hookG.set(...GL.hook[O.hook]);}
@@ -37,7 +37,7 @@ function place(gap=.82){
  trail=[];for(let i=60;i>=0;i--)trail.push([S.pos.x-f.x*i*2,S.pos.y,S.pos.z-f.z*i*2,Math.atan2(f.x,-f.z),0,0,-1e3]);trT=0;
  per={h:0,d:0,vy:0,dv:0,phi:0};wan={h:0,d:0,th:0,td:0,t:0};I_h=0;rock={};wagl={};lap=null;react=null;sepT=0;goal=null;slackT=0;outT=0;liftAv=0;relAgl=0;
  rnd.seed(1+Math.floor((O.seed??Math.random())*2e9));st.lapAt=O.lapse?150+rnd()*200:null;st.brakeAt=O.brakes?40+rnd()*110:null;st.isStuck=!!O.stuck;st.stuckSaid=0;
- S.ext=ext;S.cht=S.cht||0;}
+ S.ext=ext;loss=0;ext[1].F.set(0,0,0);S.cht=S.cht||0;}
 const relief=(x,z)=>sim.relief(x,z);
 // ---------- rope: a chain of weights on springs, run eight times inside each physics step ----------
 const a0=new V3(),a1=new V3(),v0=new V3(),v1=new V3(),F0=new V3(),FN=new V3(),wind=new V3();
@@ -179,7 +179,11 @@ function engine(dt){const oat=sim.CFG.temp-.0065*S.pos.y,E=sim.AC.E;if(!S.cht)S.
  const v=Math.hypot(S.tel.ias||0,8+10*w*(S.thrEff||0)),cool=.0055*Math.pow(v/33,.35),heat=.0055*(24+195*Math.pow(p,.8))*(on?1:0),d=heat-cool*(S.cht-oat);S.cht+=d*dt;st.dT=(st.dT||0)+(d*60-(st.dT||0))*Math.min(1,dt/2.5);
  const fast=Math.max(0,-st.dT-CHT.cool);if(S.cht>110&&fast>0){S.shock=(S.shock||0)+fast*dt/60;st.shockNow=1;}else st.shockNow=0;if(S.cht>CHT.max)S.cook=(S.cook||0)+(S.cht-CHT.max)*dt/60;st.chtMax=Math.max(st.chtMax||0,S.cht);
  const wear=(S.shock||0)/45+(S.cook||0)/25;S.pk=PK*(wear>1?Math.max(.72,1-.14*Math.min(2,wear-.4)):1);if(wear>1&&!S.cracked){S.cracked=1;say('crack',0);}st.wear=wear;}
-function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);pilot(dt);glider(dt);signals(dt);launch(dt);after();}
+// ---------- tow loss: with rope and glider alone the tug climbs about 700 fpm, against a measured 500 or so.
+// The difference is put back as drag on the tug (N per (m/s)^2), only while a glider is being towed in the air.
+let loss=0;
+function towLoss(dt){const on=st.tug&&st.gl&&!st.rel&&!st.ropeGone&&!S.onGround&&!O.dead&&S.tel.agl>3;loss=cl(loss+(on?dt/4:-dt/2),0,1);const V=S.vel.length();ext[1].F.copy(S.vel).multiplyScalar(V>1?-TOWCD*loss*(S.tel.ias||0)**2/V:0);}
+function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);towLoss(dt);pilot(dt);glider(dt);signals(dt);launch(dt);after();}
 return{O,SKILL,ROPE,GL,CHT,g,st,P,U,N,place,step,release,stuck,off(){st.on=false;S.ext=null;},trk:()=>trk,lap:()=>lap};
 }
 //TOW-END
