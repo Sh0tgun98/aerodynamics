@@ -7,10 +7,12 @@ Fly a Piper Pawnee glider tug. One hosted file: `index.html` (three.js r128 come
 - `./towval.sh` (`-v` for figures): rope, dead weight, glide, tow, climb, heat, rough air, upset, signals, soaring, fence.
 - `node fulltow.js`: a scripted pilot flies the whole job, tow to stop, in five winds.
 - `node pagetow.js <free|t1|t4|t5|t6> [phone|small|land]`: the same inside the real page, with screenshots `pt_*.png`. Look at them.
+- `node trafval.js`: released gliders as traffic, eight weather and field cases plus the tug. `node pagetraf.js [phone|small|land]`: four tows running in the page, handover, replay, launch hold.
 - `node mt.js`: opens every menu tab at four sizes. ERR or OVERFLOW is a failure. Run it after any page change.
 
 ## Files
 - `tow.js`: rope, glider, glider pilot, signals, lift for the glider, engine temperature. `tow.step(dt)` runs once before each `sim.step(dt)`; its forces reach the tug through `S.ext`.
+- `traffic.js`: gliders after release. The rigid-body glider in `tow.js` is handed over 45 s after release (or at the next start) to a lighter point model; `tow.st.ent` links the two until the next tow. `S.tb` carries thermal time across `sim.place`, which resets `S.t`. `TR.step(dt)` runs after `TW.step(dt)`. Lessons and a change of field clear the sky.
 - `tugpage.js`: glider, rope and signaller drawing, mirror, calls, score card. `debrief.js`: lessons `t1` to `t7`, replay (records the glider and rope).
 - `phys2.js`: the original physics, plus `S.ext`, `S.pk` (engine wear), `CFG.ridge` (hill lift), `CFG.soar` (thermal spacing).
 - `towbot.js`, `fulltow.js`: scripted pilots for tests only.

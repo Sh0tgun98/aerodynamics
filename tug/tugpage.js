@@ -19,13 +19,26 @@ const glO=new THREE.Group();scene.add(glO);glO.visible=false;const GP={};
  const h=slab([[-1.55,-4.95],[-.4,-4.8],[.4,-4.8],[1.55,-4.95],[1.55,-5.35],[0,-5.45],[-1.55,-5.35]],W_,.05);h.rotation.x=-Math.PI/2;h.position.y=1.5;
  for(const [z,q] of[[.18,.2],[-1.85,.14]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(q,q,.1,12),mat.tyre);c.rotation.z=Math.PI/2;c.position.set(0,z>0?-.6:-.6,z);glO.add(c);}
  glO.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
+// ---- gliders you have already launched
+const TR=createTraffic(THREE,sim,TW),trO=[];trafClear=()=>{TR.clear();S.tb=0;};for(const b of GP.br)b.name='brk';
+const trCopy=()=>{const g=glO.clone();g.visible=false;g.br=[];g.traverse(o=>{if(o.name==='brk')g.br.push(o);});scene.add(g);trO.push(g);return g;};
+// a new start: whatever was flying stays up, and thermal time runs on so their lift does not jump
+function trafKeep(les){const g=GLD;if(les||LES||W.trf==='0'){TR.clear();S.tb=0;TR.O.on=0;return;}TR.O.on=1;
+ if(TST.on&&TST.rel&&!TST.gl&&!TST.ent&&!TST.noHand&&!g.crashed&&!g.onG&&g.agl>15)TR.adopt(g);TST.ent=null;S.tb=TR.L.length?(S.tb||0)+S.t:0;TR.tidy();}
+const trafRec=()=>{const a=new Float32Array(TR.L.length*8);TR.L.forEach((e,i)=>a.set([e.pos.x,e.pos.y,e.pos.z,e.q.x,e.q.y,e.q.z,e.q.w,TST.ent===e&&towOn()?0:e.br>.15?2:1],i*8));return a;};
+function trafDraw(){const a=DB?DB.tr||[]:null,n=DB?a.length/8:TR.L.length;for(let i=0;i<Math.max(n,trO.length);i++){const g=trO[i]||trCopy();let on=i<n,b=0;if(on&&DB){const k=i*8;on=a[k+7]>0;b=a[k+7]>1;g.position.set(a[k],a[k+1],a[k+2]);g.quaternion.set(a[k+3],a[k+4],a[k+5],a[k+6]);}else if(on){const e=TR.L[i];on=!(TST.ent===e&&towOn());b=e.br>.15;g.position.copy(e.pos);g.quaternion.copy(e.q);}g.visible=on;for(const q of g.br)q.visible=b;}}
+const trWhere=e=>{const d=Math.round((e.pos.y-S.pos.y)*3.281/100)*100;return[`${TR.clock(e)} o'clock`,Math.abs(d)<100?'same height':`${Math.abs(d)} ft ${d>0?'above':'below'}`];};let trPend=null;
+function trafWatch(){for(const [k,e] of TR.ev.splice(0)){if(S.crashed)continue;const w=trWhere(e);if(k==='near'){trPend=null;say(`<em>Traffic, ${w[0]}!</em><small>${w[1]}. Gliders have right of way.</small>`,4);buzz([40,40,40]);}else if(k==='down'&&e.d<6000)trPend=[S.t,`<em>"${e.id}, downwind, landing beside the strip."</em><small>${w[0]}, ${w[1]}</small>`];}
+ if(trPend&&capT<=0){if(S.t-trPend[0]<15)say(trPend[1],5);trPend=null;}
+ if(TSC&&TST.on&&TST.phase==='slack'&&TST.hold&&!TSC.hold){TSC.hold=1;say('<em>Wait. Glider landing.</em><small>All out comes when it has stopped.</small>',5);}}
+function trafHud(){const e=TR.near.e;if(!e||TR.near.d>3000||S.onGround||DB)return;const d=Math.round((e.pos.y-S.pos.y)*3.281/100)*100;$('tw').textContent=`${TR.clock(e)} o'clock ${d?(d>0?'▲':'▼')+Math.abs(d)+(cam.aspect<.8?'':' ft'):'level'}`;$('tw').className=TR.near.d<500&&Math.abs(d)<400?'c':'';}
 // ---- the rope, and its two rings
 const ropeG=new THREE.BufferGeometry(),RN=TW.N+1,ropeP=new Float32Array(RN*6),ropeM=new THREE.MeshBasicMaterial({color:0xf2d37a,side:THREE.DoubleSide});ropeG.setAttribute('position',new THREE.BufferAttribute(ropeP,3));{const I=[];for(let i=0;i<RN-1;i++)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);ropeG.setIndex(I);}
 const ropeO=new THREE.Mesh(ropeG,ropeM);ropeO.frustumCulled=false;ropeO.visible=false;scene.add(ropeO);
 function drawRope(P,c){const a=new THREE.Vector3(),b=new THREE.Vector3(),v=new THREE.Vector3();for(let i=0;i<RN;i++){const j=Math.min(i,RN-2)*3;a.set(P[j+3]-P[j],P[j+4]-P[j+1],P[j+5]-P[j+2]);b.set(P[i*3],P[i*3+1],P[i*3+2]);v.copy(c.position).sub(b);const w=.012+v.length()*.0009;a.cross(v).normalize().multiplyScalar(w);ropeP.set([b.x-a.x,b.y-a.y,b.z-a.z,b.x+a.x,b.y+a.y,b.z+a.z],i*6);}ropeG.attributes.position.needsUpdate=true;}
 // ---- the person giving the signals, ahead and to the left where the tug pilot can see them
 const sig=new THREE.Group();scene.add(sig);sig.visible=false;{const V=M(0xff8a1f),J=M(0x2b4b6b);box(.42,.62,.26,V,0,1.15,0,sig);box(.16,.85,.18,J,-.12,.42,0,sig);box(.16,.85,.18,J,.12,.42,0,sig);const h=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,1),mat.skin||M(0xd9a27c));h.position.y=1.62;sig.add(h);sig.arm=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.27,1.42,0);box(.11,.66,.11,V,0,-.32,0,a);box(.2,.2,.03,mat.mark,0,-.72,0,a);sig.add(a);return a;});sig.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
-function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=sig.arm;a.rotation.set(0,0,0);b.rotation.set(0,0,0);if(p==='slack')b.rotation.z=.35+.45*Math.sin(t*3.4);else if(p==='roll'&&S.t<TST.t0+7)b.rotation.z=Math.PI+.5*Math.sin(t*4.4);} // low swing: take up slack. High swing: all out
+function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=sig.arm;a.rotation.set(0,0,0);b.rotation.set(0,0,0);if(p==='slack'&&TST.hold)b.rotation.z=Math.PI;else if(p==='slack')b.rotation.z=.35+.45*Math.sin(t*3.4);else if(p==='roll'&&S.t<TST.t0+7)b.rotation.z=Math.PI+.5*Math.sin(t*4.4);} // low swing: take up slack. High swing: all out
 // ---- mirror
 const mirRT=new THREE.WebGLRenderTarget(isTouch?288:420,isTouch?112:160),mirC=new THREE.PerspectiveCamera(17,2.6,.5,9000),mirS=new THREE.Scene(),mirO=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const mirQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mirRT.texture,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));mirS.add(mirQ);mirQ.scale.x=-1;let mirK=0,mirOn=false;
@@ -39,7 +52,7 @@ function towPlace(keep){if(!keep){S.cht=0;S.shock=S.cook=0;S.cracked=0;S.pk=1;}e
  const sg=sim.rev()?1:-1,z0=S.pos.z,z1=z0+sg*(sim.fld().far?55:50);S.pos.y+=relief(0,z1)-relief(0,z0);S.pos.z=z1;TW.place(.84);S.ctl.brL=S.ctl.brR=0;
  sig.visible=true;const x=-13*(sg<0?1:-1),z=z1+sg*24;sig.position.set(x,relief(x,z),z);sig.rotation.y=sg<0?0:Math.PI;}
 // short final after a tow: the glider has gone and the rope is trailing
-function trailPlace(){TSC=newTS();TW.place(.9);TW.release('gl','done');TST.rel.t=-99;TST.phase='tow';TST.ev.length=0;GLD.pos.set(S.pos.x+900,S.pos.y+500,S.pos.z-900);GLD.vel.set(20,0,-10);GLD.onG=false;const v=S.vel.clone().normalize(),h=new THREE.Vector3(0,-.02,5.05).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);
+function trailPlace(){TSC=newTS();TW.place(.9);TW.release('gl','done');TST.rel.t=-99;TST.noHand=1;TST.phase='tow';TST.ev.length=0;GLD.pos.set(S.pos.x+900,S.pos.y+500,S.pos.z-900);GLD.vel.set(20,0,-10);GLD.onG=false;const v=S.vel.clone().normalize(),h=new THREE.Vector3(0,-.02,5.05).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);
  for(let i=0;i<RN;i++){const s=i*TO.len/TW.N;TW.P[i*3]=h.x-v.x*s*.95;TW.P[i*3+1]=h.y-v.y*s*.95-s*.29;TW.P[i*3+2]=h.z-v.z*s*.95;TW.U[i*3]=S.vel.x;TW.U[i*3+1]=S.vel.y;TW.U[i*3+2]=S.vel.z;}
  sig.visible=false;if(!S.cht)S.cht=150;}
 function dropRope(){if(!towOn()||S.crashed||DB)return;if(!TST.tug){say('Rope already gone.',1.5);return;}const live=TST.gl&&!TST.rel;if(TW.release('tug','you let go')){buzz([30]);if(TSC){TSC.shed=live&&TST.up>12?2:1;if(live&&TST.up>12)TSC.resp=S.t-TSC.upT;}}}
@@ -70,14 +83,15 @@ function towCard(A){if(!TSC||!TSC.t0||scn!=='tow')return null;const r=TSC.rel,o=
   const d=Math.hypot(r.x,r.z+350),lim=r.agl*18;add('Within gliding range of home',`${(d/1000).toFixed(1)} km`,1-(d-lim*.6)/(lim*.4),6,'Too far out. If the lift dies, the glider cannot get back.');add('Turned left, away from the glider',TSC.dir<0?'yes':TSC.dir>0?'turned right':'no turn',TSC.dir<0?1:TSC.dir>0?0:.6,4,'The glider clears to the right, so you go left.');}
  const w=TST.wear||0;add('Engine looked after',S.cracked?'cracked a cylinder':w>.6?'cooled too fast':`peak ${Math.round(TST.chtMax)}°`,1-w*.9,14,`Ease the power back over 15 s, then hold about 2,300 rpm down. Keep the cooling under ${TW.CHT.cool}° a minute.`);
  if(TSC.stop&&!dr){const t=TSC.stop-TSC.t0,par=(TO.target*3.281/700+4.2)*60;add('Turnaround',mm(t),1-(t-par)/(par*.7),8,`About ${mm(par)} is good for this height.`);}
+ if(TR.st.min<1e8&&!dr)add('Clear of other gliders',`${Math.round(TR.st.min)} m`,1-(200-TR.st.min)/180,8,'Gliders have right of way. Look out on the climb and the way down, and pass well behind them.');
  add('Rope clear of the fence',TSC.fence?'caught it':'yes',TSC.fence?0:1,6,'The rope end hangs 40 to 60 ft below you. Cross the fence high.');
  if(A)add('Landing',A.landed&&!A.crash?`${A.score}`:'no',A.landed&&!A.crash?A.score/100:0,20);
  let s=0,n=0;for(const q of o){s+=q.k*q.w;n+=q.w;}let tot=Math.round(s/n*100);if(GLD.crashed||A&&A.crash)tot=Math.min(tot,20);return{o,tot,rel:r,gain:r?FT(r.gmax-r.h):0};}
 // ---- per frame
 function towDraw(dt){const on=towOn();glO.visible=on&&(scn==='tow'||GLD.pos.distanceTo(S.pos)<4000);if(on){if(!DB){glO.position.copy(GLD.pos);glO.quaternion.copy(GLD.q);}GP.rud.rotation.y=-GLD.ctl.y*.45;const g=clamp(GLD.vel.length()/30,0,1)*.02;GP.wing[0].rotation.z=-(3+g*60)*D;GP.wing[1].rotation.z=(3+g*60)*D;for(const b of GP.br)b.visible=GLD.ctl.br>.15;if(camMode===4&&!DB)glO.visible=false;}
- ropeO.visible=on&&!TST.ropeGone;if(ropeO.visible)drawRope(DB&&DB.rope||TW.P,cam);if(!on)sig.visible=false;sigPose();}
+ ropeO.visible=on&&!TST.ropeGone;if(ropeO.visible)drawRope(DB&&DB.rope||TW.P,cam);if(!on)sig.visible=false;sigPose();trafDraw();}
 function towHud(){const c=S.cht||0,r=TST.dT||0,e=$('h-cht');if(!TST.on){$('h-tow').textContent='';}else if(TST.tug&&TST.gl&&!TST.rel)$('h-tow').textContent=`rope ${Math.round(TST.ten/10)} daN`;
  else if(TST.tug){let lo=1e9;for(let i=0;i<RN;i++)lo=Math.min(lo,TW.P[i*3+1]-relief(TW.P[i*3],TW.P[i*3+2]));$('h-tow').textContent=S.onGround?'rope on':`rope end ${Math.max(0,Math.round(lo*3.281/5)*5)} ft`;}else $('h-tow').textContent='rope gone';
  e.textContent=`CHT ${Math.round(c)}° ${r<-1?'▼':r>1?'▲':''}${Math.abs(Math.round(r))}/min`;e.className=-r>TW.CHT.cool||c>TW.CHT.max?'bad':-r>TW.CHT.cool*.75||c>TW.CHT.warn?'warn':'';
- $('rel').hidden=!(TST.on&&TST.tug);const d=TST.on&&TST.up>12&&TST.ten>900&&S.tel.agl>8;$('rel').classList.toggle('hot',!!d);$('tailw').className=d?'on':'';}
+ $('rel').hidden=!(TST.on&&TST.tug);const d=TST.on&&TST.up>12&&TST.ten>900&&S.tel.agl>8;$('rel').classList.toggle('hot',!!d);$('tailw').className=d?'on':'';trafHud();}
 const nextTow=()=>{closeDeb();towN++;start('tow',LES?1:0,1);};

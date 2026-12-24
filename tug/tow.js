@@ -33,7 +33,7 @@ function place(gap=.82){
  const b=glPt(new V3()),sx=-f.z,sz=f.x,d=a.distanceTo(b),snake=w=>{let l=0,p=0;for(let i=1;i<=N;i++){const q=Math.sin(i/N*Math.PI*3)*w;l+=Math.hypot(d/N,q-p);p=q;}return l;};let wob=0;while(wob<20&&snake(wob)<O.len*.985)wob+=.1; // enough snake to use up the spare rope
  for(let i=0;i<=N;i++){const k=i/N,s=Math.sin(k*Math.PI*3)*wob,x=a.x+(b.x-a.x)*k+sx*s,z=a.z+(b.z-a.z)*k+sz*s;P[i*3]=x;P[i*3+2]=z;P[i*3+1]=i&&i<N?relief(x,z)+.02:i?b.y:a.y;U[i*3]=U[i*3+1]=U[i*3+2]=0;}
  nm.fill(ROPE.mu*L());nm[0]=nm[N]=ROPE.mu*L()/2+ROPE.ring;
- Object.assign(st,{on:true,tug:true,gl:true,ten:0,tenG:0,peak:0,phase:'slack',t:0,ev:[],up:0,upG:0,snag:-1,rel:null,wings:0,wag:0,lapse:0,off:[0,0],strN:0,brk:0,ropeGone:0});
+ Object.assign(st,{on:true,tug:true,gl:true,ten:0,tenG:0,peak:0,phase:'slack',t:0,ev:[],up:0,upG:0,snag:-1,rel:null,wings:0,wag:0,lapse:0,off:[0,0],strN:0,brk:0,ropeGone:0,ent:null,noHand:0,hold:0});
  trail=[];for(let i=60;i>=0;i--)trail.push([S.pos.x-f.x*i*2,S.pos.y,S.pos.z-f.z*i*2,Math.atan2(f.x,-f.z),0,0,-1e3]);trT=0;
  per={h:0,d:0,vy:0,dv:0,phi:0};wan={h:0,d:0,th:0,td:0,t:0};I_h=0;rock={};wagl={};lap=null;react=null;sepT=0;goal=null;slackT=0;outT=0;liftAv=0;relAgl=0;
  rnd.seed(1+Math.floor((O.seed??Math.random())*2e9));st.lapAt=O.lapse?150+rnd()*200:null;st.brakeAt=O.brakes?40+rnd()*110:null;st.isStuck=!!O.stuck;st.stuckSaid=0;
@@ -163,7 +163,7 @@ function stuck(){if(st.phase!=='stuck'){st.phase='stuck';st.stuckSaid=S.t;say('s
 function launch(dt){st.t+=dt;const ds=tugPt(a0).distanceTo(glPt(a1));st.gap=ds;
  if(st.phase==='slack'){if(S.thr>.6&&S.tel.gs>1&&!st.early&&ds<O.len*.97){st.early=1;}
   if(ds>O.len*.985&&st.ten>70){if(!st.took){st.took=1;st.snatch=Math.hypot(S.vel.x-g.vel.x,S.vel.z-g.vel.z);say('taut',st.snatch);}slackT+=dt;}
-  if(slackT>.5||g.vel.length()>1.5){st.phase='roll';st.t0=S.t;say('allout',0);}return;}
+  if(slackT>.5&&!st.hold||g.vel.length()>(st.hold?4:1.5)){st.phase='roll';st.t0=S.t;if(st.hold)st.early=1;say('allout',0);}return;}
  if(st.phase==='roll'){if(!g.onG&&!st.gup&&g.agl>.4){st.gup=S.t;say('gup',0);}if(S.tel.agl>15){st.phase='tow';say('climb',0);}return;}
  if(st.phase==='tow'||st.phase==='stuck'){liftAv+=(g.wind.y-liftAv)*Math.min(1,dt/4);st.liftAv=liftAv;
   if(st.brakeAt&&g.agl>st.brakeAt){st.brakeAt=null;st.brk=1;say('brk',0);}
@@ -183,8 +183,8 @@ function engine(dt){const oat=sim.CFG.temp-.0065*S.pos.y,E=sim.AC.E;if(!S.cht)S.
 // The difference is put back as drag on the tug (N per (m/s)^2), only while a glider is being towed in the air.
 let loss=0;
 function towLoss(dt){const on=st.tug&&st.gl&&!st.rel&&!st.ropeGone&&!S.onGround&&!O.dead&&S.tel.agl>3;loss=cl(loss+(on?dt/4:-dt/2),0,1);const V=S.vel.length();ext[1].F.copy(S.vel).multiplyScalar(V>1?-TOWCD*loss*(S.tel.ias||0)**2/V:0);}
-function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);towLoss(dt);pilot(dt);glider(dt);signals(dt);launch(dt);after();}
-return{O,SKILL,ROPE,GL,CHT,g,st,P,U,N,place,step,release,stuck,off(){st.on=false;S.ext=null;},trk:()=>trk,lap:()=>lap};
+function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);towLoss(dt);if(!st.ent){pilot(dt);glider(dt);}signals(dt);launch(dt);after();}
+return{O,SKILL,ROPE,GL,CHT,g,st,P,U,N,place,step,release,stuck,off(){st.on=false;st.ent=null;S.ext=null;},trk:()=>trk,lap:()=>lap};
 }
 //TOW-END
 if(typeof module!=='undefined')module.exports=createTow;

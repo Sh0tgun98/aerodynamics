@@ -14,7 +14,7 @@ Most were read through a search engine's extracts, not the full documents. Check
 | Signals | rudder waggle: check airbrakes. Wing rock: release now. Glider out left, rocking: cannot release | Gliding NZ MOAP (AL 52, December 2026) section 2-10, ISM, AC 2-03, AC 2-09 | same |
 | Upset | up to 400 ft to recover | BGA | 120 ft and still diving when held for 20 s |
 
-**Estimated:** rope stretch and damping, glider stability and inertia, the glider pilot, heating and cooling rates, the extra drag on tow, cylinder damage, thermal spacing, hill lift.
+**Estimated:** rope stretch and damping, glider stability and inertia, the glider pilot, how released gliders soar and fly the circuit, their full airbrake (about 6.5 to 1), heating and cooling rates, the extra drag on tow, cylinder damage, thermal spacing, hill lift.
 
 **Confirmed from the Gliding NZ Manual of Approved Procedures (MOAP, AL 52, 10 December 2026):**
 - Section 2-10, 4.4: after release the glider normally turns right and the tug left.

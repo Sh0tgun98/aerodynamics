@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
 #ballw{position:relative;width:70px;height:14px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
 #ballw::before,#ballw::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.5)}#ballw::before{left:28px}#ballw::after{left:38px}
 #ball{position:absolute;top:1px;left:29px;width:10px;height:10px;border-radius:50%;background:#111}
-#tw{padding:1px 7px;border-radius:8px;background:rgba(123,224,138,.2)}#tw.c{background:rgba(255,210,74,.3)}
+#tw{white-space:nowrap;padding:1px 7px;border-radius:8px;background:rgba(123,224,138,.2)}#tw.c{background:rgba(255,210,74,.3)}
 #gearb{grid-column:1/3;display:flex;gap:4px;margin-top:4px;align-items:flex-end;height:22px}
 #gearb i{flex:1;background:var(--ok);border-radius:3px 3px 0 0;height:0;opacity:.85}
 #h-cht.warn{color:var(--warn)}#h-cht.bad{color:#fff;background:#b3202f;border-radius:6px;padding:0 6px}
@@ -186,6 +186,7 @@ button.small{min-height:40px;margin:4px 0 8px}
   <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height asked for"></div>
   <div class="seg" id="g-gp" role="radiogroup" aria-label="Glider pilot"></div>
   <div class="seg" id="g-surp" role="radiogroup" aria-label="Surprises"></div>
+  <div class="seg" id="g-trf" role="radiogroup" aria-label="Released gliders"></div>
   <details id="ropeset"><summary><span>Rope and hook</span><span id="rp-s" style="margin-left:auto;font-weight:600;opacity:.8"></span></summary>
   <div class="seg" id="g-link" role="radiogroup" aria-label="Weak link"></div>
   <div class="seg" id="g-hook" role="radiogroup" aria-label="Glider hook"></div>
@@ -304,6 +305,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><b>Signals.</b> Rock your wings: release now. Waggle the rudder: check your airbrakes. A glider out to your left rocking its wings cannot release.</li>
     <li><b>After release.</b> See it go in the mirror, then turn left. Ease the power back to about 2,300 rpm over 15 s. Idle at speed cools the engine too fast.</li>
     <li><b>Upset.</b> If the glider climbs high and your tail comes up, drop the rope at once. Full back stick will not hold it.</li>
+    <li><b>Traffic.</b> Gliders you launch stay up, then come home to land beside the strip. The green box shows the nearest: clock direction, and how far above or below. They have right of way.</li>
     <li><b>Landing.</b> The rope end hangs 40 to 60 ft below you. Cross the fence high.</li>
    </ul>
   </details>
@@ -312,6 +314,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Rope: 55 m, eleven pieces with stretch, damping, weight and air drag, worked out 1,920 times a second. It pulls at the tailpost. Length and weak link follow Gliding NZ guidance (50 m or more, 300 to 500 daN). Stretch and damping are estimates.</li>
     <li>Glider: sized on the ASK 21. Span, wing area, weights, stall, best glide (34 at 48.5 kt) and least sink (0.65 m/s) are published. Its stability, control power and inertia are estimates.</li>
     <li>Glider pilot: follows the path you have already flown, just above your wake, with a reaction delay, some wander and the odd lapse. All of that is estimated.</li>
+    <li>Released gliders: after 45 seconds each becomes a simpler model, with the same drag, weight and moving air but no stall or gust upset. They soar for 15 to 35 minutes, or until the lift runs out. How they look out, share thermals and fly the circuit is my estimate, and so is full airbrake, about 6.5 to 1. The most in the air is five, then the oldest comes home.</li>
     <li>Upset: nothing is scripted except the glider pilot's lapse. The rope does the rest, so a good weak link or a quick release can save you, and a belly hook makes it faster.</li>
     <li>Climb: two up, about 500 fpm, set to match what a Swedish club measured with a Pawnee and a two-up ASK 21. The glider and rope alone did not slow it enough, so extra drag on tow is added to fit. Flown light it matches a club's timed 1 min 25 s to 2,000 ft within 3 s.</li>
     <li>Engine temperature: aims for the 200 °C a Pawnee club sees on tow and its 260 °C limit, and Lycoming's 50 °F (28 °C) a minute cooling limit. The heating and cooling rates between those are estimates. So is the cylinder damage: some engineers doubt shock cooling matters much at all.</li>
@@ -596,9 +599,9 @@ function wake(p,U,ux,uz,out){
 // --- thermals: one per 650 m cell, drifting with the wind, pulsing, capped at 1300 m, with weak sink between them
 const hash=(i,j,k)=>{const s=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return s-Math.floor(s);};
 const CELL=650,ZI=1300;
-function cellAt(i,j,t){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t;return{x:(i+0.2+0.6*hash(i,j,1))*CELL-Math.sin(d)*off,z:(j+0.2+0.6*hash(i,j,2))*CELL+Math.cos(d)*off,
+function cellAt(i,j,t){t+=S.tb||0;const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t;return{x:(i+0.2+0.6*hash(i,j,1))*CELL-Math.sin(d)*off,z:(j+0.2+0.6*hash(i,j,2))*CELL+Math.cos(d)*off,
  R:(55+55*hash(i,j,3))*(CFG.soar?1.55:1),s:(CFG.soar?hash(i,j,7)<.5?.12:1.75:1)*(0.45+0.75*hash(i,j,4))*(0.72+0.28*Math.sin(t*0.013*(1+hash(i,j,5))+6.28*hash(i,j,6)))};}
-function cellsNear(x,z,t,n){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t,ci=Math.floor((x+Math.sin(d)*off)/CELL),cj=Math.floor((z-Math.cos(d)*off)/CELL),o=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)o.push(cellAt(ci+i,cj+j,t));return o;}
+function cellsNear(x,z,t,n){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*(t+(S.tb||0)),ci=Math.floor((x+Math.sin(d)*off)/CELL),cj=Math.floor((z-Math.cos(d)*off)/CELL),o=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)o.push(cellAt(ci+i,cj+j,t));return o;}
 let near=[],mt={w:0,tu:0},nearT=-1;
 // slope lift, lee sink with rotor, and standing wave downwind of the big hills when it blows hard enough
 function mountainAir(p){
@@ -1002,7 +1005,7 @@ function place(gap=.82){
  const b=glPt(new V3()),sx=-f.z,sz=f.x,d=a.distanceTo(b),snake=w=>{let l=0,p=0;for(let i=1;i<=N;i++){const q=Math.sin(i/N*Math.PI*3)*w;l+=Math.hypot(d/N,q-p);p=q;}return l;};let wob=0;while(wob<20&&snake(wob)<O.len*.985)wob+=.1; // enough snake to use up the spare rope
  for(let i=0;i<=N;i++){const k=i/N,s=Math.sin(k*Math.PI*3)*wob,x=a.x+(b.x-a.x)*k+sx*s,z=a.z+(b.z-a.z)*k+sz*s;P[i*3]=x;P[i*3+2]=z;P[i*3+1]=i&&i<N?relief(x,z)+.02:i?b.y:a.y;U[i*3]=U[i*3+1]=U[i*3+2]=0;}
  nm.fill(ROPE.mu*L());nm[0]=nm[N]=ROPE.mu*L()/2+ROPE.ring;
- Object.assign(st,{on:true,tug:true,gl:true,ten:0,tenG:0,peak:0,phase:'slack',t:0,ev:[],up:0,upG:0,snag:-1,rel:null,wings:0,wag:0,lapse:0,off:[0,0],strN:0,brk:0,ropeGone:0});
+ Object.assign(st,{on:true,tug:true,gl:true,ten:0,tenG:0,peak:0,phase:'slack',t:0,ev:[],up:0,upG:0,snag:-1,rel:null,wings:0,wag:0,lapse:0,off:[0,0],strN:0,brk:0,ropeGone:0,ent:null,noHand:0,hold:0});
  trail=[];for(let i=60;i>=0;i--)trail.push([S.pos.x-f.x*i*2,S.pos.y,S.pos.z-f.z*i*2,Math.atan2(f.x,-f.z),0,0,-1e3]);trT=0;
  per={h:0,d:0,vy:0,dv:0,phi:0};wan={h:0,d:0,th:0,td:0,t:0};I_h=0;rock={};wagl={};lap=null;react=null;sepT=0;goal=null;slackT=0;outT=0;liftAv=0;relAgl=0;
  rnd.seed(1+Math.floor((O.seed??Math.random())*2e9));st.lapAt=O.lapse?150+rnd()*200:null;st.brakeAt=O.brakes?40+rnd()*110:null;st.isStuck=!!O.stuck;st.stuckSaid=0;
@@ -1132,7 +1135,7 @@ function stuck(){if(st.phase!=='stuck'){st.phase='stuck';st.stuckSaid=S.t;say('s
 function launch(dt){st.t+=dt;const ds=tugPt(a0).distanceTo(glPt(a1));st.gap=ds;
  if(st.phase==='slack'){if(S.thr>.6&&S.tel.gs>1&&!st.early&&ds<O.len*.97){st.early=1;}
   if(ds>O.len*.985&&st.ten>70){if(!st.took){st.took=1;st.snatch=Math.hypot(S.vel.x-g.vel.x,S.vel.z-g.vel.z);say('taut',st.snatch);}slackT+=dt;}
-  if(slackT>.5||g.vel.length()>1.5){st.phase='roll';st.t0=S.t;say('allout',0);}return;}
+  if(slackT>.5&&!st.hold||g.vel.length()>(st.hold?4:1.5)){st.phase='roll';st.t0=S.t;if(st.hold)st.early=1;say('allout',0);}return;}
  if(st.phase==='roll'){if(!g.onG&&!st.gup&&g.agl>.4){st.gup=S.t;say('gup',0);}if(S.tel.agl>15){st.phase='tow';say('climb',0);}return;}
  if(st.phase==='tow'||st.phase==='stuck'){liftAv+=(g.wind.y-liftAv)*Math.min(1,dt/4);st.liftAv=liftAv;
   if(st.brakeAt&&g.agl>st.brakeAt){st.brakeAt=null;st.brk=1;say('brk',0);}
@@ -1152,8 +1155,83 @@ function engine(dt){const oat=sim.CFG.temp-.0065*S.pos.y,E=sim.AC.E;if(!S.cht)S.
 // The difference is put back as drag on the tug (N per (m/s)^2), only while a glider is being towed in the air.
 let loss=0;
 function towLoss(dt){const on=st.tug&&st.gl&&!st.rel&&!st.ropeGone&&!S.onGround&&!O.dead&&S.tel.agl>3;loss=cl(loss+(on?dt/4:-dt/2),0,1);const V=S.vel.length();ext[1].F.copy(S.vel).multiplyScalar(V>1?-TOWCD*loss*(S.tel.ias||0)**2/V:0);}
-function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);towLoss(dt);pilot(dt);glider(dt);signals(dt);launch(dt);after();}
-return{O,SKILL,ROPE,GL,CHT,g,st,P,U,N,place,step,release,stuck,off(){st.on=false;S.ext=null;},trk:()=>trk,lap:()=>lap};
+function step(dt){engine(dt);if(!st.on||sim.CFG.plane!=='paw')return;hooks();rope(dt);towLoss(dt);if(!st.ent){pilot(dt);glider(dt);}signals(dt);launch(dt);after();}
+return{O,SKILL,ROPE,GL,CHT,g,st,P,U,N,place,step,release,stuck,off(){st.on=false;st.ent=null;S.ext=null;},trk:()=>trk,lap:()=>lap};
+}
+//TRAFFIC-START
+// Released gliders that stay up as traffic: they soar, keep clear, come home, fly a circuit and land beside the strip. No page code, so it runs in Node.
+// Each is a point with an ASK 21's drag, bank limits and energy, in the same moving air as the tug. Call step(dt) once after every tow.step(dt).
+function createTraffic(T,sim,tow){
+const V3=T.Vector3,Q=T.Quaternion,S=sim.S,GL=tow.GL,D=Math.PI/180,G0=9.81,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const O={max:5,on:1,hand:45,stay:[900,2100]}; // most in the air, handover s after release, how long each one means to stay up, s
+const L=[],ev=[],near={d:1e9,e:null},IDS=['Lima Kilo','Victor Papa','Hotel Mike','Romeo Tango','Golf November','Uniform Sierra','Papa Bravo','X-ray India'];let nid=0,al=null,alT=0;const st={hold:0,min:1e9};
+const say=(k,e)=>ev.push([k,e,S.t]),up=e=>e.st!=='parked'&&e.st!=='fall',rnd=Math.random;
+// where they land: a line beside the strip, clear of a tug on the centreline
+function line(){const F=sim.fld(),sg=sim.rev()?1:-1,x=F.far?-21:28,z0=sg<0?0:-F.L;return{x,sx:Math.sign(x),sg,h0:sg<0?0:Math.PI,zt:z0+sg*115,mid:-F.L/2};}
+function adopt(g,o={}){const sig=Math.sqrt(S.sig||1),e={id:IDS[nid++%IDS.length],pos:g.pos.clone(),vel:g.vel.clone(),q:g.q.clone(),m:g.m,V:Math.max(19,(g.ias||24)/sig),hdg:g.hdg||0,bank:g.bank||0,pitch:g.pitch||0,phi:g.bank||0,Vd:0,Vt:24,br:0,brT:0,st:'soar',leg:0,t:0,left:o.left??O.stay[0]+rnd()*(O.stay[1]-O.stay[0]),k:0,srch:0,cell:null,agl:g.agl||0,w:new V3(),far:0};
+ L.push(e);const f=L.filter(up);if(f.length>O.max)f[0].left=0;return e;}
+function clear(){L.length=0;ev.length=0;st.hold=0;st.min=1e9;tow.st.ent=null;}
+const turned=()=>{const g=sim.rev()?1:-1;if(st.sg&&g!==st.sg)for(const e of L)if(e.st==='circuit'&&!e.roll){e.st='home';e.leg=0;}st.sg=g;};
+// next launch: gliders on the ground have been wheeled away, wrecks are gone
+function tidy(){for(let i=L.length-1;i>=0;i--)if(!up(L[i]))L.splice(i,1);st.min=1e9;st.hold=0;ev.length=0;al=null;turned();}
+const toPt=(e,x,z)=>wrap(Math.atan2(x-e.pos.x,-(z-e.pos.z))-Math.atan2(e.vel.x,-e.vel.z))/D;
+const err=(e,want)=>wrap(want-Math.atan2(e.vel.x,-e.vel.z))/D;
+function think(e,h){const P=e.pos,c=line(),gy=sim.relief(P.x,P.z),fy=sim.relief(c.x,c.zt),H=P.y-.8-fy,dh=Math.hypot(P.x-c.x,P.z-c.mid);e.agl=P.y-.8-gy;let phi=0,Vt=24,br=0;
+ const w=S.wind.therm||0;
+ if(e.st==='soar'){
+  if(e.left<=0||H<dh/20+235){e.st='home';e.leg=0;e.cell=null;}
+  else{if((e.srch-=h)<=0){e.srch=2;let b=null,bs=.1;if(w)for(const q of sim.cellsNear(P.x,P.z,S.t,1)){const d=Math.hypot(q.x-P.x,q.z-P.z),hd=Math.hypot(q.x-c.x,q.z-c.mid);
+      if(H-d/24<hd/20+250||hd>5000)continue;const same=e.cell&&Math.hypot(q.x-e.cell.x,q.z-e.cell.z)<60;if(same&&e.full)continue;const s=q.s*Math.exp(-d/800)*Math.exp(-hd/6000)*(same?1.5:1);if(s>bs){bs=s;b=q;}}
+     if(b&&e.cell&&e.full&&Math.hypot(b.x-e.cell.x,b.z-e.cell.z)>60)e.full=0;if(b||!e.full)e.cell=b;}
+   if(P.y-gy>sim.ZI*.88)e.full=1;
+   const q=e.cell;if(q&&!e.full){const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz),r=62;if(d>r*2.2){phi=cl(toPt(e,q.x,q.z)*1.3,-32,32);Vt=27;}else{const tang=Math.atan2(dx,-dz)-Math.PI/2+cl((d-r)/r,-.6,.9);phi=cl(37+wrap(tang-e.hdg)/D*.9,-10,48);Vt=23.5;}}
+   else{const a=(e.t*.012+L.indexOf(e)*1.7),x=c.x+Math.cos(a)*1100,z=c.mid+Math.sin(a)*1100;phi=cl(toPt(e,x,z)*1.2,-28,28);Vt=e.full?28:24;}}}
+ if(e.st==='home'){const kx=c.x+c.sx*420,kz=c.mid,d=Math.hypot(P.x-kx,P.z-kz),busy=L.some(o=>o!==e&&o.st==='circuit');Vt=27;
+  if(H>270&&d<1500)br=cl((H-250)/150,0,.9);
+  if(d<260&&H<275&&!(busy&&H>190)||H<165){e.st='circuit';e.leg=1;say('down',e);}
+  else phi=d<260?30:cl(toPt(e,kx,kz)*1.3,-35,35);}
+ if(e.st==='circuit'){const a=(P.z-c.zt)*-c.sg,lat=Math.abs(P.x-c.x),U=S.wind.spd?Math.max(0,-(e.w.z*c.sg)):0,k=.075*27/Math.max(12,27-U),lx=c.x+c.sx*420;Vt=(e.leg===3?26:28)+U*.35;
+  if(e.leg===1){phi=cl(err(e,c.h0+Math.PI-c.sg*Math.atan((P.x-lx)/170))*1.3,-32,32);if(a>300&&(a+lat)*k>=H-4||a>1100||H<75){e.leg=2;const used=L.filter(o=>o!==e&&(o.st==='parked'||o.slot!==undefined)).map(o=>o.slot);e.slot=0;while(used.includes(e.slot)&&e.slot<5)e.slot++;}}
+  else if(e.leg===2){phi=cl(err(e,c.sx>0?-Math.PI/2:Math.PI/2)*1.4,-35,35);if(lat<125+Math.max(0,Math.abs(e.vel.x)-26)*7||P.x*c.sx<c.x*c.sx){e.leg=3;say('final',e);}}
+  if(e.leg===3){const lim=H<12?6:H<40?15:35;phi=cl(err(e,c.h0+c.sg*Math.atan((P.x-c.x)/(H<40?90:120)))*1.5,-lim,lim);}
+  if(e.leg===1&&H>175)br=cl((H-175)/60,0,.8);
+  if(e.leg>1){br=cl((H-(Math.max(0,a-90)+(e.leg===2?lat:0))*k-3)*.07+.5,0,1);}
+  if(e.leg===3&&e.agl<6)br=Math.max(.3,Math.min(br,.6));}
+ // keep clear: gliders give each other room, and shy off the tug when it is close at the same height
+ if(e.st!=='circuit'){const see=(p,R,dy)=>{const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d>R||Math.abs(p.y-P.y)>dy||d<1)return;const b=wrap(Math.atan2(dx,-dz)-e.hdg)/D;if(R>200){if(Math.abs(b)<110)phi=b>0?-40:40;}else if(Math.abs(b)<100){phi=phi>8?phi-18:b>0?-25:35;Vt+=1.5;}};
+  for(const o of L)if(o!==e&&up(o))see(o.pos,130,45);if(!tow.st.ent&&tow.st.on&&!tow.g.onG)see(tow.g.pos,220,60);if(!S.onGround&&!S.crashed)see(S.pos,320,60);}
+ // ground coming up ahead
+ if(e.st!=='circuit'){const f=9,x=P.x+e.vel.x*f,z=P.z+e.vel.z*f;if(sim.relief(x,z)>P.y-70)phi=toPt(e,c.x,c.mid)>0?42:-42;}
+ e.phi=phi;e.Vt=Vt;e.brT=br;}
+// drag and sink at this speed, bank and airbrake, from the same polar as the glider on the rope
+function sinkOf(e,sg){const n=1/Math.max(.5,Math.cos(e.bank*D)),q=.612*sg*e.V*e.V*GL.S,W=e.m*G0,CL=n*W/q,CD=GL.CD0+GL.k*CL*CL+.085*e.br;e.CL=CL;return q*CD/W*e.V;}
+function fly(e,dt,i){
+ if(e.st==='parked')return;const P=e.pos,sg=S.sig||1;e.t+=dt;e.left-=dt;
+ if(e.st==='fall'){e.vel.y=Math.max(-45,e.vel.y-G0*dt);e.bank+=140*dt;e.pitch=Math.max(-70,e.pitch-40*dt);P.addScaledVector(e.vel,dt);const y=sim.relief(P.x,P.z);if(P.y<y+.3){P.y=y+.3;e.vel.set(0,0,0);e.st='parked';e.wreck=1;}return;}
+ if(e.roll){const c=line(),fx=Math.sin(e.hdg),fz=-Math.cos(e.hdg),go=Math.max(1,(e.zs-P.z)*c.sg);e.hdg=wrap(e.hdg+cl(wrap(c.h0+c.sg*cl((P.x-c.x)*.04,-.15,.15)-e.hdg),-.25,.25)*Math.min(1,e.V/6)*dt*2);e.V=Math.max(0,e.V-cl(e.V*e.V/2/go,.35,3)*dt);P.x+=fx*e.V*dt;P.z+=fz*e.V*dt;P.y=sim.relief(P.x,P.z)+.8;e.agl=0;e.bank+=((e.V<3?8:0)-e.bank)*dt;e.pitch+=(1-e.pitch)*dt;e.vel.set(fx*e.V,0,fz*e.V);if(e.V<.4){e.st='parked';e.roll=0;e.vel.set(0,0,0);say('landed',e);}return;}
+ if((e.k-=dt)<=0){e.k=.05;e.w.copy(sim.windAt(P,S.t+(i+5)*1e-7));think(e,.05);}
+ e.bank+=cl((e.phi-e.bank)*1.6,-24,24)*dt;e.br+=cl(e.brT-e.br,-.7*dt,.7*dt);
+ const low=e.st==='circuit'&&e.leg===3&&e.agl<5;let vy;
+ if(low){e.V=Math.max(18.5,e.V-(.6+e.br*.7)*dt);vy=-Math.max(.4,e.agl*.32);}
+ else{e.Vd=cl((e.Vt-e.V)/3,-1.2,1.2);e.V+=e.Vd*dt;vy=e.w.y-sinkOf(e,sg)-e.V*e.Vd/G0;}
+ e.vel.y+=(vy-e.vel.y)*Math.min(1,dt/(low?.35:.7));e.hdg=wrap(e.hdg+G0*Math.tan(e.bank*D)/e.V*dt);
+ const u=Math.min(1,dt/.5);e.vel.x+=(Math.sin(e.hdg)*e.V+e.w.x-e.vel.x)*u;e.vel.z+=(-Math.cos(e.hdg)*e.V+e.w.z-e.vel.z)*u;P.addScaledVector(e.vel,dt);
+ e.pitch+=((Math.asin(cl((e.vel.y-e.w.y)/e.V,-.5,.5))+((e.CL||.7)-GL.CL0)/GL.CLa)/D-e.pitch)*Math.min(1,dt*2);
+ const gy=sim.relief(P.x,P.z)+.8;e.agl=P.y-gy;
+ if(P.y<=gy){P.y=gy;const c=line();if(e.st==='circuit'&&e.leg===3){e.roll=1;e.zs=c.zt+c.sg*(330-42*(e.slot||0));say('down2',e);}else{e.st='parked';e.vel.set(0,0,0);e.out=1;say('out',e);}}}
+const qy=new Q(),qx=new Q(),qz=new Q(),X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1),v=new V3(),qi=new Q();
+const pose=e=>e.q.copy(qy.setFromAxisAngle(Y,-e.hdg)).multiply(qx.setFromAxisAngle(X,e.pitch*D)).multiply(qz.setFromAxisAngle(Z,-e.bank*D));
+const clock=e=>{const b=wrap(Math.atan2(e.pos.x-S.pos.x,-(e.pos.z-S.pos.z))-(S.tel.hdg||0)*D)/D;return(Math.round(b/30)+11)%12+1;};
+function step(dt){const ts=tow.st,g=tow.g;
+ if(O.on&&ts.on&&ts.rel&&!ts.gl&&!ts.ent&&!ts.noHand&&!g.crashed&&!g.onG&&S.t-ts.rel.t>O.hand)ts.ent=adopt(g);
+ if(!L.length){near.e=null;near.d=1e9;ts.hold=0;return;}
+ let nd=1e9,ne=null,hold=0;for(let i=0;i<L.length;i++){const e=L[i];fly(e,dt,i);pose(e);const d=e.pos.distanceTo(S.pos);e.d=d;
+  if(up(e)){if(d<nd&&Math.abs(e.pos.y-S.pos.y)<400){nd=d;ne=e;}if(!S.onGround&&!e.roll)st.min=Math.min(st.min,d);if(e.st==='circuit'&&e.leg===3)hold=1;}
+  if(d<16&&!S.crashed&&e.st!=='fall'){v.copy(S.pos).sub(e.pos).applyQuaternion(qi.copy(e.q).invert());if(Math.abs(v.x)<12.5&&Math.abs(v.y)<1.6&&Math.abs(v.z)<4.5){S.crashed='Hit a glider';if(!S.dmg.wing&&e.vel.distanceTo(S.vel)>10){v.copy(e.pos).sub(S.pos).applyQuaternion(qi.copy(S.q).invert());S.dmg.wing=v.x<0?-1:1;S.dmg.ev.push(['torn',0]);}if(e.agl>2)e.st='fall';}}}
+ near.d=nd;near.e=ne;ts.hold=st.hold=hold;if(ts.ent){const e=ts.ent;g.pos.copy(e.pos);g.vel.copy(e.vel);g.q.copy(e.q);g.ctl.br=e.br;g.ctl.y=0;g.agl=e.agl;g.wind.copy(e.w);g.onG=!!e.roll||e.st==='parked';}
+ // a warning when one will pass close in the next 20 s
+ if((alT-=dt)<=0){alT=.25;if(al&&S.t>al.t+14)al=null;if(!al&&!S.onGround&&S.tel.agl>25)for(const e of L){if(!up(e)||e.roll||e.d>1100)continue;v.copy(e.pos).sub(S.pos);const x=e.vel.x-S.vel.x,y=e.vel.y-S.vel.y,z=e.vel.z-S.vel.z,vv=x*x+y*y+z*z||1,t=cl(-(v.x*x+v.y*y+v.z*z)/vv,0,20);if(Math.hypot(v.x+x*t,v.z+z*t)<110&&Math.abs(v.y+y*t)<45){al={t:S.t};say('near',e);break;}}}}
+return{O,L,ev,near,st,up,adopt,clear,tidy,step,clock,line};
 }
 
 </script>
@@ -1364,6 +1442,7 @@ function fieldScene(id){
  g.add(B,H);B.frustumCulled=H.frustumCulled=false;return FG[id]=g;}
 let setWr=null;
 function applyField(){
+ trafClear();
  const F=sim.setField(),fr=!!F.far,hl=!!F.hill||fr,id=CFG.field;for(const k in FG)FG[k].visible=false;
  ground0.visible=patch.visible=!hl;ground1.visible=hillLand.visible=hl&&!fr;midFields.visible=!hl;oldLand.visible=ti.visible=ki.visible=!fr;scene.fog.near=fr?4000:600;scene.fog.far=fr?62000:9500;cam.far=fr?80000:14000;cam.updateProjectionMatrix();
  $('g-rwy').hidden=!F.t20;if(setWr)setWr();
@@ -1995,7 +2074,7 @@ function input(dt){
 
 let wildWas=0,laV=6,shk=0,paused=true,scn='takeoff',snap=true,camMode=0;
 // ---------- settings: aircraft, loading, conditions, tuning ----------
-const CFG=sim.CFG,TUNE=sim.TUNE,TUNE0={...TUNE},W={spd:6,dir:30,gst:0.15,therm:3,vol:70,mute:0,tgt:2000,gp:'club',surp:'0',link:400,hook:'nose'};
+let trafClear=()=>{};const CFG=sim.CFG,TUNE=sim.TUNE,TUNE0={...TUNE},W={spd:6,dir:30,gst:0.15,therm:3,vol:70,mute:0,tgt:2000,gp:'club',surp:'0',trf:'1',link:400,hook:'nose'};
 try{const sv=JSON.parse(localStorage.getItem('tug-cfg1')||'{}');Object.assign(CFG,sv.cfg||{});Object.assign(TUNE,sv.tune||{});Object.assign(W,sv.w||{});}catch(e){}
 const save=()=>{try{localStorage.setItem('tug-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
 function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>`<button role="radio" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
@@ -2028,6 +2107,7 @@ const rpS=()=>$('rp-s').textContent=(W.link>600?'no weak link':W.link+' daN')+',
 const tseg=(id,k,o,num,f)=>seg(id,o,()=>W[k],v=>{W[k]=num?+v:v;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});rpS();save();});rpS();
 tseg('g-tgt','tgt',[['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
 tseg('g-gp','gp',[['instr','Instructor','glued on'],['club','Club pilot','the odd wobble'],['early','Early solo','watch the mirror']]);
+tseg('g-trf','trf',[['1','Gliders stay up','they become traffic'],['0','Empty sky','just the one on tow']],0,()=>{if(W.trf==='0')trafClear();});
 tseg('g-surp','surp',[['0','No surprises','a normal tow'],['1','Surprises','anything might happen']]);
 tseg('g-link','link',[['300','300 daN','light'],['400','400 daN','usual'],['500','500 daN','top of the range'],['1000','None','not legal']],1);
 tseg('g-hook','hook',[['nose','Nose hook','right'],['belly','Belly hook','winch hook']]);
@@ -2170,13 +2250,26 @@ const glO=new THREE.Group();scene.add(glO);glO.visible=false;const GP={};
  const h=slab([[-1.55,-4.95],[-.4,-4.8],[.4,-4.8],[1.55,-4.95],[1.55,-5.35],[0,-5.45],[-1.55,-5.35]],W_,.05);h.rotation.x=-Math.PI/2;h.position.y=1.5;
  for(const [z,q] of[[.18,.2],[-1.85,.14]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(q,q,.1,12),mat.tyre);c.rotation.z=Math.PI/2;c.position.set(0,z>0?-.6:-.6,z);glO.add(c);}
  glO.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
+// ---- gliders you have already launched
+const TR=createTraffic(THREE,sim,TW),trO=[];trafClear=()=>{TR.clear();S.tb=0;};for(const b of GP.br)b.name='brk';
+const trCopy=()=>{const g=glO.clone();g.visible=false;g.br=[];g.traverse(o=>{if(o.name==='brk')g.br.push(o);});scene.add(g);trO.push(g);return g;};
+// a new start: whatever was flying stays up, and thermal time runs on so their lift does not jump
+function trafKeep(les){const g=GLD;if(les||LES||W.trf==='0'){TR.clear();S.tb=0;TR.O.on=0;return;}TR.O.on=1;
+ if(TST.on&&TST.rel&&!TST.gl&&!TST.ent&&!TST.noHand&&!g.crashed&&!g.onG&&g.agl>15)TR.adopt(g);TST.ent=null;S.tb=TR.L.length?(S.tb||0)+S.t:0;TR.tidy();}
+const trafRec=()=>{const a=new Float32Array(TR.L.length*8);TR.L.forEach((e,i)=>a.set([e.pos.x,e.pos.y,e.pos.z,e.q.x,e.q.y,e.q.z,e.q.w,TST.ent===e&&towOn()?0:e.br>.15?2:1],i*8));return a;};
+function trafDraw(){const a=DB?DB.tr||[]:null,n=DB?a.length/8:TR.L.length;for(let i=0;i<Math.max(n,trO.length);i++){const g=trO[i]||trCopy();let on=i<n,b=0;if(on&&DB){const k=i*8;on=a[k+7]>0;b=a[k+7]>1;g.position.set(a[k],a[k+1],a[k+2]);g.quaternion.set(a[k+3],a[k+4],a[k+5],a[k+6]);}else if(on){const e=TR.L[i];on=!(TST.ent===e&&towOn());b=e.br>.15;g.position.copy(e.pos);g.quaternion.copy(e.q);}g.visible=on;for(const q of g.br)q.visible=b;}}
+const trWhere=e=>{const d=Math.round((e.pos.y-S.pos.y)*3.281/100)*100;return[`${TR.clock(e)} o'clock`,Math.abs(d)<100?'same height':`${Math.abs(d)} ft ${d>0?'above':'below'}`];};let trPend=null;
+function trafWatch(){for(const [k,e] of TR.ev.splice(0)){if(S.crashed)continue;const w=trWhere(e);if(k==='near'){trPend=null;say(`<em>Traffic, ${w[0]}!</em><small>${w[1]}. Gliders have right of way.</small>`,4);buzz([40,40,40]);}else if(k==='down'&&e.d<6000)trPend=[S.t,`<em>"${e.id}, downwind, landing beside the strip."</em><small>${w[0]}, ${w[1]}</small>`];}
+ if(trPend&&capT<=0){if(S.t-trPend[0]<15)say(trPend[1],5);trPend=null;}
+ if(TSC&&TST.on&&TST.phase==='slack'&&TST.hold&&!TSC.hold){TSC.hold=1;say('<em>Wait. Glider landing.</em><small>All out comes when it has stopped.</small>',5);}}
+function trafHud(){const e=TR.near.e;if(!e||TR.near.d>3000||S.onGround||DB)return;const d=Math.round((e.pos.y-S.pos.y)*3.281/100)*100;$('tw').textContent=`${TR.clock(e)} o'clock ${d?(d>0?'▲':'▼')+Math.abs(d)+(cam.aspect<.8?'':' ft'):'level'}`;$('tw').className=TR.near.d<500&&Math.abs(d)<400?'c':'';}
 // ---- the rope, and its two rings
 const ropeG=new THREE.BufferGeometry(),RN=TW.N+1,ropeP=new Float32Array(RN*6),ropeM=new THREE.MeshBasicMaterial({color:0xf2d37a,side:THREE.DoubleSide});ropeG.setAttribute('position',new THREE.BufferAttribute(ropeP,3));{const I=[];for(let i=0;i<RN-1;i++)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);ropeG.setIndex(I);}
 const ropeO=new THREE.Mesh(ropeG,ropeM);ropeO.frustumCulled=false;ropeO.visible=false;scene.add(ropeO);
 function drawRope(P,c){const a=new THREE.Vector3(),b=new THREE.Vector3(),v=new THREE.Vector3();for(let i=0;i<RN;i++){const j=Math.min(i,RN-2)*3;a.set(P[j+3]-P[j],P[j+4]-P[j+1],P[j+5]-P[j+2]);b.set(P[i*3],P[i*3+1],P[i*3+2]);v.copy(c.position).sub(b);const w=.012+v.length()*.0009;a.cross(v).normalize().multiplyScalar(w);ropeP.set([b.x-a.x,b.y-a.y,b.z-a.z,b.x+a.x,b.y+a.y,b.z+a.z],i*6);}ropeG.attributes.position.needsUpdate=true;}
 // ---- the person giving the signals, ahead and to the left where the tug pilot can see them
 const sig=new THREE.Group();scene.add(sig);sig.visible=false;{const V=M(0xff8a1f),J=M(0x2b4b6b);box(.42,.62,.26,V,0,1.15,0,sig);box(.16,.85,.18,J,-.12,.42,0,sig);box(.16,.85,.18,J,.12,.42,0,sig);const h=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,1),mat.skin||M(0xd9a27c));h.position.y=1.62;sig.add(h);sig.arm=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.27,1.42,0);box(.11,.66,.11,V,0,-.32,0,a);box(.2,.2,.03,mat.mark,0,-.72,0,a);sig.add(a);return a;});sig.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
-function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=sig.arm;a.rotation.set(0,0,0);b.rotation.set(0,0,0);if(p==='slack')b.rotation.z=.35+.45*Math.sin(t*3.4);else if(p==='roll'&&S.t<TST.t0+7)b.rotation.z=Math.PI+.5*Math.sin(t*4.4);} // low swing: take up slack. High swing: all out
+function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=sig.arm;a.rotation.set(0,0,0);b.rotation.set(0,0,0);if(p==='slack'&&TST.hold)b.rotation.z=Math.PI;else if(p==='slack')b.rotation.z=.35+.45*Math.sin(t*3.4);else if(p==='roll'&&S.t<TST.t0+7)b.rotation.z=Math.PI+.5*Math.sin(t*4.4);} // low swing: take up slack. High swing: all out
 // ---- mirror
 const mirRT=new THREE.WebGLRenderTarget(isTouch?288:420,isTouch?112:160),mirC=new THREE.PerspectiveCamera(17,2.6,.5,9000),mirS=new THREE.Scene(),mirO=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const mirQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mirRT.texture,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));mirS.add(mirQ);mirQ.scale.x=-1;let mirK=0,mirOn=false;
@@ -2190,7 +2283,7 @@ function towPlace(keep){if(!keep){S.cht=0;S.shock=S.cook=0;S.cracked=0;S.pk=1;}e
  const sg=sim.rev()?1:-1,z0=S.pos.z,z1=z0+sg*(sim.fld().far?55:50);S.pos.y+=relief(0,z1)-relief(0,z0);S.pos.z=z1;TW.place(.84);S.ctl.brL=S.ctl.brR=0;
  sig.visible=true;const x=-13*(sg<0?1:-1),z=z1+sg*24;sig.position.set(x,relief(x,z),z);sig.rotation.y=sg<0?0:Math.PI;}
 // short final after a tow: the glider has gone and the rope is trailing
-function trailPlace(){TSC=newTS();TW.place(.9);TW.release('gl','done');TST.rel.t=-99;TST.phase='tow';TST.ev.length=0;GLD.pos.set(S.pos.x+900,S.pos.y+500,S.pos.z-900);GLD.vel.set(20,0,-10);GLD.onG=false;const v=S.vel.clone().normalize(),h=new THREE.Vector3(0,-.02,5.05).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);
+function trailPlace(){TSC=newTS();TW.place(.9);TW.release('gl','done');TST.rel.t=-99;TST.noHand=1;TST.phase='tow';TST.ev.length=0;GLD.pos.set(S.pos.x+900,S.pos.y+500,S.pos.z-900);GLD.vel.set(20,0,-10);GLD.onG=false;const v=S.vel.clone().normalize(),h=new THREE.Vector3(0,-.02,5.05).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);
  for(let i=0;i<RN;i++){const s=i*TO.len/TW.N;TW.P[i*3]=h.x-v.x*s*.95;TW.P[i*3+1]=h.y-v.y*s*.95-s*.29;TW.P[i*3+2]=h.z-v.z*s*.95;TW.U[i*3]=S.vel.x;TW.U[i*3+1]=S.vel.y;TW.U[i*3+2]=S.vel.z;}
  sig.visible=false;if(!S.cht)S.cht=150;}
 function dropRope(){if(!towOn()||S.crashed||DB)return;if(!TST.tug){say('Rope already gone.',1.5);return;}const live=TST.gl&&!TST.rel;if(TW.release('tug','you let go')){buzz([30]);if(TSC){TSC.shed=live&&TST.up>12?2:1;if(live&&TST.up>12)TSC.resp=S.t-TSC.upT;}}}
@@ -2221,16 +2314,17 @@ function towCard(A){if(!TSC||!TSC.t0||scn!=='tow')return null;const r=TSC.rel,o=
   const d=Math.hypot(r.x,r.z+350),lim=r.agl*18;add('Within gliding range of home',`${(d/1000).toFixed(1)} km`,1-(d-lim*.6)/(lim*.4),6,'Too far out. If the lift dies, the glider cannot get back.');add('Turned left, away from the glider',TSC.dir<0?'yes':TSC.dir>0?'turned right':'no turn',TSC.dir<0?1:TSC.dir>0?0:.6,4,'The glider clears to the right, so you go left.');}
  const w=TST.wear||0;add('Engine looked after',S.cracked?'cracked a cylinder':w>.6?'cooled too fast':`peak ${Math.round(TST.chtMax)}°`,1-w*.9,14,`Ease the power back over 15 s, then hold about 2,300 rpm down. Keep the cooling under ${TW.CHT.cool}° a minute.`);
  if(TSC.stop&&!dr){const t=TSC.stop-TSC.t0,par=(TO.target*3.281/700+4.2)*60;add('Turnaround',mm(t),1-(t-par)/(par*.7),8,`About ${mm(par)} is good for this height.`);}
+ if(TR.st.min<1e8&&!dr)add('Clear of other gliders',`${Math.round(TR.st.min)} m`,1-(200-TR.st.min)/180,8,'Gliders have right of way. Look out on the climb and the way down, and pass well behind them.');
  add('Rope clear of the fence',TSC.fence?'caught it':'yes',TSC.fence?0:1,6,'The rope end hangs 40 to 60 ft below you. Cross the fence high.');
  if(A)add('Landing',A.landed&&!A.crash?`${A.score}`:'no',A.landed&&!A.crash?A.score/100:0,20);
  let s=0,n=0;for(const q of o){s+=q.k*q.w;n+=q.w;}let tot=Math.round(s/n*100);if(GLD.crashed||A&&A.crash)tot=Math.min(tot,20);return{o,tot,rel:r,gain:r?FT(r.gmax-r.h):0};}
 // ---- per frame
 function towDraw(dt){const on=towOn();glO.visible=on&&(scn==='tow'||GLD.pos.distanceTo(S.pos)<4000);if(on){if(!DB){glO.position.copy(GLD.pos);glO.quaternion.copy(GLD.q);}GP.rud.rotation.y=-GLD.ctl.y*.45;const g=clamp(GLD.vel.length()/30,0,1)*.02;GP.wing[0].rotation.z=-(3+g*60)*D;GP.wing[1].rotation.z=(3+g*60)*D;for(const b of GP.br)b.visible=GLD.ctl.br>.15;if(camMode===4&&!DB)glO.visible=false;}
- ropeO.visible=on&&!TST.ropeGone;if(ropeO.visible)drawRope(DB&&DB.rope||TW.P,cam);if(!on)sig.visible=false;sigPose();}
+ ropeO.visible=on&&!TST.ropeGone;if(ropeO.visible)drawRope(DB&&DB.rope||TW.P,cam);if(!on)sig.visible=false;sigPose();trafDraw();}
 function towHud(){const c=S.cht||0,r=TST.dT||0,e=$('h-cht');if(!TST.on){$('h-tow').textContent='';}else if(TST.tug&&TST.gl&&!TST.rel)$('h-tow').textContent=`rope ${Math.round(TST.ten/10)} daN`;
  else if(TST.tug){let lo=1e9;for(let i=0;i<RN;i++)lo=Math.min(lo,TW.P[i*3+1]-relief(TW.P[i*3],TW.P[i*3+2]));$('h-tow').textContent=S.onGround?'rope on':`rope end ${Math.max(0,Math.round(lo*3.281/5)*5)} ft`;}else $('h-tow').textContent='rope gone';
  e.textContent=`CHT ${Math.round(c)}° ${r<-1?'▼':r>1?'▲':''}${Math.abs(Math.round(r))}/min`;e.className=-r>TW.CHT.cool||c>TW.CHT.max?'bad':-r>TW.CHT.cool*.75||c>TW.CHT.warn?'warn':'';
- $('rel').hidden=!(TST.on&&TST.tug);const d=TST.on&&TST.up>12&&TST.ten>900&&S.tel.agl>8;$('rel').classList.toggle('hot',!!d);$('tailw').className=d?'on':'';}
+ $('rel').hidden=!(TST.on&&TST.tug);const d=TST.on&&TST.up>12&&TST.ten>900&&S.tel.agl>8;$('rel').classList.toggle('hot',!!d);$('tailw').className=d?'on':'';trafHud();}
 const nextTow=()=>{closeDeb();towN++;start('tow',LES?1:0,1);};
 
 // ---------- game flow ----------
@@ -2241,7 +2335,7 @@ $('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b
 let seen={};
 // what might go wrong on this one
 function surprise(les){const q=Math.random();TO.lapse=TO.stuck=TO.brakes=0;TO.lapP=TO.lapT=null;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});if(les&&LES)Object.assign(TO,LES.to||{});else if(W.surp==='1'){if(q<.3){TO.lapse=1;TO.lapP=.3+Math.random()*.35;}else if(q<.5)TO.brakes=1;else if(q<.65)TO.stuck=1;}}
-function start(s,les,keep){closeDeb();if(!les)endLesson();REC=[];recN=0;crT=null;LD=null;stopT=0;scn=s;evN=0;snd.wake();for(const d of debris.splice(0))scene.remove(d.g);TW.off();S.pk=1;TSC=null;if(camMode>2){camMode=0;$('b-cam').textContent=CAMS[0];}if(s!=='tow'&&!keep)S.cht=s==='final'?150:0;CFG.bag=0;sim.place(s==='tow'?'takeoff':s,s==='final'?{auto:1}:{trim:sim.AC.plane.tkt||0});if(s==='tow'){surprise(les);towPlace(keep);}else if(s==='final')trailPlace();sp=null;stallH=null;setFlap(S.flap);buildModel();wb();thr=S.thr;failShown=false;kb.p=kb.r=kb.y=0;if(!rudHeld){tch.y=0;rudKnob();}air=s==='final'?10:0;peakAlt=S.pos.y;td=null;glT=0;
+function start(s,les,keep){closeDeb();trafKeep(les);if(!les)endLesson();REC=[];recN=0;crT=null;LD=null;stopT=0;scn=s;evN=0;snd.wake();for(const d of debris.splice(0))scene.remove(d.g);TW.off();S.pk=1;TSC=null;if(camMode>2){camMode=0;$('b-cam').textContent=CAMS[0];}if(s!=='tow'&&!keep)S.cht=s==='final'?150:0;CFG.bag=0;sim.place(s==='tow'?'takeoff':s,s==='final'?{auto:1}:{trim:sim.AC.plane.tkt||0});if(s==='tow'){surprise(les);towPlace(keep);}else if(s==='final')trailPlace();sp=null;stallH=null;setFlap(S.flap);buildModel();wb();thr=S.thr;failShown=false;kb.p=kb.r=kb.y=0;if(!rudHeld){tch.y=0;rudKnob();}air=s==='final'?10:0;peakAlt=S.pos.y;td=null;glT=0;
  closeMenu();snap=true;const M0={tow:['Take up the slack.','A touch of power, creep forward until the rope is straight, then wait for all out.'],final:['Short final, rope trailing.','It hangs well below you. Cross the fence high, then hold it off.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().hill&&s!=='spin'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
  say(`<em>${M0[0]}</em>${seen[s]?'':`<small>${M0[1]}</small>`}`,seen[s]?1.8:4);seen[s]=1;}
 let canRes=false;const TABS=['fly','les','wx','set','help'];
@@ -2362,6 +2456,7 @@ function record(){if(recN++%4)return;const f=new Float32Array(NF),t=S.tel,c=S.ct
  f.set([S.t,S.pos.x,S.pos.y,S.pos.z,S.q.x,S.q.y,S.q.z,S.q.w,S.vel.x,S.vel.y,S.vel.z,t.ias,t.agl,t.hdg,t.ball,t.aoa,t.beta,t.gs,t.pitch,S.rpm,S.thr,c.p,c.r,c.y,c.brL,c.brR,S.flapPos,c.trim,g.L,g.T,g.R,u[4].d||0,u[5].d||0,u[1].d||0,u[3].d||0,S.tw.psi,G[0].d||0,G[1].d||0,S.onGround?1:0,S.thrEff,Math.asin(clamp(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1)),yawV.copy(S.w).applyQuaternion(S.q).y,S.flap,S.sink||0,legL.rotation.z,legR.rotation.z,S.wk&&S.wk.prop?1:0,S.dmg.wing,S.dmg.flap,S.dmg.bent]);
  if(debris.length)f.deb=debris.map(({g})=>[g.position.clone(),g.quaternion.clone()]);
  if(typeof TST!=='undefined'&&TST.on){const g=TW.g;f.gl=[g.pos.x,g.pos.y,g.pos.z,g.q.x,g.q.y,g.q.z,g.q.w];f.rope=TST.ropeGone?null:Float32Array.from(TW.P);}
+ if(typeof TR!=='undefined'&&TR.L.length)f.tr=trafRec();
  REC.push(f);if(REC.length>7200)REC.splice(0,1800);}
 const LR=v=>v>0?'right':'left',KT=1.944,FPM=196.85;
 // everything the debrief says comes from here: F frames, tT touchdown time (null if it never landed), wx the air's sideways speed at touchdown
@@ -2388,7 +2483,7 @@ function analyse(F,tT,wx,crash){
  return A;}
 function advice(A,tips=[]){const o=[...tips],r=Math.round;
  if(A.crash){const w=A.crash;
-  if(!A.landed&&!/fence|sheep|marker/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
+  if(/glider/i.test(w))o.push('You hit a glider. They have right of way. Watch the green box, and pass well behind them.');else if(!A.landed&&!/fence|sheep|marker/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
   else if(/sheep|marker/i.test(w))o.push(/sheep/.test(w)?'The sheep did not move. They graze close to the strip, so keep it straight and look before you pull off to the side.':'A wheel caught a marker board. They sit just outside the runway edge, so a swing at touchdown will find them.');else if(/fence/i.test(w))o.push(A.landed?'It found the fence on the ground roll. Keep it straight with small, early rudder.':'It caught the fence. Keep a touch of power on until you are past it.');else if(/Nose|Prop/.test(w))o.push(A.stick<.5?'It went over on its nose. Get the stick right back once the tail is down, and go easy on the brakes.':'It tipped onto the prop. Hard brakes, or a hard arrival with the tail high, will do that.');
   else if(/wingtip/i.test(w))o.push(Math.abs(A.swing)>25?'The swing got away and dropped a wing.':'A wing got low. Keep the ailerons working all the way to a stop.');else o.push(`${w}.`);}
  if(A.landed){const x=Math.abs(A.xw)>4,wl=A.kind==='Wheel landing';
@@ -2465,7 +2560,7 @@ function parts(n,g,k){if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(n[0]);wingL.visib
  wingL.rotation.z=n[49]<0?-(2.5-4*n[49])*D:DB.wz[0];wingR.rotation.z=n[49]>0?(2.5+4*n[49])*D:DB.wz[1];
  debris.forEach((d,i)=>{const p=n.deb&&n.deb[i],q=g&&g.deb&&g.deb[i];d.g.visible=!!p;if(p){d.g.position.copy(p[0]);d.g.quaternion.copy(p[1]);if(q){d.g.position.lerp(q[0],k);d.g.quaternion.slerp(q[1],k);}}});}
 function applyFrame(t){const F=DB.F;let a=0,b=F.length-1;while(b-a>1){const m=a+b>>1;F[m][0]<=t?a=m:b=m;}const f=F[a],g=F[b],k=clamp((t-f[0])/Math.max(1e-4,g[0]-f[0]),0,1),v=i=>f[i]+(g[i]-f[i])*k,n=k<.5?f:g;
- S.t=t;S.pos.set(v(1),v(2),v(3));S.q.set(f[4],f[5],f[6],f[7]).slerp(qa.set(g[4],g[5],g[6],g[7]),k);S.vel.set(v(8),v(9),v(10));S.rpm=v(19);S.thr=v(20);S.thrEff=v(39);S.flapPos=v(26);S.flap=n[42];S.onGround=!!n[38];S.engineOut=false;S.tw.psi=v(35);DB.rope=null;if(f.gl&&g.gl){const a=f.gl,b=g.gl,m=(i)=>a[i]+(b[i]-a[i])*k;glO.position.set(m(0),m(1),m(2));glO.quaternion.set(a[3],a[4],a[5],a[6]).slerp(qa.set(b[3],b[4],b[5],b[6]),k);if(f.rope&&g.rope)DB.rope=f.rope.map((v,i)=>v+(g.rope[i]-v)*k);}
+ S.t=t;S.pos.set(v(1),v(2),v(3));S.q.set(f[4],f[5],f[6],f[7]).slerp(qa.set(g[4],g[5],g[6],g[7]),k);S.vel.set(v(8),v(9),v(10));S.rpm=v(19);S.thr=v(20);S.thrEff=v(39);S.flapPos=v(26);S.flap=n[42];S.onGround=!!n[38];S.engineOut=false;S.tw.psi=v(35);DB.rope=null;DB.tr=n.tr;if(f.gl&&g.gl){const a=f.gl,b=g.gl,m=(i)=>a[i]+(b[i]-a[i])*k;glO.position.set(m(0),m(1),m(2));glO.quaternion.set(a[3],a[4],a[5],a[6]).slerp(qa.set(b[3],b[4],b[5],b[6]),k);if(f.rope&&g.rope)DB.rope=f.rope.map((v,i)=>v+(g.rope[i]-v)*k);}
  S.tel={ias:v(11),agl:v(12),hdg:n[13],ball:v(14),aoa:v(15),beta:v(16),gs:v(17),pitch:v(18),rpm:S.rpm,stall:[],buffet:0,na:1,n:1};Object.assign(S.ctl,{p:v(21),r:v(22),y:v(23),brL:n[24],brR:n[25],trim:v(27)});S.ground.L=n[28];S.ground.T=n[29];S.ground.R=n[30];
  S.surf[4].d=v(31);S.surf[5].d=v(32);S.surf[1].d=v(33);S.surf[3].d=v(34);S.gear[0].d=v(36);S.gear[1].d=v(37);parts(f,g,k);}
 function replay(dt){if(!DB)return 0;if(DB.play){DB.t+=dt*SPD[DB.sp];if(DB.t>=DB.t1){DB.t=DB.t1;DB.play=false;ctlUI();}}applyFrame(DB.t);const r=$('d-r');if(document.activeElement!==r||DB.play)r.value=(DB.t-DB.t0)/(DB.t1-DB.t0)*1000;const c=$('d-cur');if(c){const x=(DB.t-DB.t0)/(DB.t1-DB.t0)*DB.w;c.setAttribute('x1',x);c.setAttribute('x2',x);}
@@ -2519,7 +2614,7 @@ function frame(now){
  const gp=input(dtf);
  if(!paused&&!(S.crashed&&S.wk&&S.wk.done)){
   acc+=dtf*(S.crashed&&S.wk?clamp(S.wk.left/0.8,0.15,1):1); // still moving at the limit: ease to a stop
-  while(acc>=DT){if(S.crashed){S.ext=null;sim.wreck(DT);}else{sim.autoTrim(DT,rawP,trimming);TW.step(DT);sim.step(DT);towWatch(DT);}watch(DT);acc-=DT;}
+  while(acc>=DT){if(S.crashed){S.ext=null;sim.wreck(DT);TR.step(DT);}else{sim.autoTrim(DT,rawP,trimming);TW.step(DT);TR.step(DT);sim.step(DT);towWatch(DT);trafWatch();}watch(DT);acc-=DT;}
   {const P=sim.AC.plane.hopper,kg=P?sim.hopper(dtf,K('KeyH')||dumpT||gp.hop):0;dust(dtf,kg);if(P){if(hopWas>0&&S.hop<=0&&CFG.bag>0){say('Hopper empty.',1.5);}hopWas=S.hop||0;if(CFG.bag>0)$('h-eng').textContent='hopper '+Math.round(S.hop??CFG.bag)+' kg';}}
   haptics(dtf);if(S.crashed)wreckFx(dtf);if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(S.t);
  }else acc=0;
@@ -2544,7 +2639,7 @@ function frame(now){
  R.render(scene,cam);mirrorBlit();requestAnimationFrame(frame);
 }
 $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
-sim.place('takeoff');
+cfgChanged();sim.place('takeoff');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('menu').hidden)togglePause();});
 }

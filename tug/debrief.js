@@ -5,6 +5,7 @@ function record(){if(recN++%4)return;const f=new Float32Array(NF),t=S.tel,c=S.ct
  f.set([S.t,S.pos.x,S.pos.y,S.pos.z,S.q.x,S.q.y,S.q.z,S.q.w,S.vel.x,S.vel.y,S.vel.z,t.ias,t.agl,t.hdg,t.ball,t.aoa,t.beta,t.gs,t.pitch,S.rpm,S.thr,c.p,c.r,c.y,c.brL,c.brR,S.flapPos,c.trim,g.L,g.T,g.R,u[4].d||0,u[5].d||0,u[1].d||0,u[3].d||0,S.tw.psi,G[0].d||0,G[1].d||0,S.onGround?1:0,S.thrEff,Math.asin(clamp(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1)),yawV.copy(S.w).applyQuaternion(S.q).y,S.flap,S.sink||0,legL.rotation.z,legR.rotation.z,S.wk&&S.wk.prop?1:0,S.dmg.wing,S.dmg.flap,S.dmg.bent]);
  if(debris.length)f.deb=debris.map(({g})=>[g.position.clone(),g.quaternion.clone()]);
  if(typeof TST!=='undefined'&&TST.on){const g=TW.g;f.gl=[g.pos.x,g.pos.y,g.pos.z,g.q.x,g.q.y,g.q.z,g.q.w];f.rope=TST.ropeGone?null:Float32Array.from(TW.P);}
+ if(typeof TR!=='undefined'&&TR.L.length)f.tr=trafRec();
  REC.push(f);if(REC.length>7200)REC.splice(0,1800);}
 const LR=v=>v>0?'right':'left',KT=1.944,FPM=196.85;
 // everything the debrief says comes from here: F frames, tT touchdown time (null if it never landed), wx the air's sideways speed at touchdown
@@ -31,7 +32,7 @@ function analyse(F,tT,wx,crash){
  return A;}
 function advice(A,tips=[]){const o=[...tips],r=Math.round;
  if(A.crash){const w=A.crash;
-  if(!A.landed&&!/fence|sheep|marker/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
+  if(/glider/i.test(w))o.push('You hit a glider. They have right of way. Watch the green box, and pass well behind them.');else if(!A.landed&&!/fence|sheep|marker/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
   else if(/sheep|marker/i.test(w))o.push(/sheep/.test(w)?'The sheep did not move. They graze close to the strip, so keep it straight and look before you pull off to the side.':'A wheel caught a marker board. They sit just outside the runway edge, so a swing at touchdown will find them.');else if(/fence/i.test(w))o.push(A.landed?'It found the fence on the ground roll. Keep it straight with small, early rudder.':'It caught the fence. Keep a touch of power on until you are past it.');else if(/Nose|Prop/.test(w))o.push(A.stick<.5?'It went over on its nose. Get the stick right back once the tail is down, and go easy on the brakes.':'It tipped onto the prop. Hard brakes, or a hard arrival with the tail high, will do that.');
   else if(/wingtip/i.test(w))o.push(Math.abs(A.swing)>25?'The swing got away and dropped a wing.':'A wing got low. Keep the ailerons working all the way to a stop.');else o.push(`${w}.`);}
  if(A.landed){const x=Math.abs(A.xw)>4,wl=A.kind==='Wheel landing';
@@ -108,7 +109,7 @@ function parts(n,g,k){if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(n[0]);wingL.visib
  wingL.rotation.z=n[49]<0?-(2.5-4*n[49])*D:DB.wz[0];wingR.rotation.z=n[49]>0?(2.5+4*n[49])*D:DB.wz[1];
  debris.forEach((d,i)=>{const p=n.deb&&n.deb[i],q=g&&g.deb&&g.deb[i];d.g.visible=!!p;if(p){d.g.position.copy(p[0]);d.g.quaternion.copy(p[1]);if(q){d.g.position.lerp(q[0],k);d.g.quaternion.slerp(q[1],k);}}});}
 function applyFrame(t){const F=DB.F;let a=0,b=F.length-1;while(b-a>1){const m=a+b>>1;F[m][0]<=t?a=m:b=m;}const f=F[a],g=F[b],k=clamp((t-f[0])/Math.max(1e-4,g[0]-f[0]),0,1),v=i=>f[i]+(g[i]-f[i])*k,n=k<.5?f:g;
- S.t=t;S.pos.set(v(1),v(2),v(3));S.q.set(f[4],f[5],f[6],f[7]).slerp(qa.set(g[4],g[5],g[6],g[7]),k);S.vel.set(v(8),v(9),v(10));S.rpm=v(19);S.thr=v(20);S.thrEff=v(39);S.flapPos=v(26);S.flap=n[42];S.onGround=!!n[38];S.engineOut=false;S.tw.psi=v(35);DB.rope=null;if(f.gl&&g.gl){const a=f.gl,b=g.gl,m=(i)=>a[i]+(b[i]-a[i])*k;glO.position.set(m(0),m(1),m(2));glO.quaternion.set(a[3],a[4],a[5],a[6]).slerp(qa.set(b[3],b[4],b[5],b[6]),k);if(f.rope&&g.rope)DB.rope=f.rope.map((v,i)=>v+(g.rope[i]-v)*k);}
+ S.t=t;S.pos.set(v(1),v(2),v(3));S.q.set(f[4],f[5],f[6],f[7]).slerp(qa.set(g[4],g[5],g[6],g[7]),k);S.vel.set(v(8),v(9),v(10));S.rpm=v(19);S.thr=v(20);S.thrEff=v(39);S.flapPos=v(26);S.flap=n[42];S.onGround=!!n[38];S.engineOut=false;S.tw.psi=v(35);DB.rope=null;DB.tr=n.tr;if(f.gl&&g.gl){const a=f.gl,b=g.gl,m=(i)=>a[i]+(b[i]-a[i])*k;glO.position.set(m(0),m(1),m(2));glO.quaternion.set(a[3],a[4],a[5],a[6]).slerp(qa.set(b[3],b[4],b[5],b[6]),k);if(f.rope&&g.rope)DB.rope=f.rope.map((v,i)=>v+(g.rope[i]-v)*k);}
  S.tel={ias:v(11),agl:v(12),hdg:n[13],ball:v(14),aoa:v(15),beta:v(16),gs:v(17),pitch:v(18),rpm:S.rpm,stall:[],buffet:0,na:1,n:1};Object.assign(S.ctl,{p:v(21),r:v(22),y:v(23),brL:n[24],brR:n[25],trim:v(27)});S.ground.L=n[28];S.ground.T=n[29];S.ground.R=n[30];
  S.surf[4].d=v(31);S.surf[5].d=v(32);S.surf[1].d=v(33);S.surf[3].d=v(34);S.gear[0].d=v(36);S.gear[1].d=v(37);parts(f,g,k);}
 function replay(dt){if(!DB)return 0;if(DB.play){DB.t+=dt*SPD[DB.sp];if(DB.t>=DB.t1){DB.t=DB.t1;DB.play=false;ctlUI();}}applyFrame(DB.t);const r=$('d-r');if(document.activeElement!==r||DB.play)r.value=(DB.t-DB.t0)/(DB.t1-DB.t0)*1000;const c=$('d-cur');if(c){const x=(DB.t-DB.t0)/(DB.t1-DB.t0)*DB.w;c.setAttribute('x1',x);c.setAttribute('x2',x);}

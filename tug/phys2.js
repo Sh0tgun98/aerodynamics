@@ -230,9 +230,9 @@ function wake(p,U,ux,uz,out){
 // --- thermals: one per 650 m cell, drifting with the wind, pulsing, capped at 1300 m, with weak sink between them
 const hash=(i,j,k)=>{const s=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return s-Math.floor(s);};
 const CELL=650,ZI=1300;
-function cellAt(i,j,t){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t;return{x:(i+0.2+0.6*hash(i,j,1))*CELL-Math.sin(d)*off,z:(j+0.2+0.6*hash(i,j,2))*CELL+Math.cos(d)*off,
+function cellAt(i,j,t){t+=S.tb||0;const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t;return{x:(i+0.2+0.6*hash(i,j,1))*CELL-Math.sin(d)*off,z:(j+0.2+0.6*hash(i,j,2))*CELL+Math.cos(d)*off,
  R:(55+55*hash(i,j,3))*(CFG.soar?1.55:1),s:(CFG.soar?hash(i,j,7)<.5?.12:1.75:1)*(0.45+0.75*hash(i,j,4))*(0.72+0.28*Math.sin(t*0.013*(1+hash(i,j,5))+6.28*hash(i,j,6)))};}
-function cellsNear(x,z,t,n){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t,ci=Math.floor((x+Math.sin(d)*off)/CELL),cj=Math.floor((z-Math.cos(d)*off)/CELL),o=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)o.push(cellAt(ci+i,cj+j,t));return o;}
+function cellsNear(x,z,t,n){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*(t+(S.tb||0)),ci=Math.floor((x+Math.sin(d)*off)/CELL),cj=Math.floor((z-Math.cos(d)*off)/CELL),o=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)o.push(cellAt(ci+i,cj+j,t));return o;}
 let near=[],mt={w:0,tu:0},nearT=-1;
 // slope lift, lee sink with rotor, and standing wave downwind of the big hills when it blows hard enough
 function mountainAir(p){

@@ -2,7 +2,7 @@
 const {make,pilot,cl,ang,D}=require('./towbot.js');const dt=1/240;
 // returns after each step; state in c. Used in the page test as well
 function job(S,t,c,relief){const st=t.st,P=S.pos,T=S.tel,V=(T.ias||0)*1.944;S.ctl.brL=S.ctl.brR=0;
- if(!st.rel){if(st.phase==='slack'){S.thr=.21;if(S.vel.length()>1.3)S.ctl.brL=S.ctl.brR=.5;}else S.thr=1;c.kt=67;c.hdg=0;c.bank=undefined;if(T.agl>120){c.leg=c.leg||1;const r=Math.hypot(P.x,P.z+700);c.bank=r>1100?-17:-14;}pilot(S,c,{});return'tow';}
+ if(!st.rel){if(st.phase==='slack'){S.thr=st.hold&&st.took?0:.21;if(S.vel.length()>1.3||st.hold&&st.took)S.ctl.brL=S.ctl.brR=.5;}else S.thr=1;c.kt=67;c.hdg=0;c.bank=undefined;if(T.agl>120){c.leg=c.leg||1;const r=Math.hypot(P.x,P.z+700);c.bank=r>1100?-17:-14;}pilot(S,c,{});return'tow';}
  c.rt=c.rt??S.t;const el=S.t-c.rt;
  // where to go: a point 2 km out on final, then down the slope to the aim point
  const aim=c.aim??-210,h=P.y-relief(0,aim),go=(x,z)=>ang(Math.atan2(x-P.x,-(z-P.z))*D);
