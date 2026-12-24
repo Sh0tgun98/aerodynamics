@@ -1,0 +1,22 @@
+# Tug
+Fly a Piper Pawnee glider tug. One hosted file: `index.html` (three.js r128 comes from cdnjs, nothing else is loaded). Copied from the Taildragger sim; that project is separate and is not changed from here.
+
+## Build and check
+- Needs `npm install`. `python3 assemble.py` makes `index.html`; `python3 dev.py` makes `dev.html` too, with test hooks on `window.T`.
+- `./check.sh`: the four stock aircraft must still match `baseline/` exactly. The tow is off by default, so they must never move.
+- `./towval.sh` (`-v` for figures): rope, dead weight, glide, tow, climb, heat, rough air, upset, signals, soaring, fence.
+- `node fulltow.js`: a scripted pilot flies the whole job, tow to stop, in five winds.
+- `node pagetow.js <free|t1|t4|t5|t6> [phone|small|land]`: the same inside the real page, with screenshots `pt_*.png`. Look at them.
+- `node mt.js`: opens every menu tab at four sizes. ERR or OVERFLOW is a failure. Run it after any page change.
+
+## Files
+- `tow.js`: rope, glider, glider pilot, signals, lift for the glider, engine temperature. `tow.step(dt)` runs once before each `sim.step(dt)`; its forces reach the tug through `S.ext`.
+- `tugpage.js`: glider, rope and signaller drawing, mirror, calls, score card. `debrief.js`: lessons `t1` to `t7`, replay (records the glider and rope).
+- `phys2.js`: the original physics, plus `S.ext`, `S.pk` (engine wear), `CFG.ridge` (hill lift), `CFG.soar` (thermal spacing).
+- `towbot.js`, `fulltow.js`: scripted pilots for tests only.
+- Signs: -z forward, x right, y up. `ctl.p=1` is stick back.
+
+## Rules
+- Physics first. An upset is never scripted: only the glider pilot's lapse is, and the rope does the rest.
+- Say in "What's modelled" when a number is an estimate. Figures and sources are in `RESEARCH.md`.
+- Keep the Turangi credit (LINZ, WRAPS, Waikato Regional Council, CC BY 4.0). No club or maker logos. It is a game, not flight training.

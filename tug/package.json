@@ -1,0 +1,7 @@
+{
+  "name": "taildragger-sim",
+  "version": "32.0.0",
+  "private": true,
+  "scripts": {"build": "python3 dev.py", "check": "sh check.sh"},
+  "dependencies": {"three": "0.128.0", "puppeteer-core": "^26.3.0"}
+}

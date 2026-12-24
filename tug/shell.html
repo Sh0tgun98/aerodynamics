@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tug</title>
+<meta name="description" content="Tug: a browser sim about towing gliders with a Piper Pawnee from Turangi, New Zealand.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f8fb;--pane:rgba(9,22,33,.72);--line:rgba(255,255,255,.14);--acc:#ff3d4f;--ok:#7be08a;--warn:#ffd24a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3ea;color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:var(--pane);border:1px solid var(--line);border-radius:12px;min-height:40px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));background:var(--pane);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:auto auto;gap:1px 12px;font-variant-numeric:tabular-nums;pointer-events:none;min-width:168px}
+#hud b{font-weight:900;font-size:19px;text-align:right}#hud span{opacity:.75;align-self:center;font-size:13px}
+#hud .row2{grid-column:1/3;display:flex;gap:8px;align-items:center;margin-top:4px;font-size:13px}
+#ballw{position:relative;width:70px;height:14px;border-radius:7px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
+#ballw::before,#ballw::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.5)}#ballw::before{left:28px}#ballw::after{left:38px}
+#ball{position:absolute;top:1px;left:29px;width:10px;height:10px;border-radius:50%;background:#111}
+#tw{padding:1px 7px;border-radius:8px;background:rgba(123,224,138,.2)}#tw.c{background:rgba(255,210,74,.3)}
+#gearb{grid-column:1/3;display:flex;gap:4px;margin-top:4px;align-items:flex-end;height:22px}
+#gearb i{flex:1;background:var(--ok);border-radius:3px 3px 0 0;height:0;opacity:.85}
+#h-cht.warn{color:var(--warn)}#h-cht.bad{color:#fff;background:#b3202f;border-radius:6px;padding:0 6px}
+#stallw,#engw,#dmgw,#tailw{grid-column:1/3;color:var(--acc);font-weight:900;height:0;overflow:hidden}#stallw.on,#engw.on,#dmgw.on,#tailw.on{height:auto}
+#mir{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));width:300px;height:114px;border:4px solid #10202e;border-radius:5px;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}#mir[hidden]{display:none}body.mir #cap,body.mir #spinw{top:calc(max(10px,env(safe-area-inset-top)) + 124px);left:50%}
+#top{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#cap{position:fixed;left:calc(50% - 60px);top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);background:rgba(13,28,42,.86);color:#fff;font:900 20px/1.2 Nunito,sans-serif;padding:8px 16px 9px;border-radius:14px;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 560px));opacity:0;visibility:hidden;transition:opacity .25s;cursor:pointer;z-index:2}
+#spinw{display:none;position:fixed;left:calc(50% - 60px);top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--pane);border-radius:14px;padding:8px 16px;gap:4px 16px;flex-wrap:wrap;justify-content:center;align-items:baseline;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;pointer-events:none;width:max-content;max-width:92vw}#spinw.on{display:flex}#spinw b{color:var(--warn);font-weight:900}#spinw i{color:var(--acc);font-style:normal;flex-basis:100%;text-align:center}
+#cap.on{opacity:1;visibility:visible}#cap em{font-style:normal;color:var(--warn)}
+#cap small{display:block;font:700 14px/1.3 Nunito,sans-serif;opacity:.85;margin-top:3px}
+#cap button{margin:8px 4px 0;background:var(--acc);border:0;font:900 15px Nunito,sans-serif;min-height:44px}#cap button+button{background:#1d6fa5}
+@media(max-width:600px) and (orientation:portrait){
+ #hud{right:max(8px,env(safe-area-inset-right));left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));padding:6px 10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 4px;min-width:0}
+ #hud>b{grid-row:1;text-align:center;font-size:18px}#hud>b+span{grid-row:2;text-align:center;font-size:12px;white-space:nowrap}
+ #hud .row2{grid-column:1/-1;justify-content:space-between;margin-top:2px;font-size:12px}#hud .row2.a{grid-column:1/4;grid-row:3}#hud .row2.b{grid-column:1/-1;grid-row:4}#hud .row2.c{grid-column:4/-1;grid-row:3;justify-content:flex-end}#hud .row2.d{grid-column:1/-1;grid-row:5}
+ #gearb,#h-eng{display:none}#stallw,#engw,#dmgw,#tailw{grid-column:1/-1;text-align:center;font-size:14px;line-height:19px;border-radius:6px;color:#fff;background:#b3202f;z-index:1}#stallw{grid-row:3}#engw,#dmgw,#tailw{grid-row:4}
+ #top{top:calc(max(8px,env(safe-area-inset-top)) + 116px);max-width:none}
+ #cap,#spinw{left:50%}#mir{top:calc(max(8px,env(safe-area-inset-top)) + 162px);width:216px;height:84px}
+ #cap{top:calc(max(8px,env(safe-area-inset-top)) + 164px);max-width:calc(100vw - 16px);font-size:16px;padding:6px 12px 7px}#cap small{font-size:13px;margin-top:1px}
+ body.mir #cap,body.mir #spinw{top:calc(max(8px,env(safe-area-inset-top)) + 254px)}
+ #spinw{top:calc(max(8px,env(safe-area-inset-top)) + 164px);font-size:15px;padding:6px 12px;gap:2px 12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #hud{padding:5px 10px;gap:0 10px;min-width:150px}#hud b{font-size:16px;line-height:1.2}#hud span{font-size:12px}#hud .row2{margin-top:1px;font-size:12px}#gearb,#hud .row2.c{display:none}
+ #cap{font-size:16px;padding:5px 12px 6px;max-width:calc(100vw - 550px)}#cap small{font-size:12px;margin-top:0}
+ #stick{width:124px;height:124px}#thrz{height:130px}#mir{width:188px;height:72px;left:calc(max(10px,env(safe-area-inset-left)) + 356px);top:max(6px,env(safe-area-inset-top))}body.mir #cap{top:90px}#rel{left:calc(max(16px,env(safe-area-inset-left)) + 152px)!important;bottom:max(18px,env(safe-area-inset-bottom))!important;width:104px!important;height:64px!important}
+}
+@media(max-height:480px) and (orientation:landscape) and (max-width:780px){#cap{top:60px;left:50%;max-width:210px;min-width:200px}}
+</style>
+<canvas id="cv"></canvas>
+<div id="hud">
+ <b id="h-ias">0</b><span>kt IAS</span>
+ <b id="h-alt">0</b><span>ft AGL</span>
+ <b id="h-vs">0</b><span>fpm</span>
+ <b id="h-hdg">360</b><span>hdg</span>
+ <b id="h-rpm">0</b><span>rpm · <i id="h-thr" style="font-style:normal">0%</i></span>
+ <div class="row2 a"><div id="ballw"><div id="ball"></div></div><span id="tw">TW locked</span></div>
+ <div class="row2 b" style="justify-content:space-between"><span id="h-aoa">AoA 0°</span><span id="h-trim">trim 0</span><span id="h-wind">calm</span></div>
+ <div id="gearb"><i id="gL"></i><i id="gT"></i><i id="gR"></i></div>
+ <div class="row2 c" style="justify-content:space-between"><span id="h-flap">flaps 0°</span><span id="h-eng">582</span></div>
+ <div class="row2 d" style="justify-content:space-between"><span id="h-cht">CHT</span><span id="h-tow"></span></div>
+ <div id="tailw">TAIL LIFTING: DROP THE ROPE</div><div id="stallw">STALL</div><div id="engw">ENGINE OUT</div><div id="dmgw"></div>
+</div>
+<div id="top"><button id="b-cam">Chase</button><button id="b-pause">Pause</button><button id="b-snd" aria-label="Sound on or off">Sound</button><button id="b-menu">Menu</button></div>
+<div id="spinw"></div><div id="mir" hidden aria-label="Mirror"></div>
+<div id="cap" role="status"></div>
+<style>
+#deb{position:fixed;right:0;top:0;bottom:0;width:min(400px,46vw);background:#0d1c2a;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.3)}#deb[hidden]{display:none}
+#d-body{flex:1;overflow:auto;padding:18px 18px 8px;overscroll-behavior:contain}
+#deb h2{font:900 25px/1.1 Nunito,sans-serif;margin:0}#d-s{margin:4px 0 12px;opacity:.75}
+#d-g{list-style:none;margin:0 0 12px;padding:0}#d-g[hidden],#deb button[hidden]{display:none}#d-g li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}#d-g li span{flex:1}#d-g li::before{content:"✓";color:var(--ok);font-weight:900;width:1em;flex:none}#d-g li.n::before{content:"✕";color:var(--acc)}#d-g b{font-weight:800;text-align:right}#d-g .n b{color:#ff8b96}
+#d-a p{margin:0 0 8px;font-size:16px}
+.d-ctl{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:6px;align-items:center;margin-top:12px}.d-ctl button{min-height:44px;padding:0 10px}#d-p{min-width:76px;background:#1d6fa5;border:0}#d-c{min-width:76px}#d-time{text-align:right;font-variant-numeric:tabular-nums}
+#d-r{width:100%;accent-color:var(--warn);height:34px;margin:2px 0 0;display:block}
+#d-svg{width:100%;display:block;touch-action:pan-y;cursor:ew-resize}#d-svg text{fill:var(--ink);font:700 13px Nunito,sans-serif}#d-svg .m{opacity:.6;font-weight:600}#d-svg .z{stroke:var(--line)}#d-svg .td{stroke:#fff;stroke-dasharray:3 3;opacity:.6}#d-svg .cur{stroke:var(--warn);stroke-width:2}
+#d-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:14px 0 4px;font-size:14px}#d-n div{padding:5px 0;border-bottom:1px solid var(--line)}#d-n dt{opacity:.65;font-size:13px}#d-n dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.d-go{display:flex;gap:6px;padding:10px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}.d-go button{flex:1 1 0;min-height:48px;padding:0 6px;font-weight:800;line-height:1.15}.d-go .pri{background:var(--acc);border:0}
+body.deb #touch,body.deb #top,body.deb #cap,body.deb #spinw{display:none!important}
+#g-les button{flex:1 1 118px}#g-les i{font-style:normal;color:var(--ok)}
+@media(orientation:portrait) and (max-width:760px){#deb{top:auto;left:0;width:100%;height:60%;border-radius:18px 18px 0 0}#d-body{padding:14px 16px 6px}#deb h2{font-size:22px}#d-s{margin-bottom:8px}.d-go{padding:8px 16px max(10px,env(safe-area-inset-bottom))}}
+@media(max-height:480px) and (orientation:landscape){#d-body{padding:10px 14px 4px}.d-go{padding:6px 14px 8px}.d-go button{min-height:44px;font-size:14px}}
+</style>
+<div id="deb" role="region" aria-label="Landing debrief" hidden><div id="d-body"><h2 id="d-t"></h2><div id="d-s"></div><ul id="d-g"></ul><div id="d-a"></div>
+<div class="d-ctl"><button id="d-p">Pause</button><button id="d-sp" aria-label="Replay speed">1×</button><button id="d-c" aria-label="Replay camera">Side</button><span id="d-time"></span></div>
+<input id="d-r" type="range" min="0" max="1000" step="1" value="0" aria-label="Replay position"><svg id="d-svg" role="img" aria-label="Height, distance off centreline, nose swing and rudder through the landing"></svg><dl id="d-n"></dl></div>
+<div class="d-go"><button id="d-again">Fly it again</button><button id="d-next">Next lesson</button><button id="d-on">Carry on</button><button id="d-menu">Menu</button></div></div>
+
+<style>
+#touch{display:none}
+body.touch #touch{display:block}
+.tz{position:fixed;touch-action:none;background:rgba(9,22,33,.35);border:1px solid var(--line)}
+#stick{left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#rud{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(30vw,230px);height:56px;border-radius:28px}
+#rudk{position:absolute;top:4px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#fff}
+#rud::after{content:"rudder";position:absolute;inset:auto 0 -18px;text-align:center;font-size:12px;opacity:.8}
+#thrz{right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 76px);width:60px;height:170px;border-radius:16px;overflow:hidden}
+#thrf{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ff3d4f,#ff8a5c);opacity:.85}
+#thrz::after{content:"throttle";position:absolute;inset:auto 0 -18px;text-align:center;font-size:12px}
+#brk{position:fixed;right:max(88px,calc(env(safe-area-inset-right) + 88px));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:4px;width:132px;touch-action:none}
+#brk button,#trimb button{min-height:50px;padding:0 6px;touch-action:none}#brk button{padding:0;line-height:1.1;font-size:14px}#brk small{display:block;font-size:11px;opacity:.75;pointer-events:none}
+#trimb{position:fixed;right:max(88px,calc(env(safe-area-inset-right) + 88px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);grid-template-rows:auto auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:132px}
+#brk .on,#hop.on{background:var(--acc)}
+#rel{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 166px);width:116px;height:58px;padding:0 8px;line-height:1.1;background:#a3202c;border:2px solid #ffd24a;font-weight:900;font-size:16px;touch-action:none}#rel[hidden]{display:none}#rel.hot{background:#ff2338;animation:hot .35s infinite alternate}@keyframes hot{to{background:#ffd24a;color:#000}}
+@media(max-width:375px){.go button{font-size:14.5px}.seg button{font-size:13px;padding:4px 3px}.seg button small{font-size:11px}#tabs button{font-size:14px}}
+/* throttle and buttons stack above the rudder bar */
+#brk,#trimb{right:calc(max(16px,env(safe-area-inset-right)) + 72px)}#brk{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 76px)}#trimb{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 134px)}
+@media (min-width:561px){#brk,#trimb{width:180px}}
+@media (max-width:560px){#rud{width:calc(100vw - 16px - 150px - 14px - max(16px,env(safe-area-inset-right)))}}
+@media (max-width:385px){#stick{width:122px;height:122px}#rud{width:calc(100vw - 16px - 122px - 14px - max(16px,env(safe-area-inset-right)))}}
+</style>
+<div id="touch">
+ <div class="tz" id="stick"><div id="knob"></div></div>
+ <div class="tz" id="rud"><div id="rudk"></div></div>
+ <div id="trimb"><button id="tu" aria-label="Trim nose down">Trim ▲</button><button id="td" aria-label="Trim nose up">Trim ▼</button><button id="fl" style="grid-column:1/3">Flaps 0°</button><button id="hop" hidden></button></div>
+ <button id="rel" hidden>Release rope</button>
+ <div id="brk"><button id="bl" aria-label="Left brake">L<small>brake</small></button><button id="bb" aria-label="Both brakes">Both<small>brakes</small></button><button id="bR" aria-label="Right brake">R<small>brake</small></button></div>
+ <div class="tz" id="thrz"><div id="thrf"></div></div>
+</div>
+
+<style>
+#menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,20,30,.6);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5}
+#menu[hidden]{display:none}
+#card{background:#0d1c2a;border-radius:20px;width:min(600px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 8px;min-height:62px}
+#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#card h1 em{font-style:normal;color:var(--acc)}
+#b-res{background:#1f7a45;border:0;font-weight:800;min-height:40px}#b-res[hidden]{display:none}
+#tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 4px;min-height:44px;font-weight:700;font-size:15px;opacity:.72;position:relative}
+#tabs button[aria-selected=true]{opacity:1;border-bottom-color:var(--acc)}#tabs button:focus-visible{outline-offset:-3px}
+#t-set.dot::after{content:'';position:absolute;top:9px;width:7px;height:7px;margin-left:3px;border-radius:50%;background:var(--warn)}
+#panes{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 10px}#panes section[hidden]{display:none}
+#panes section>h2:first-child{margin-top:0}
+.go{display:flex;gap:8px;padding:10px 18px 14px;border-top:1px solid var(--line)}
+.go button{flex:1 1 0;min-height:50px;padding:0 6px;background:var(--acc);border:0;font-weight:900;font-size:16px}
+.go button+button{background:#1d6fa5}
+@media(max-height:480px){#card{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}#card h1{display:none}#card header{grid-area:1/2;padding:4px 12px 0 4px;min-height:0;border-bottom:1px solid var(--line)}#b-res{min-height:34px;padding:0 10px;font-size:14px}#tabs{grid-area:1/1}#panes,.go{grid-column:1/3}#tabs button{min-height:42px}.go{padding:6px 16px 8px}.go button{min-height:42px}#panes{padding:10px 16px 6px}}
+#load summary,#mods summary{justify-content:space-between;gap:10px;font-size:15px}#ld-s,#md-s{font-weight:600;opacity:.8;text-align:right}#ld-s.bad{color:var(--warn);opacity:1}#load[open]{padding-bottom:8px}#load{border-bottom:1px solid var(--line)}#mods{margin-top:12px}
+summary::after{content:'';flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);opacity:.6;margin:0 4px 0 auto}details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}#load summary::after,#mods summary::after{margin-left:0}#ld-s,#md-s{margin-left:auto}summary::-webkit-details-marker{display:none}summary{list-style:none}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr) 3.6em;gap:8px 10px;align-items:center;margin-bottom:12px;font-size:15px}
+.set input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.set output{text-align:right;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line);font-size:14px}
+summary{cursor:pointer;font-weight:800;min-height:42px;display:flex;align-items:center}
+details ul{margin:4px 0 8px;padding-left:18px}details li{margin:2px 0}
+kbd{font:800 12px Nunito,sans-serif;background:#25384a;border-radius:5px;padding:1px 6px}
+#card h2{font:900 18px/1.2 Nunito,sans-serif;margin:14px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#g-tws button{flex:1 1 42%}
+@media(max-width:480px){#g-field button,#g-plane button,#g-les button{flex:1 1 calc(50% - 6px)}}
+.seg button{flex:1 1 0;min-height:44px;padding:4px 8px;line-height:1.15;font-size:14px}
+.seg[hidden],.seg button[hidden],.set[hidden],.set [hidden],#hop[hidden]{display:none}
+.seg button small{display:block;opacity:.7;font-size:12px}
+.seg button[aria-checked=true]{background:#1d6fa5;border-color:#5fb0e6}
+.chk[hidden]{display:none}
+.chk:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px;margin:4px 0 12px}
+.chk label{display:flex;gap:8px;align-items:center;min-height:36px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#wb{background:#132a3c;border-radius:12px;padding:10px 12px;margin-bottom:4px}
+.wbrow{display:flex;justify-content:space-between;font-weight:800;gap:10px;flex-wrap:wrap}
+.wbbar{position:relative;height:14px;border-radius:7px;background:#2a3f52;margin:8px 0 4px}
+#wb-env{position:absolute;top:0;bottom:0;background:rgba(123,224,138,.45);border-radius:7px}
+#wb-mk{position:absolute;top:-4px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff}
+#wb-msg{font-size:13px;opacity:.85}#wb-msg.bad{color:var(--warn);opacity:1}
+.note{font-size:13px;opacity:.75;margin:4px 0 8px}
+button.small{min-height:40px;margin:4px 0 8px}
+#v-out table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#v-out td,#v-out th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}#v-out td:first-child,#v-out th:first-child{text-align:left}
+#v-out .ok{color:var(--ok)}#v-out .off{color:var(--warn)}
+#ctl h3{font-size:14px;margin:12px 0 4px}#ctl mark{background:var(--warn);color:#0b1b28;border-radius:6px;padding:1px 7px;font-size:12px;margin-left:4px}
+#ctl-l{background:#16405e;border-radius:12px;padding:10px 14px;margin:4px 0 10px}#ctl-l[hidden]{display:none}#ctl-l p{margin:0 0 6px}#l-t{font-size:17px}#l-t b{color:var(--warn)}
+.cr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(40px,1fr) auto 40px;gap:8px;align-items:center;min-height:46px;border-top:1px solid var(--line)}.cr small{display:block;font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cr button{min-height:36px;padding:0 12px}.cr button[data-clr]{padding:0}
+.cr i{position:relative;height:8px;border-radius:4px;background:#25384a;overflow:hidden}.cr i b{position:absolute;top:0;bottom:0;width:0;background:var(--ok)}.cr i.c::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5)}.cr i.d{width:14px;height:14px;border-radius:50%;justify-self:center}.cr i.d.on{background:var(--ok)}
+#gp{display:none}
+</style>
+<div id="menu">
+ <div id="card">
+  <header><h1>T<em>ug</em></h1><button id="b-res" hidden>Resume flight</button></header>
+  <div id="tabs" role="tablist" aria-label="Menu">
+   <button role="tab" id="t-fly" aria-controls="p-fly">Fly</button><button role="tab" id="t-les" aria-controls="p-les">Lessons</button><button role="tab" id="t-wx" aria-controls="p-wx">Weather</button><button role="tab" id="t-set" aria-controls="p-set">Settings</button><button role="tab" id="t-help" aria-controls="p-help">Help</button>
+  </div>
+  <div id="panes">
+  <section id="p-fly" role="tabpanel" aria-labelledby="t-fly">
+  <h2>The tow</h2>
+  <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height asked for"></div>
+  <div class="seg" id="g-gp" role="radiogroup" aria-label="Glider pilot"></div>
+  <div class="seg" id="g-surp" role="radiogroup" aria-label="Surprises"></div>
+  <details id="ropeset"><summary><span>Rope and hook</span><span id="rp-s" style="margin-left:auto;font-weight:600;opacity:.8"></span></summary>
+  <div class="seg" id="g-link" role="radiogroup" aria-label="Weak link"></div>
+  <div class="seg" id="g-hook" role="radiogroup" aria-label="Glider hook"></div>
+  <p class="note">55 m rope. The nose hook is the right one for a tow. A belly hook, meant for the winch, pulls the glider's nose up. A weak link that is too strong leaves you as the only way out of an upset.</p></details>
+  <div id="unused" hidden><div class="seg" id="g-plane" role="radiogroup" aria-label="Aircraft"></div><p class="note" id="planenote"></p>
+  <div class="seg" id="g-eng" role="radiogroup" aria-label="Engine"></div>
+  <div class="seg" id="g-wing" role="radiogroup" aria-label="Wing"></div>
+  <div class="seg" id="g-ceng" role="radiogroup" aria-label="Cub engine"></div>
+  <details id="mods"><summary><span>Mods</span><span id="md-s"></span></summary>
+  <div class="seg" id="g-styre" role="radiogroup" aria-label="S-6 tyres"></div>
+  <div class="seg" id="g-ctyre" role="radiogroup" aria-label="Cub tyres"></div>
+  <div class="seg" id="g-btyre" role="radiogroup" aria-label="BushCat tyres"></div>
+  <div class="seg" id="g-cgear" role="radiogroup" aria-label="Landing gear"></div>
+  <div class="seg" id="g-vg" role="radiogroup" aria-label="Vortex generators"></div>
+  <div class="seg" id="g-tws" role="radiogroup" aria-label="Tailwheel"></div>
+  <p class="note" id="twnote"></p>
+  </details>
+  </div>
+  <details id="load"><summary><span>Loading</span><span id="ld-s"></span></summary>
+  <div class="set">
+   <label for="l-pilot">Pilot</label><input id="l-pilot" type="range" min="45" max="130" step="1"><output id="o-pilot"></output>
+   <label for="l-pax" id="n-pax">Passenger</label><input id="l-pax" type="range" min="0" max="130" step="1"><output id="o-pax"></output>
+   <label for="l-fuel">Fuel</label><input id="l-fuel" type="range" min="0" max="68" step="1"><output id="o-fuel"></output>
+   <label for="l-bag" id="n-bag">Baggage</label><input id="l-bag" type="range" min="0" max="36" step="1"><output id="o-bag"></output>
+   <label for="c-psi">Tyres</label><input id="c-psi" type="range" min="40" max="160" step="5" value="100"><output id="o-psi"></output>
+  </div>
+  <div id="wb"><div class="wbrow"><span id="wb-w"></span><span id="wb-cg"></span></div>
+   <div class="wbbar" aria-hidden="true"><i id="wb-env"></i><b id="wb-mk"></b></div>
+   <div id="wb-msg"></div></div>
+  </details>
+  <h2>Airfield</h2>
+  <div class="seg" id="g-field" role="radiogroup" aria-label="Airfield"></div>
+  <div class="seg" id="g-rwy" role="radiogroup" aria-label="Runway end" hidden></div>
+  <p class="note" id="fieldnote"></p>
+  </section>
+  <section id="p-les" role="tabpanel" aria-labelledby="t-les" hidden>
+  <p class="note" id="lesnote"></p>
+  <div class="seg" id="g-les"></div>
+  </section>
+  <section id="p-wx" role="tabpanel" aria-labelledby="t-wx" hidden>
+  <h2>Air</h2>
+  <div class="set">
+   <label for="w-spd">Wind</label><input id="w-spd" type="range" min="0" max="25" step="1" value="6"><output id="o-spd">6 kt</output>
+   <label for="w-dir">From</label><input id="w-dir" type="range" min="0" max="350" step="10" value="300"><output id="o-dir">300°</output>
+   <label for="w-gst">Gusts</label><input id="w-gst" type="range" min="0" max="0.6" step="0.05" value="0.2"><output id="o-gst">20%</output>
+   <label for="w-therm">Thermals</label><input id="w-therm" type="range" min="0" max="4" step="0.5" value="1"><output id="o-therm">weak</output>
+   <label for="c-temp">Air temp</label><input id="c-temp" type="range" min="-5" max="35" step="1" value="15"><output id="o-temp"></output>
+  </div>
+  <p class="note" id="danote"></p>
+  <div class="chk"><label><input type="checkbox" id="c-local"> Rough air off trees and hills</label></div>
+  <h2>Runway surface</h2>
+  <div class="seg" id="g-strip" role="radiogroup" aria-label="Runway surface"></div>
+  <div class="set" id="slope">
+   <label for="c-slope">Slope</label><input id="c-slope" type="range" min="-3" max="3" step="0.5" value="0"><output id="o-slope">level</output>
+  </div>
+  <div class="chk"><label><input type="checkbox" id="c-wet"> Wet surface</label><label><input type="checkbox" id="c-bumps"> Bumpy grass</label></div>
+  </section>
+  <section id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
+  <div class="chk" id="opts"><label><input type="checkbox" id="c-atrim"> Auto trim with flaps</label><label><input type="checkbox" id="c-deb"> Debrief after each landing</label><label><input type="checkbox" id="c-brk"> Aircraft can break</label><label><input type="checkbox" id="c-fail"> Engine failure on climb-out</label></div>
+  <div class="set"><label for="c-vol">Volume</label><input id="c-vol" type="range" min="0" max="100" step="5" value="70"><output id="o-vol">70%</output></div>
+  <div class="chk" id="vibrow"><label><input type="checkbox" id="c-vib"> Vibrate the phone</label></div>
+  <details id="ctl"><summary>Stick, pedals and controllers <mark id="ctl-new" hidden>set up</mark></summary>
+   <p class="note" id="ctl-n"></p>
+   <button id="ctl-all" class="small">Set up stick and pedals</button>
+   <div id="ctl-l" hidden role="status"><p id="l-t"></p><p id="l-s" class="note"></p><button id="l-skip" class="small">Skip</button> <button id="l-can" class="small">Cancel</button></div>
+   <div id="ctl-ax"></div>
+   <h3>Buttons</h3>
+   <div id="ctl-bt"></div>
+   <button id="ctl-x" class="small" hidden>Clear all assignments</button>
+  </details>
+  <details id="tune"><summary>Tuning</summary>
+   <p class="note">These change the model, not the aircraft's loading. Use them to explore what each effect does.</p>
+   <div class="set" id="tune-set"></div>
+   <div class="seg" id="g-rot" role="radiogroup" aria-label="Prop rotation"></div>
+   <button id="t-reset" class="small">Reset tuning</button>
+  </details>
+  <div id="gp">No controller detected</div>
+  </section>
+  <section id="p-help" role="tabpanel" aria-labelledby="t-help" hidden>
+  <details id="hp-t"><summary>Touch controls</summary>
+   <ul>
+    <li>Left circle: the stick. Pull down to raise the nose.</li>
+    <li>Red button above the stick: let go of the rope, straight away. No second press.</li>
+    <li>Bottom right bar: rudder. It eases back to centre when you let go; set how fast in Settings, Tuning.</li>
+    <li>Right strip: throttle. Up is more power.</li>
+    <li>L, Both and R: brakes. Slide your thumb between them.</li>
+    <li>Trim and flaps. Pick a view with the button at the top: chase, cockpit, tower, side or glider.</li>
+    <li>Drag the view to look around.</li>
+   </ul>
+  </details>
+  <details id="hp-k"><summary>Keyboard</summary>
+   <ul>
+    <li><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> pitch (↓ / S = stick back) · <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> roll</li>
+    <li><kbd>Q</kbd><kbd>E</kbd> rudder · <kbd>R</kbd><kbd>F</kbd> throttle · <kbd>T</kbd><kbd>G</kbd> trim</li>
+    <li><kbd>B</kbd> both brakes · <kbd>,</kbd> left brake · <kbd>.</kbd> right brake</li>
+    <li><kbd>V</kbd> flaps down a notch · <kbd>Shift</kbd>+<kbd>V</kbd> flaps up · <kbd>K</kbd> kill or restart the engine</li>
+    <li><kbd>Space</kbd> let go of the rope</li>
+    <li><kbd>C</kbd> view · <kbd>P</kbd> pause · <kbd>1</kbd> tow · <kbd>2</kbd> final with the rope on · <kbd>3</kbd> solo · <kbd>M</kbd> sound · drag the view to look around</li>
+   </ul>
+  </details>
+  <details><summary>Gamepad and joystick</summary>
+   <ul>
+    <li>Left stick: elevator and ailerons. Right stick: rudder.</li>
+    <li>RT and LT: throttle up and down.</li>
+    <li>LB and RB: left and right brake. A: both.</li>
+    <li>D-pad: flaps left and right, trim up and down.</li>
+    <li>B: let go of the rope. Y: view. Start: pause. Back: restart.</li>
+    <li>Joystick, pedals or throttle quadrant: plug them in, then use Set up stick and pedals in Settings.</li>
+   </ul>
+  </details>
+  <details open><summary>How to tow</summary>
+   <ul>
+    <li><b>Slack.</b> Creep forward on a touch of power. When the rope lifts, stop creeping and wait. All out is one arm swung high.</li>
+    <li><b>Ground run.</b> Full power, tail up, straight. The glider flies first. Fly yours off at about 55 to 60 kt.</li>
+    <li><b>Climb.</b> 65 to 70 kt, 20° of bank at most. Cumulus with a dark flat base marks lift.</li>
+    <li><b>Signals.</b> Rock your wings: release now. Waggle the rudder: check your airbrakes. A glider out to your left rocking its wings cannot release.</li>
+    <li><b>After release.</b> See it go in the mirror, then turn left. Ease the power back to about 2,300 rpm over 15 s. Idle at speed cools the engine too fast.</li>
+    <li><b>Upset.</b> If the glider climbs high and your tail comes up, drop the rope at once. Full back stick will not hold it.</li>
+    <li><b>Landing.</b> The rope end hangs 40 to 60 ft below you. Cross the fence high.</li>
+   </ul>
+  </details>
+  <details><summary>What's modelled</summary>
+   <ul>
+    <li>Rope: 55 m, eleven pieces with stretch, damping, weight and air drag, worked out 1,920 times a second. It pulls at the tailpost. Length and weak link follow Gliding NZ guidance (50 m or more, 300 to 500 daN). Stretch and damping are estimates.</li>
+    <li>Glider: sized on the ASK 21. Span, wing area, weights, stall, best glide (34 at 48.5 kt) and least sink (0.65 m/s) are published. Its stability, control power and inertia are estimates.</li>
+    <li>Glider pilot: follows the path you have already flown, just above your wake, with a reaction delay, some wander and the odd lapse. All of that is estimated.</li>
+    <li>Upset: nothing is scripted except the glider pilot's lapse. The rope does the rest, so a good weak link or a quick release can save you, and a belly hook makes it faster.</li>
+    <li>Climb: two up, about 700 fpm. A Swedish club measured about 500 fpm on average with a Pawnee and a two-up ASK 21, so this one is generous. Flown light it matches a club's timed 1 min 25 s to 2,000 ft within 3 s.</li>
+    <li>Engine temperature: aims for the 200 °C a Pawnee club sees on tow and its 260 °C limit, and Lycoming's 50 °F (28 °C) a minute cooling limit. The heating and cooling rates between those are estimates. So is the cylinder damage: some engineers doubt shock cooling matters much at all.</li>
+    <li>Thermals sit about 650 m apart and half are duds. Big hills lift the air above them when it is windy. Both are simplified.</li>
+    <li>Which way each aircraft turns after release is my assumption (glider right, tug left). Check your club's rule.</li>
+    <li>Air density from field height, altitude and temperature. Thin air means less lift, thrust and power, so the takeoff roll grows while the indicated speeds stay the same. The home strip is at sea level.</li>
+    <li>Each wing half is split into an inner panel with flaps and an outer panel with an aileron. The tailplane and fin are separate too, and each surface gets its own airflow, gusts, stall and drag. Adverse yaw, dihedral effect and wing drop come out of that.</li>
+    <li>Engine torque curve, a fixed-pitch prop whose rpm rises with airspeed, slipstream over the tail and inner wing, swirl on the fin, P-factor, torque roll and prop gyroscopics.</li>
+    <li>Sideslip: the fuselage side makes side force and drag as it turns into the flow, so a slip needs bank to hold and steepens the glide. Full rudder gives about 16° of slip. The drag is matched to a published Citabria slip test and applied to all four aircraft by side area. The downwind wing stalls first, about 15% faster than wings level.</li>
+    <li>After a crash you keep the controls. Brakes, stick and rudder work on whatever is still attached, and the engine runs until the prop hits something or it has been upside down for a second or two. It ends when everything stops, and the whole lot is in the replay.</li>
+    <li>The debrief reads the last two minutes of the flight. The score is my own scale: sink, drift, crab, centreline, swing and bounce. It isn't an instructor's marking scheme.</li>
+    <li>Ground effect: within a wingspan of the ground the wing makes less drag and a little more lift, following the published curve (about half the lift-drag gone at a tenth of a span, a quarter at a quarter). The tail also loses some downwash, so the nose wants to drop and the flare needs more back stick. How much more is my estimate, set so full back stick still gets a three-pointer.</li>
+    <li>Tail buffet: when the wing stalls, its wake shakes the tail and stick and takes the edge off the elevator. It's worst in the Pawnee, whose tail sits in line with a low wing.</li>
+    <li>Weight and balance from the loading above: total mass, CG along and across the aircraft, and moments of inertia. A solo pilot sits in the left seat.</li>
+    <li>Springy gear, tyre side-slip, differential brakes, and a spring-linked steerable tailwheel that breaks out to full castering under side load.</li>
+    <li>Auto trim with flaps is a training aid the real aircraft don't have. When you move the flaps it winds in trim to hold your speed, and settles the porpoise for a few seconds while you leave the stick alone. Turn it off to do it yourself.</li>
+    <li>Stick feel: the elevator gets heavier with speed, so the same pull moves it less as you go faster, and full travel is only there when slow. Adjust it with Elevator sensitivity under Tuning.</li>
+    
+    <li>Sealed, short grass and long grass strips, wet or dry, with a slope along the runway. Wet grass has soft patches (the dark ones). A 2% uphill slope adds the published 10% to takeoff distance. The grass penalties are milder than CAA planning factors, so don't plan from them.</li>
+    <li>Wind that strengthens and backs with height, so you lose headwind on short final. Shelterbelts and hangars slow the air behind them, with sink close in and chop at treetop height. Hills give lift on the windward side, sink and rotor on the lee side, and standing waves in strong wind.</li>
+    <li>Drifting thermals under the clouds, with weak sink between them. Gusts vary across the airframe, so each wing feels its own.</li>
+    <li>Structure: past +4 or -2 g is over the limit. The wing bends at about 4.8 g and fails at 6 g at max weight (a lighter aircraft takes more g). Flaps can tear off past 88 mph, and the wing flutters past 140 mph. Hard arrivals bend the gear.</li>
+    <li>Landing gear: each main tyre is its own spring, softer with less air, under a leg of the right type. The Cub's bungees are pre-stretched, so the legs sit still until the load beats them, then give a long soft travel and lose energy in the rubber. The Pawnee's shock struts work the same way with shock cord and a damper. The S-6 and BushCat have sprung legs that give most of it back. All of them spread as they load up, scrubbing the tyres sideways, and the wheels have to be dragged up to speed at touchdown, so a one-wheel arrival pulls the nose round. Tyre pressures are from the manuals where given; leg stiffness and bungee tension are estimates.</li>
+    <li>BushCat: shape, CG limits, flap and elevator angles, stall speeds and speed limits are from the SkyReach maintenance manual and its operating-limits placard; climb, takeoff and glide are matched to published figures. Empty weight is the manual's 320 kg, not PAW's own. Seat and fuel arms, inertia, leg stiffness and spin behaviour are estimates. The published +6/&minus;4 g is treated as the breaking point.</li>
+    <li>Vortex generators: they hold the airflow on to about 3 degrees more angle, so the stall comes 3 to 5 mph slower, then breaks a bit more sharply. The maker of the Cub's kit claims a 16% lower stall and independent testers say 4 to 8 knots. I went for the cautious end. They cost about 1 mph. Flown solo at neutral trim, the Cub runs out of up elevator before the wing stalls, so roll in nose-up trim to use them.</li>
+    <li>Tailwheels: the locking one works by stick, as on some warbirds, because that needs no extra button. Fitting one to these aircraft is my simplification. The big one is an 11 in tyre on a wide fork.</li>
+    <li>180 hp Cub: 13 kg more on the nose, a slightly bigger prop, and the same gross weight. The prop size and pitch are my choice, and real ones vary a lot.</li>
+    <li>S-6 and BushCat bush tyres: weights are from published tyre weights. Drag is worked out from frontal area, so treat the speed loss as an estimate.</li>
+    <li>Super Cub tyres and gear: bush tyre sizes and weights are the maker's. Drag, tyre pressure and how well they roll over rough or soft ground are my estimates, about 6 mph lost on 26 in tyres and 10 on 31s. Low-pressure tyres are soft but springy, so on the stock bungees they bounce more. The taller set-ups sit nose-higher than the wing will hold with the power off, so expect the mains to touch a little before the tail. Use stock gear and tyres, flaps up, for the three-point lesson. Long travel is a generic set of oil and nitrogen shocks, not one maker's gear: it gives nearly a foot and lets very little of it back.</li>
+    <li>Pawnee: dimensions, weights, control travels, airspeed markings and performance are from the PA-25-235 owner's handbook, with CG range and the seat, fuel and hopper arms from FAA type certificate 2A10. Empty weight is the handbook's 1,514 lb, not TPO's own. The empty CG, inertia, gear stiffness, breaking points and spin behaviour are estimates. The hopper empties in about five seconds, as the handbook says, and only the weight change is modelled, because the load sits close to the CG. The hopper is empty here.</li>
+    <li>Super Cub: dimensions, weights, control travels and performance are from the PA-18-150 owner's manual, with CG range and speed limits from FAA type specification 1A2. Empty weight is the manual's 998 lb, not BKA's own. Trim winds the whole tailplane. Inertia, empty CG, gear stiffness and stall and spin behaviour are estimates tuned to the book speeds.</li>
+    <li>S-6: from the RANS S-6ES build manual and three-view: shape, wheel positions, seat, fuel and baggage arms, CG limits (62.5 to 73 in aft of the prop), flap notches (11, 30 and 43°), elevator stops, washout and the slack in the tailwheel steering springs. The engine's own arm, the empty weight split, the prop curves, the strength of wakes and thermals, and the breaking points beyond the published limits are estimates.</li>
+    <li>Limits: S-6 flaps 80 mph, never exceed 130 mph; Super Cub flaps 85, never exceed 153; BushCat flaps 80, never exceed 125; Pawnee flaps 109, never exceed 156; stall buffet through the airframe before the break.</li>
+    <li>S-6 spins are matched to RANS's written description (needs full rudder, steep, about 3 seconds a turn, out within a quarter turn). It's a game model of one, not spin training.</li>
+   </ul>
+  </details>
+  <details id="valid"><summary>Test flights vs published figures</summary>
+   <p class="note">Runs the current engine and wing through automated test flights, at the gross weight the maker quotes its figures for, then compares with them. Book figures are the manufacturer's and tend to be optimistic.</p>
+   <button id="v-run" class="small">Run test flights</button>
+   <div id="v-out"></div>
+  </details>
+  <details><summary>Map data and credits</summary>
+   <p class="note">Turangi: aerial imagery sourced from the LINZ Data Service and licensed by Waikato Regional Aerial Photography Service (WRAPS) 2021 for reuse under CC BY 4.0. Elevation: LINZ and Waikato Regional Council, CC BY 4.0. Threshold positions, fence lines and soft patches are estimates. A game, not for navigation or flight training.</p>
+  </details>
+  </section>
+  </div>
+  <div class="go"><button id="s-tow">Tow</button><button id="s-fin">Final, rope on</button><button id="s-to">Solo</button></div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/*PHYS*/
+/*TOWPHYS*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sim=createSim(THREE),S=sim.S;let DB=null,LES=null,lesReady=0; // debrief in progress, lesson in progress
+const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+if(isTouch)document.body.classList.add('touch');
+
+// ---------- renderer & scene ----------
+const R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,logarithmicDepthBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.75:2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),SKY=0xa9d3ea;
+scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,600,9500);
+const cam=new THREE.PerspectiveCamera(55,1,0.05,14000);
+scene.add(new THREE.HemisphereLight(0xeef7ff,0x8f9a80,0.68));
+const sun=new THREE.DirectionalLight(0xfff4e0,0.62);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:400});
+scene.add(sun,sun.target);
+const M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+const mat={white:M(0xf3f1ec),red:M(0xe2333f),navy:M(0x1d3557),glass:M(0x27597e),dark:M(0x2a2f36),tyre:M(0x1c1c1c),
+ grass:M(0x6e9f4a),grass2:M(0x7dab54),field:M(0xb8ad6a),tar:M(0x3c4149),mark:M(0xf6f6f2),tree:M(0x2f7a45),tree2:M(0x3f8f4f),trunk:M(0x6b4a2f),
+ mtn:M(0x8fa9bf),mtn2:M(0x7d98b0),snow:M(0xf4f8fb),cloud:M(0xffffff),hangar:M(0xd9d2c3),roof:M(0xcf4b3a),roof2:M(0x3a6a8c),sock:M(0xff7a1a)};
+const box=(w,h,d,m,x=0,y=0,z=0,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// ground, runway (threshold z=0, runs north to z=-700)
+const ENV=sim.ENV,relief=sim.relief,PX=430,PZ0=-1650,PZ1=10; // the patch around the strip can tilt; the rest is flat
+const HG=sim.GRID;const flatGround=(PX,PZ0,PZ1)=>{const sh=new THREE.Shape([[-8000,-8000],[8000,-8000],[8000,8000],[-8000,8000]].map(([x,y])=>new THREE.Vector2(x,y))),hl=new THREE.Path([[-PX,-PZ1],[-PX,-PZ0],[PX,-PZ0],[PX,-PZ1]].map(([x,y])=>new THREE.Vector2(x,y)));sh.holes.push(hl);
+ const g=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);return g;};
+const ground0=flatGround(PX,PZ0,PZ1),ground1=flatGround(HG.GX,HG.GZ0,HG.GZ1);
+const patch=new THREE.Mesh(new THREE.PlaneGeometry(PX*2,PZ1-PZ0,48,96).rotateX(-Math.PI/2).translate(0,0,(PZ0+PZ1)/2),new THREE.MeshLambertMaterial({color:0x6e9f4a}));patch.receiveShadow=true;scene.add(patch);
+const nearFields=new THREE.Group(),midFields=new THREE.Group(),oldLand=new THREE.Group();scene.add(nearFields,midFields,oldLand);
+for(let i=0;i<60;i++){const w=80+rnd()*260,d=80+rnd()*300,x=(rnd()-.5)*5000,z=(rnd()-.5)*5000;if(Math.abs(x)<120&&z<300&&z>-1000)continue;
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),rnd()<.5?mat.grass2:mat.field);f.rotation.x=-Math.PI/2;f.rotation.z=rnd()*3;f.position.set(x,0.05,z);f.receiveShadow=true;(Math.abs(x)<PX+230&&z>PZ0-230&&z<PZ1+230?nearFields:Math.abs(x)<HG.GX+230&&z>HG.GZ0-230&&z<HG.GZ1+230?midFields:oldLand).add(f);}
+const onLand=[];const land=(o,tilt)=>{onLand.push([o,o.position.y,tilt]);return o;}; // things that follow the slope
+const RW=700,RWW=18;
+const rw=box(RWW,0.1,RW,mat.tar,0,0.02,-RW/2);rw.receiveShadow=true;mat.mown=M(0xa6c86c);mat.long=M(0x93a04a);mat.tarWet=M(0x2b3038);mat.mownWet=M(0x93ad62);mat.longWet=M(0x7c8740);land(rw,1);
+const marks=new THREE.Group();scene.add(marks);const cones=new THREE.Group();scene.add(cones);
+for(let z=0;z>=-RW;z-=50)for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(0.35,0.7,6),mat.white);c.position.set(sd*10,0.35,z);cones.add(land(c));}
+const mud=new THREE.Group();scene.add(mud);{const mm=M(0x5a5636);for(const [x,z,rx,rz] of ENV.soft){const c=new THREE.Mesh(new THREE.CircleGeometry(1,18),mm);c.rotation.x=-Math.PI/2;c.scale.set(rx,rz,1);const g=new THREE.Group();g.add(c);g.position.set(x,0.1,z);g.receiveShadow=true;mud.add(land(g,1));}}
+const twy=box(10,0.1,160,mat.tar,26,0.02,-300);twy.receiveShadow=true;land(twy,1);
+land(box(21-RWW/2,0.1,10,mat.tar,(21+RWW/2)/2,0.02,-300),1).receiveShadow=true;
+land(box(66,0.1,50,mat.tar,64,0.02,-300),1).receiveShadow=true;
+for(const zc of[-16,-RW+16])for(let i=0;i<4;i++)for(const sd of[-1,1])land(box(1.1,0.04,22,mat.mark,sd*(1.8+i*1.7),0.09,zc,marks),1);
+for(let z=-40;z>-RW+40;z-=30)land(box(0.5,0.04,15,mat.mark,0,0.09,z,marks),1);
+for(const s of[-1,1]){land(box(0.4,0.04,RW,mat.mark,s*(RWW/2-0.6),0.09,-RW/2,marks),1);for(const z of[-120,-RW+120])land(box(1.6,0.04,25,mat.mark,s*4,0.09,z,marks),1);}
+// hangars & clubrooms
+function hangar(x,z,w,d,h,roofM){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);land(g);
+ const b=box(w,h+1.5,d,mat.hangar,0,h/2-0.75,0,g);b.castShadow=b.receiveShadow=true;
+ const rr=(w+0.6)/1.73,r=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,d+0.6,3,1),roofM);r.rotation.x=-Math.PI/2;r.scale.set(1,1,0.4);r.position.y=h+0.5*rr*0.4;r.castShadow=true;g.add(r);
+ box(w*0.7,h*0.75,0.2,mat.dark,-w*0.02,h*0.38,-d/2-0.05,g);g.rotation.y=Math.PI/2;return g;}
+hangar(102,-285,24,18,7,mat.roof);hangar(102,-318,20,16,6,mat.roof2);hangar(98,-252,14,12,4.5,mat.roof);
+// windsock
+const sockP=new THREE.Group();sockP.position.set(-22,0,-90);scene.add(sockP);
+box(0.15,6,0.15,mat.white,0,3,0,sockP);
+const sock=new THREE.Group(),sockD=new THREE.Group();sock.position.y=5.8;sockP.add(sock);sock.add(sockD);sock.rotation.order=sockD.rotation.order='YXZ'; // sock swings round the pole, sockD droops from it
+{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.04,6,14),mat.dark);ring.position.z=0.5;sockD.add(ring);box(0.06,0.06,0.5,mat.dark,0,0,0.25,sockD);mat.sock.side=THREE.DoubleSide;
+ for(let i=0;i<5;i++){const a=0.45-i*0.05,g=new THREE.CylinderGeometry(a-0.05,a,0.6,10,1,true);g.rotateX(Math.PI/2);const m=new THREE.Mesh(g,i%2?new THREE.MeshLambertMaterial({color:0xf6f6f2,side:THREE.DoubleSide,flatShading:true}):mat.sock);m.position.z=0.8+i*0.6;m.castShadow=true;sockD.add(m);}}
+const sockS={y:0,x:0};
+function windsock(dt){const p=sockP.position,v=sim.windAt(tmpv.set(p.x,p.y+5.8,p.z),S.t),ws=Math.hypot(v.x,v.z),k=Math.min(1,dt*(0.6+ws*0.5));
+ if(ws>0.2){let e=Math.atan2(v.x,v.z)-sockS.y;e=Math.atan2(Math.sin(e),Math.cos(e));sockS.y+=e*k;}
+ sockS.x+=((1-clamp(ws/7.7,0,1))*1.35-sockS.x)*Math.min(1,dt*2);sock.rotation.y=sockS.y+Math.sin(S.t*5.3)*0.03*Math.min(ws,5);sockD.rotation.x=sockS.x+Math.sin(S.t*7.1)*0.02*Math.min(ws,5);if(fieldG&&fieldG.sock2){const q=fieldG.sock2.children[1];q.rotation.copy(sock.rotation);q.children[0].rotation.copy(sockD.rotation);}} // straight out at 15 kt
+// trees (instanced)
+let T0=[];const TREES={},tq=[],belt=[];
+for(const [x0,z0,x1,z1,H] of ENV.belts){const L=Math.hypot(x1-x0,z1-z0),k=Math.round(L/4.2);for(let i=0;i<=k;i++)belt.push([x0+(x1-x0)*i/k+(rnd()-.5)*1.2,z0+(z1-z0)*i/k+(rnd()-.5)*1.2,H/11*(0.88+rnd()*0.24)]);}
+const inBelt=(x,z)=>ENV.belts.some(([x0,z0,x1,z1])=>x>Math.min(x0,x1)-9&&x<Math.max(x0,x1)+9&&z>Math.min(z0,z1)-9&&z<Math.max(z0,z1)+9);
+const N=1400+belt.length,tg=new THREE.ConeGeometry(3,9,6),kg=new THREE.CylinderGeometry(0.5,0.6,2.4,5);
+const ti=new THREE.InstancedMesh(tg,mat.tree,N),ki=new THREE.InstancedMesh(kg,mat.trunk,N);ti.castShadow=true;
+const mx=new THREE.Matrix4(),qq=new THREE.Quaternion(),sc=new THREE.Vector3(),pv=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+for(const [x,z,s] of belt)T0.push([x,z,s,rnd()*6]);
+while(T0.length<N){let x,z;
+ if(rnd()<0.55){x=(rnd()-.5)*3000;z=(rnd()-.5)*3000;}else{x=(rnd()-.5)*700;z=-RW/2+(rnd()-.5)*1700;}
+ if(Math.abs(x)<75&&z>-RW-250&&z<220)continue;if(x>35&&x<140&&z>-380&&z<-220)continue;if(Math.abs(x)<60&&z>0&&z<1800)continue;if(inBelt(x,z))continue;
+ T0.push([x,z,0.7+rnd()*0.9,rnd()*6]);}
+TREES.home=T0;
+function treesFor(id){if(TREES[id])return TREES[id];const F=sim.fld(),L=[],thr=relief(0,0),bush=id==='oneway';seed=id==='oneway'?4211:977;
+ for(const [x0,z0,x1,z1,H] of ENV.belts){const n=Math.round(Math.hypot(x1-x0,z1-z0)/4.2);for(let i=0;i<=n;i++)L.push([x0+(x1-x0)*i/n,z0+(z1-z0)*i/n+(rnd()-.5)*1.5,H/11*(0.9+rnd()*0.2),rnd()*6]);}
+ for(let k=0;L.length<N&&k<30000;k++){const wide=rnd()<(bush?0.3:0.5),x=(rnd()-.5)*(wide?1750:620),z=wide?-1600+rnd()*2550:-700+rnd()*1050,s=0.6+rnd()*0.9,y=relief(x,z),ax=Math.abs(x);
+  if(ax<24&&z<40&&z>-F.L-(bush?45:70))continue;                              // the strip itself
+  if(ax<75&&z>=0&&y+11*s>thr+z*0.05-9)continue;                                // and the way in and out
+  if(ENV.sheds.some(b=>Math.abs(x-b[0])<b[2]+7&&Math.abs(z-b[1])<b[3]+7))continue;
+  const st=Math.hypot(relief(x+8,z)-relief(x-8,z),relief(x,z+8)-relief(x,z-8))/16;
+  if(bush?(st<0.22&&rnd()<0.93):(y>45&&rnd()<0.93||st<0.12&&rnd()<0.8))continue; // bush on the valley walls; on the spur, just the gullies
+  L.push([x,z,s,rnd()*6]);}
+ return TREES[id]=L;}
+function plant(){if(sim.fld().far)return;ENV.trees.clear();T0=treesFor(CFG.field);ti.count=ki.count=T0.length;T0.forEach(([x,z,s,r],i)=>{const y=relief(x,z);qq.setFromAxisAngle(UP,r);mx.compose(pv.set(x,y+6.5*s,z),qq,sc.set(s,s,s));ti.setMatrixAt(i,mx);mx.compose(pv.set(x,y+1.2*s,z),qq,sc);ki.setMatrixAt(i,mx);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const R0=3*s;if((a||b)&&Math.floor((x+a*R0)/20)===Math.floor(x/20)&&Math.floor((z+b*R0)/20)===Math.floor(z/20))continue;const k=Math.floor((x+a*R0)/20)+','+Math.floor((z+b*R0)/20);if(!ENV.trees.has(k))ENV.trees.set(k,[]);const l=ENV.trees.get(k),e=[x,z,11*s,3*s,y];if(!l.some(q=>q[0]===x&&q[1]===z))l.push(e);}});
+ ti.instanceMatrix.needsUpdate=ki.instanceMatrix.needsUpdate=true;}
+scene.add(ti,ki);
+// mountains: a big snowy volcano plus a ring of hills
+function mtn(x,z,r,h,snow,m){ENV.mtns.push([x,z,r,h]);const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,6+((rnd()*3)|0),1),m);c.position.set(x,h/2,z);c.rotation.y=rnd()*3;oldLand.add(c);
+ if(snow){const s=new THREE.Mesh(new THREE.ConeGeometry(r*snow*1.06,h*snow*1.06,c.geometry.parameters.radialSegments,1),mat.snow);s.position.set(x,h-h*snow*1.06/2+h*0.012,z);s.rotation.y=c.rotation.y;oldLand.add(s);}}
+mtn(-900,-4300,2600,2300,0.3,mat.mtn);mtn(1500,-3900,1500,1500,0.33,mat.mtn2);mtn(-3100,-2600,1400,1100,0,mat.mtn2);
+for(let i=0;i<22;i++){const a=rnd()*Math.PI*2,d=3300+rnd()*1700;mtn(Math.cos(a)*d,Math.sin(a)*d,500+rnd()*900,400+rnd()*800,rnd()<.25?0.28:0,rnd()<.5?mat.mtn:mat.mtn2);}
+// clouds
+const clouds=[];
+for(let i=0;i<49;i++){const g=new THREE.Group();g.position.set((rnd()-.5)*7000,900+rnd()*400,(rnd()-.5)*7000);
+ for(let j=0;j<5;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(30+rnd()*40,0),mat.cloud);b.position.set((rnd()-.5)*140,(rnd()-.5)*16+8,(rnd()-.5)*70);b.scale.y=0.45;g.add(b);}scene.add(g);clouds.push(g);}
+let cloudT=0;function driftClouds(dt){if((cloudT-=dt)>0)return;cloudT=0.5;const c=sim.cellsNear(S.pos.x,S.pos.z,S.t,3),th=S.wind.therm||0;clouds.forEach((g,i)=>{const q=c[i];if(!q)return;const s=th?clampS(q.s*(0.7+th*0.25)):0.5+q.s*0.4;g.position.set(q.x,sim.ZI-20+q.R*0.6,q.z);g.scale.setScalar(s);g.visible=s>(th?0.42:0.75);});}
+const clampS=v=>Math.max(0.2,Math.min(1.9,v));
+// the hill country itself
+const hillMat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+const hillLand=new THREE.Mesh(new THREE.PlaneGeometry(HG.GX*2,HG.GZ1-HG.GZ0,HG.NX-1,HG.NZ-1).rotateX(-Math.PI/2).translate(0,0,(HG.GZ0+HG.GZ1)/2),hillMat);hillLand.receiveShadow=true;hillLand.frustumCulled=false;scene.add(hillLand);
+hillLand.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(HG.NX*HG.NZ*3),3));
+const drape=(g,off)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,relief(p.getX(i),p.getZ(i))+off);g.computeVertexNormals();return g;};
+const strip=(w,z0,z1,off,x=0)=>drape(new THREE.PlaneGeometry(w,z1-z0,Math.max(2,Math.round(w/2)),Math.round((z1-z0)/2.5)).rotateX(-Math.PI/2).translate(x,0,(z0+z1)/2),off);
+const FG={};let fieldG=null;mat.pad=M(0x9a9a94);mat.truck=M(0xe0b02c);mat.wool=M(0xf1ece0);mat.steel=M(0xaab4ba);
+/*TURANGI*/
+function fieldScene(id){
+ if(FG[id])return FG[id];if(id==='turangi')return FG[id]=turangiScene();const F=sim.fld(),g=new THREE.Group(),at=(o,x,z)=>{o.position.set(x,relief(x,z),z);g.add(o);return o;};scene.add(g);seed=id==='oneway'?51:77;
+ g.rw=new THREE.Mesh(strip(F.W,-F.L,0,0.05),mat.mown);g.rw.receiveShadow=true;g.add(g.rw);
+ for(let z=0;z>=-F.L;z-=F.L/6)for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(0.4,0.8,6),mat.white);at(c,sd*(F.W/2+0.8),z).position.y+=0.4;}
+ g.mud=new THREE.Group();g.add(g.mud);for(const [x,z,rx,rz] of F.soft){const c=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2).scale(rx,1,rz).translate(x,0,z);g.mud.add(new THREE.Mesh(drape(c,0.1),M(0x5a5636)));}
+ if(id==='oneway'){const [x,z,hx,hz,H]=F.sheds[0],b=hangar(x,z,hz*2,hx*2,H*0.8,mat.roof);onLand.pop();b.position.y=relief(x,z);g.add(b);}
+ else{ // fertiliser bin, concrete pad and the loader
+  const P=F.pad,pad=new THREE.Mesh(strip(P[2]*2,P[1]-P[3],P[1]+P[3],0.07,P[0]),mat.pad);pad.receiveShadow=true;g.add(pad);
+  const [x,z,hx,hz,H]=F.sheds[0],b=new THREE.Group();at(b,x,z);const w=(a,h,d,m,X,Y,Z)=>{const o=box(a,h,d,m,X,Y,Z,b);o.castShadow=o.receiveShadow=true;return o;};
+  w(0.4,H*0.7,hz*2,mat.pad,hx,H*0.35-0.5,0);w(hx*2,H*0.7,0.4,mat.pad,0,H*0.35-0.5,-hz);w(hx*2,H*0.7,0.4,mat.pad,0,H*0.35-0.5,hz);w(hx*1.7,2.4,hz*1.7,mat.wool,0.4,0.9,0);w(hx*2+1.4,0.25,hz*2+1.2,mat.steel,0,H*0.82,0).rotation.z=-0.12;
+  for(const q of[-1,1])w(0.25,H,0.25,mat.dark,-hx,H*0.4,q*hz);
+  const t=new THREE.Group();at(t,14.6,-268);t.rotation.y=0.5;for(const [a,h,d,m,X,Y,Z] of [[2.2,0.5,5.6,mat.dark,0,0.9,0],[2.2,1.7,1.7,mat.truck,0,1.9,-1.9],[2.0,0.7,0.1,mat.glass,0,2.2,-2.78],[1.7,1.5,2.4,mat.steel,0,2.3,1.2]])box(a,h,d,m,X,Y,Z,t).castShadow=true;
+  for(const X of[-1,1])for(const Z of[-1.9,1.7]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.35,12),mat.tyre);c.rotation.z=Math.PI/2;c.position.set(X*1.05,0.5,Z);t.add(c);}}
+ // sheep, well clear of the strip
+ const n=ENV.blocks.length,B=new THREE.InstancedMesh(new THREE.BoxGeometry(0.55,0.6,1.1),mat.wool,n),H=new THREE.InstancedMesh(new THREE.BoxGeometry(0.28,0.32,0.36),mat.dark,n),LG=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.4,0.8),mat.dark,n);B.castShadow=true;
+ ENV.blocks.forEach(([x,z,,,,a],i)=>{const y=relief(x,z);qq.setFromAxisAngle(UP,a);sc.set(1,1,1);mx.compose(pv.set(x,y+0.65,z),qq,sc);B.setMatrixAt(i,mx);mx.compose(pv.set(x,y+0.18,z),qq,sc);LG.setMatrixAt(i,mx);mx.compose(pv.set(x-Math.sin(a)*0.7,y+0.85,z-Math.cos(a)*0.7),qq,sc);H.setMatrixAt(i,mx);});g.add(LG);LG.frustumCulled=false;
+ g.add(B,H);B.frustumCulled=H.frustumCulled=false;return FG[id]=g;}
+let setWr=null;
+function applyField(){
+ const F=sim.setField(),fr=!!F.far,hl=!!F.hill||fr,id=CFG.field;for(const k in FG)FG[k].visible=false;
+ ground0.visible=patch.visible=!hl;ground1.visible=hillLand.visible=hl&&!fr;midFields.visible=!hl;oldLand.visible=ti.visible=ki.visible=!fr;scene.fog.near=fr?4000:600;scene.fog.far=fr?62000:9500;cam.far=fr?80000:14000;cam.updateProjectionMatrix();
+ $('g-rwy').hidden=!F.t20;if(setWr)setWr();
+ for(const [o] of onLand)o.visible=!hl;
+ if(fr){fieldG=fieldScene(id);fieldG.visible=true;}else if(hl){const P=hillLand.geometry.attributes.position,C=hillLand.geometry.attributes.color,a=new THREE.Color(0x6e9f4a),b=new THREE.Color(0x4c713a),d=new THREE.Color(0xa59c5f),c=new THREE.Color();
+  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),y=relief(x,z);P.setY(i,y);const st=Math.hypot(relief(x+10,z)-relief(x-10,z),relief(x,z+10)-relief(x,z-10))/20;c.copy(a).lerp(b,clamp((st-0.12)*1.7,0,1)).lerp(d,clamp((y-95)/160,0,0.55));C.setXYZ(i,c.r,c.g,c.b);}
+  P.needsUpdate=C.needsUpdate=true;hillLand.geometry.computeVertexNormals();fieldG=fieldScene(id);fieldG.visible=true;}else fieldG=null;
+ sockP.position.set(F.sock[0],relief(F.sock[0],F.sock[1]),F.sock[1]);
+ applyStrip();applyLand();}
+function applyLand(){const P=patch.geometry.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,relief(P.getX(i),P.getZ(i)));P.needsUpdate=true;patch.geometry.computeVertexNormals();
+ const th=Math.atan(CFG.slope/100);for(const [o,y,t] of onLand){o.position.y=y+relief(o.position.x,o.position.z);if(t)o.rotation.x=th;}const flat=!sim.fld().hill&&!sim.fld().far;nearFields.visible=!CFG.slope&&flat;if(flat)sockP.position.y=relief(sockP.position.x,sockP.position.z);plant();}
+
+/*MODEL*/
+// ---------- input ----------
+const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(DB){if(e.code==='Space'){$('d-p').click();e.preventDefault();return;}if(/^Digit[123]$|^Key[VKH]$/.test(e.code))return;}keys[e.code]=1;
+ if(e.code==='KeyC')cycleCam();if(e.code==='KeyM')snd.mute();if(e.code==='KeyP')togglePause();if(e.code==='Digit1')start('tow');if(e.code==='Digit2')start('final');if(e.code==='Digit3')start('takeoff');if(e.code==='Space'&&!e.repeat)dropRope();
+ if(e.code==='Escape'){if($('menu').hidden)openMenu();else if(canRes)closeMenu();}
+ if(e.code==='KeyV'&&!e.repeat)setFlap(S.flap+(e.shiftKey?-1:1));
+ if(e.code==='KeyK'&&!e.repeat){S.engineOut=!S.engineOut;say(S.engineOut?'<em>Engine off.</em><small>Press K to restart.</small>':'Engine running.',2.5);}
+ if(/Arrow|Space/.test(e.code))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.code]=0;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
+const K=(...c)=>c.some(x=>keys[x])?1:0;
+const kb={p:0,r:0,y:0};
+const ramp=(v,t,dt,up=2.5,down=4)=>{const r=(t===0||Math.sign(t)!==Math.sign(v)?down:up)*dt;return v+clamp(t-v,-r,r)};
+const tch={p:0,r:0,y:0,bl:0,br:0};
+let thr=0,gpThrUsed=false;
+
+// touch stick
+function drag(el,onMove,onEnd){let id=null,rect;
+ el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);rect=el.getBoundingClientRect();onMove(e,rect);e.preventDefault();});
+ el.addEventListener('pointermove',e=>{if(e.pointerId===id)onMove(e,rect);});
+ const end=e=>{if(e.pointerId===id){id=null;onEnd&&onEnd();}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+drag($('stick'),(e,r)=>{const dx=clamp((e.clientX-r.left-r.width/2)/(r.width/2-14),-1,1),dy=clamp((e.clientY-r.top-r.height/2)/(r.height/2-14),-1,1);
+ tch.r=dx;tch.p=dy;$('knob').style.transform=`translate(${dx*48}px,${dy*48}px)`;},()=>{tch.r=tch.p=0;$('knob').style.transform='';});
+let rudHeld=false,rudT=1;const rudKnob=()=>$('rudk').style.transform=tch.y?`translateX(${tch.y*rudT}px)`:'';
+drag($('rud'),(e,r)=>{rudHeld=true;rudT=r.width/2-27;const dx=clamp((e.clientX-r.left-r.width/2)/(r.width/2-27),-1,1);tch.y=dx;rudKnob();},()=>{rudHeld=false;});
+drag($('thrz'),(e,r)=>{thr=clamp(1-(e.clientY-r.top)/r.height,0,1);});
+const hold=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);on();b.classList.add('on');e.preventDefault();});
+ for(const ev of['pointerup','pointercancel'])b.addEventListener(ev,()=>{off();b.classList.remove('on');});};
+{ // brakes: each finger counts for the button it is over, so a thumb can roll from both to one side without lifting
+ const B=['bl','bb','bR'],at=new Map(),set=()=>{const v=new Set(at.values());tch.bl=v.has('bl')||v.has('bb')?1:0;tch.br=v.has('bR')||v.has('bb')?1:0;for(const b of B)$(b).classList.toggle('on',v.has(b));},pick=e=>{for(const b of B){const r=$(b).getBoundingClientRect();if(e.clientX>=r.left-2&&e.clientX<r.right+2)return b;}return at.get(e.pointerId);};
+ $('brk').addEventListener('pointerdown',e=>{$('brk').setPointerCapture(e.pointerId);at.set(e.pointerId,pick(e));set();e.preventDefault();});$('brk').addEventListener('pointermove',e=>{if(at.has(e.pointerId)){at.set(e.pointerId,pick(e));set();}});
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])$('brk').addEventListener(ev,e=>{at.delete(e.pointerId);set();});}
+let ctlNew=null,trimRate=0,rawP=0,trimming=false;hold('tu',()=>trimRate=-1,()=>trimRate=0);hold('td',()=>trimRate=1,()=>trimRate=0); // like pushing a trim wheel: up is forward, nose down
+let dumpT=false;hold('hop',()=>dumpT=true,()=>dumpT=false);let flapDir=1;function setFlap(n){S.flap=clamp(n,0,S.FLAPS.length-1);$('fl').textContent='Flaps '+S.FLAPS[S.flap]+'°';}
+$('fl').addEventListener('click',()=>{if(S.flap>=S.FLAPS.length-1)flapDir=-1;if(S.flap===0)flapDir=1;setFlap(S.flap+flapDir);});
+
+// mouse look
+let look={yaw:0,pitch:0,drag:false,x:0,y:0};
+$('cv').addEventListener('pointerdown',e=>{look.drag=true;look.x=e.clientX;look.y=e.clientY;$('cv').setPointerCapture(e.pointerId);});
+$('cv').addEventListener('pointermove',e=>{if(!look.drag)return;look.yaw-=(e.clientX-look.x)*0.006;look.pitch=clamp(look.pitch+(e.clientY-look.y)*0.004,-0.6,1.2);look.x=e.clientX;look.y=e.clientY;});
+$('cv').addEventListener('pointerup',()=>look.drag=false);
+$('cv').addEventListener('dblclick',()=>{look.yaw=0;look.pitch=0;});
+
+/*PADS*/
+function input(dt){
+ const gp=readPad(dt);
+ if(!rudHeld&&tch.y){tch.y=TUNE.rudRet?tch.y-clamp(tch.y,-dt/TUNE.rudRet,dt/TUNE.rudRet):0;rudKnob();} // feet ease off, they don't snap
+ kb.p=ramp(kb.p,K('KeyS','ArrowDown')-K('KeyW','ArrowUp'),dt);
+ kb.r=ramp(kb.r,K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),dt);
+ kb.y=ramp(kb.y,K('KeyE')-K('KeyQ'),dt,2,3);
+ if(K('KeyR'))thr=clamp(thr+dt*0.6,0,1);if(K('KeyF'))thr=clamp(thr-dt*0.6,0,1);
+ const tr=K('KeyT')-K('KeyG')+trimRate+gp.tr;trimming=!!tr;if(tr){const L=Math.max(sim.AC.plane.trim,Math.abs(S.ctl.trim));S.ctl.trim=clamp(S.ctl.trim+tr*dt*0.15,-L,L);}
+ rawP=clamp(kb.p+tch.p+gp.p,-1,1);S.ctl.p=sim.feel(rawP,dt);S.ctl.r=clamp(kb.r+tch.r+gp.r,-1,1);S.ctl.y=clamp(kb.y+tch.y+gp.y,-1,1);
+ const bb=K('KeyB');S.ctl.brL=clamp(bb+K('Comma')+tch.bl+gp.bl,0,1);S.ctl.brR=clamp(bb+K('Period')+tch.br+gp.br,0,1);
+ S.thr=thr;$('thrf').style.height=(thr*100)+'%';
+ return gp;}
+
+let wildWas=0,laV=6,shk=0,paused=true,scn='takeoff',snap=true,camMode=0;
+// ---------- settings: aircraft, loading, conditions, tuning ----------
+const CFG=sim.CFG,TUNE=sim.TUNE,TUNE0={...TUNE},W={spd:6,dir:30,gst:0.15,therm:3,vol:70,mute:0,tgt:2000,gp:'club',surp:'0',link:400,hook:'nose'};
+try{const sv=JSON.parse(localStorage.getItem('tug-cfg1')||'{}');Object.assign(CFG,sv.cfg||{});Object.assign(TUNE,sv.tune||{});Object.assign(W,sv.w||{});}catch(e){}
+const save=()=>{try{localStorage.setItem('tug-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
+function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>`<button role="radio" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
+ const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}
+const PN={s6:'Light and quick to swing. Pick the engine and wing below.',cub:'ZK-BKA, a PA-18A-150: 150 hp Lycoming, tandem seats, flown solo from the front. Heavier, so a swing takes longer to start and longer to stop. For the shortest takeoff, start with flaps up and pull full flap at 30 to 35 mph. Pick the engine below, and tyres and gear under Mods.',cat:'ZK-PAW, a SkyReach BushCat: 100 hp Rotax 912 ULS, side by side, short tail on sprung legs. The quickest of the four to swing, and it bounces if you let it. Speeds on its dials are in knots. Spins are prohibited in the real one.',paw:'ZK-TPO, the Taupō Gliding Club\'s tug: a PA-25-235 Pawnee D, 235 hp, one seat, low strutted wing. Light, it climbs hard. Put up to 544 kg in the hopper and it is a different aircraft: long takeoff, 60 mph stall. Hold H (or the Dump button on a phone) to open the hopper gate. The nose slopes away, so level looks nose-down. Spins are prohibited in the real one.'};
+const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:0}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});Object.assign(CFG,{plane:'paw',bag:0,pax:0,ridge:1,soar:1});if(!CFG.seen){CFG.seen=1;CFG.field='turangi';CFG.strip='grass';CFG.fuel=70;}if(!/^(home|turangi)$/.test(CFG.field))CFG.field='turangi';
+const loadUI=()=>{const mx=S.PLANES[CFG.plane].max;for(const i of['n-pax','l-pax','o-pax'])$(i).hidden=!mx.pax;$('n-bag').textContent=S.PLANES[CFG.plane].hopper?'Hopper load':'Baggage';for(const k of['pilot','pax','fuel','bag']){const el=$('l-'+k);el.max=mx[k];CFG[k]=Math.min(CFG[k],mx[k]);el.value=CFG[k];$('o-'+k).textContent=CFG[k]||k!=='pax'?CFG[k]+(k==='fuel'?' L':' kg'):'none';}};
+const oPsi=()=>{$('c-psi').value=CFG.psi;$('o-psi').textContent=Math.round(S.PLANES[CFG.plane].tyre.p*CFG.psi/100)+' psi';};$('c-psi').addEventListener('input',e=>{CFG.psi=+e.target.value;oPsi();save();});
+const TWN={std:'Steers with the rudder, and breaks out to swivel if you push it hard.',lock:'Pinned straight for takeoff and landing. At taxi speed, push the stick forward to free it for turning, then hold the stick back and roll straight to lock it again. Locked, it will not steer, so in a crosswind use a dab of one brake.',free:'No steering at all. It just follows, so on the ground you have rudder blast and brakes.',big:'An 11 in low-pressure tailwheel. Rolls easier on soft and rough ground, and sits the tail a little higher.'};
+const modUI=()=>{const k=CFG.plane,o=[];if(k==='cub'){if(CFG.ctyre!=='std')o.push(CFG.ctyre.slice(1)+' in');if(CFG.cgear!=='std')o.push(CFG.cgear==='ext'?'extended gear':'long travel');}else{const y=k==='s6'?CFG.styre:k==='cat'?CFG.btyre:'std';if(y!=='std')o.push(y.slice(1)+' in');}
+ if(CFG.vg)o.push('VGs');if(CFG.tws!=='std')o.push({lock:'locking',free:'swivel',big:'big'}[CFG.tws]+' tailwheel');$('md-s').textContent=o.length?o.join(', '):'Stock';$('twnote').textContent=TWN[CFG.tws];};
+const planeUI=()=>{oPsi();const c=CFG.plane!=='s6';$('g-eng').hidden=$('g-wing').hidden=c;$('g-ceng').hidden=$('g-ctyre').hidden=$('g-cgear').hidden=CFG.plane!=='cub';$('g-styre').hidden=c;$('g-btyre').hidden=CFG.plane!=='cat';modUI();$('planenote').textContent=PN[CFG.plane];loadUI();setFlap(S.flap);if(lesReady)lesUI();};
+seg('g-plane',[['s6','RANS S-6','light microlight'],['cub','Super Cub','ZK-BKA, 150 hp'],['cat','BushCat','ZK-PAW, 100 hp'],['paw','Pawnee','ZK-TPO, 235 hp']],()=>CFG.plane,v=>{if(v===CFG.plane)return;const L=CFG.loads;for(const k in L[v]){L[CFG.plane][k]=CFG[k];}CFG.plane=v;Object.assign(CFG,L[v]);cfgChanged();sim.place('takeoff');thr=0;snap=true;planeUI();wb();});
+seg('g-eng',Object.entries(S.ENG).map(([k,e])=>[k,e.name.replace('Rotax ',''),e.hp+' hp']),()=>CFG.engine,v=>{CFG.engine=v;cfgChanged();});
+const refit=()=>{cfgChanged();sim.place('takeoff');thr=0;snap=true;oPsi();modUI();};
+const pick=(id,k,o,num)=>seg(id,o,()=>CFG[k],v=>{CFG[k]=num?+v:v;refit();});
+pick('g-ceng','ceng',[['std','O-320','150 hp'],['180','O-360','180 hp']]);
+pick('g-styre','styre',[['std','16 in tyres','standard'],['b21','21 in','8.00-6'],['b26','26 in','bush tyres']]);
+pick('g-btyre','btyre',[['std','21 in tyres','standard'],['b26','26 in','bush tyres']]);
+pick('g-vg','vg',[['0','Clean wing','standard'],['1','VGs','lower stall']],1);
+pick('g-tws','tws',[['std','Steerable','standard'],['lock','Locking','stick back locks'],['free','Full swivel','brakes steer it'],['big','Big and soft','11 in tailwheel']]);
+seg('g-ctyre',[['std','8.50 tyres','standard'],['b26','26 in','bush tyres'],['b31','31 in','bush tyres']],()=>CFG.ctyre,v=>{CFG.ctyre=v;refit();});
+seg('g-cgear',[['std','Stock gear','bungees'],['ext','Extended','3 in taller'],['lt','Long travel','tall, on shocks']],()=>CFG.cgear,v=>{CFG.cgear=v;refit();});
+seg('g-wing',Object.entries(S.WING).map(([k])=>[k,...{std:['Standard','34.5 ft · 155 ft²'],sport:['Sport Wing','30.4 ft · 138 ft²'],w116:['116 wing','29.5 ft · 116 ft²']}[k]]),()=>CFG.wing,v=>{CFG.wing=v;cfgChanged();});
+const FN={home:'700 m and flat. Land and take off either way. Surface and slope are under Weather.',oneway:'420 m of grass on a valley floor, climbing 1 to 8%. Land uphill, take off back down. The head wall climbs faster than most of these engines can, so decide early.',topdress:'300 m up a spur, 7 to 16%, with a flat loading pad and fertiliser bin at the top. Land uphill and keep power on to reach the pad, or it rolls back.',turangi:'1,220 ft up at the foot of Lake Taupō, so everything takes a bit more runway. Real ground, trees and roofs from LiDAR, falling 5 m toward the lake. The fences and marker boards are solid.'};
+const fNote=()=>$('fieldnote').textContent=FN[CFG.field];
+seg('g-field',[['home','Home strip','700 m'],['turangi','Turangi','NZTN, 860 m grass']],()=>CFG.field,v=>{CFG.field=v;applyField();fNote();oTmp();sim.place('takeoff');snap=true;save();});fNote();
+const rpS=()=>$('rp-s').textContent=(W.link>600?'no weak link':W.link+' daN')+', '+W.hook+' hook';
+const tseg=(id,k,o,num,f)=>seg(id,o,()=>W[k],v=>{W[k]=num?+v:v;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});rpS();save();});rpS();
+tseg('g-tgt','tgt',[['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
+tseg('g-gp','gp',[['instr','Instructor','glued on'],['club','Club pilot','the odd wobble'],['early','Early solo','watch the mirror']]);
+tseg('g-surp','surp',[['0','No surprises','a normal tow'],['1','Surprises','anything might happen']]);
+tseg('g-link','link',[['300','300 daN','light'],['400','400 daN','usual'],['500','500 daN','top of the range'],['1000','None','not legal']],1);
+tseg('g-hook','hook',[['nose','Nose hook','right'],['belly','Belly hook','winch hook']]);
+seg('g-rwy',[['02','Runway 02','toward the lake'],['20','Runway 20','toward the road']],()=>CFG.rwy,v=>{CFG.rwy=v;sim.place('takeoff');snap=true;save();});
+seg('g-strip',[['sealed','Sealed'],['grass','Short grass'],['long','Long grass']],()=>CFG.strip,v=>{CFG.strip=v;applyStrip();save();});
+const updRot=seg('g-rot',[['1','Left-turning','clockwise from seat'],['-1','Right-turning','anticlockwise']],()=>TUNE.rot,v=>{TUNE.rot=+v;save();});
+for(const [id,k,f] of[['l-pilot','pilot',v=>v+' kg'],['l-pax','pax',v=>v?v+' kg':'none'],['l-fuel','fuel',v=>v+' L'],['l-bag','bag',v=>v+' kg']]){
+ const el=$(id),o=$('o-'+id.slice(2));el.value=CFG[k];o.textContent=f(CFG[k]);
+ el.addEventListener('input',()=>{CFG[k]=+el.value;o.textContent=f(CFG[k]);cfgChanged();});}
+planeUI();
+$('c-bumps').checked=!!CFG.bumps;$('c-bumps').onchange=e=>{CFG.bumps=e.target.checked?1:0;save();};
+for(const [id,k] of[['c-wet','wet'],['c-local','local'],['c-brk','brk']]){$(id).checked=!!CFG[k];$(id).onchange=e=>{CFG[k]=e.target.checked?1:0;applyStrip();save();};}
+$('c-slope').value=CFG.slope;const oSl=()=>$('o-slope').textContent=CFG.slope?Math.abs(CFG.slope)+'% '+(CFG.slope>0?'up':'dn'):'level';oSl();$('c-slope').addEventListener('input',e=>{CFG.slope=+e.target.value;oSl();applyLand();if(paused&&scn==='takeoff'){sim.place('takeoff');snap=true;}save();});
+const oTmp=()=>{const s=sim.airSig(0),da=Math.round((1-Math.pow(s,.23497))/2.25577e-5*3.281/10)*10;$('o-temp').textContent=CFG.temp+'°C';$('danote').textContent=`Air at the field is as thin as ${Math.abs(da)<60?'sea level':da<0?'below sea level':da.toLocaleString('en-NZ')+' ft'} on a standard day.`;};$('c-temp').value=CFG.temp;oTmp();$('c-temp').addEventListener('input',e=>{CFG.temp=+e.target.value;oTmp();save();});
+$('c-atrim').checked=!!CFG.atrim;$('c-atrim').onchange=e=>{CFG.atrim=e.target.checked?1:0;save();};
+$('c-fail').checked=!!CFG.fail;$('c-fail').onchange=e=>{CFG.fail=e.target.checked?1:0;save();};
+const TS=[['twBreak','Tailwheel breakout',0.25,1.2,0.05,v=>v.toFixed(2)+'×'],['steer','Tailwheel steering',8,35,1,v=>'±'+v+'°'],['grip','Tyre grip',0.5,1.4,0.05,v=>Math.round(v*100)+'%'],
+ ['prop','Prop effects',0,1.5,0.05,v=>Math.round(v*100)+'%'],['rudder','Rudder authority',0.5,1.5,0.05,v=>Math.round(v*100)+'%'],['elev','Elevator sensitivity',0.4,1.8,0.05,v=>Math.round(v*100)+'%'],['rudRet','Touch rudder return',0,3,0.1,v=>v?v.toFixed(1)+' s':'instant'],['shake','Camera shake',0,3,0.1,v=>v?Math.round(v*100)+'%':'off'],['cgOff','CG shift',-0.12,0.12,0.01,v=>(v>0?'+':'')+Math.round(v*100)+' cm']];
+$('tune-set').innerHTML=TS.map(([k,l,a,b,st])=>`<label for="t-${k}">${l}</label><input id="t-${k}" type="range" min="${a}" max="${b}" step="${st}"><output id="ot-${k}"></output>`).join('');
+const updTune=()=>{for(const [k,,,,,f] of TS){$('t-'+k).value=TUNE[k];$('ot-'+k).textContent=f(TUNE[k]);}updRot();};
+for(const [k,,,,,f] of TS)$('t-'+k).addEventListener('input',e=>{TUNE[k]=+e.target.value;$('ot-'+k).textContent=f(TUNE[k]);if(k==='cgOff')cfgChanged();else save();});
+$('t-reset').onclick=()=>{Object.assign(TUNE,TUNE0);updTune();cfgChanged();};
+updTune();
+function wb(){$('hop').hidden=!(sim.AC.plane.hopper&&CFG.bag>0);const A=sim.AC,pct=A.cgIn,lim=S.LIM,over=A.mass>A.gross+0.5,out=pct<lim.fwd||pct>lim.aft;
+ $('wb-w').textContent=`${Math.round(A.mass)} kg of ${A.gross} kg max`;$('wb-cg').textContent=`CG ${pct.toFixed(1)} in${Math.abs(A.cg.x)>0.01?` · ${Math.abs(A.cg.x*100).toFixed(0)} cm ${A.cg.x<0?'left':'right'}`:''}`;
+ const cb=A.id!=='s6',pw=A.id==='paw',lo=pw?5:cb?7:60,hi=pw?17:A.id==='cat'?27:cb?24:77,P=v=>clamp((v-lo)/(hi-lo)*100,0,100);
+ $('wb-env').style.left=P(lim.fwd)+'%';$('wb-env').style.width=(P(lim.aft)-P(lim.fwd))+'%';$('wb-mk').style.left=P(pct)+'%';
+ const m=$('wb-msg');const empty=Math.round(A.items[0].m+A.items[1].m+A.items.reduce((a,i)=>a+(i.eq?i.m:0),0));
+ m.className=over||out?'bad':'';
+ m.textContent=over?`Over max gross by ${Math.round(A.mass-A.gross)} kg. It will still fly, just worse.`:out?`CG outside the ${+lim.fwd.toFixed(1)}–${lim.aft} in range. ${pct>lim.aft?'Expect a twitchy, ground-loop-happy aircraft.':'Expect heavy elevator and a hard flare.'}`:
+  `Empty ${empty} kg with the ${A.E.name}. ${Math.round(A.gross-A.mass)} kg spare. CG limits ${+lim.fwd.toFixed(1)}–${lim.aft} in aft of the ${cb?'wing leading edge':'prop flange'}.`;
+ $('ld-s').textContent=over?'Over weight':out?'CG out of limits':`${Math.round(A.mass)} of ${A.gross} kg`;$('ld-s').className=over||out?'bad':'';$('h-eng').textContent=A.E.name.replace('Rotax ','')+' · '+Math.round(A.mass)+' kg';}
+function cfgChanged(){sim.build();buildModel();wb();save();}
+function applyStrip(){const g=CFG.strip!=='sealed',w=CFG.wet;rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):g?(w?mat.mownWet:mat.mown):w?mat.tarWet:mat.tar;if(fieldG&&fieldG.rwm){fieldG.rwm.color.set(CFG.strip==='long'?(w?0x7c8740:0x93a04a):w?0x708c4a:0x86a656);fieldG.mud.visible=!!w;}else if(fieldG){fieldG.rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):w?mat.mownWet:mat.mown;fieldG.mud.visible=!!w;}const hm=!sim.fld().hill&&!sim.fld().far;marks.visible=hm&&!g;cones.visible=hm&&g;mud.visible=!!(hm&&g&&w);}
+const setW=()=>{S.wind.spd=W.spd*0.5144;S.wind.dir=W.dir-(sim.fld().mag||0);S.wind.gust=W.gst;S.wind.therm=W.therm;$('o-therm').textContent=['none','weak','light','fair','good','strong','strong','rough','rough'][W.therm*2]||W.therm;
+ $('o-spd').textContent=W.spd+' kt';$('o-dir').textContent=String(W.dir).padStart(3,'0')+'°';$('o-gst').textContent=Math.round(W.gst*100)+'%';
+ $('h-wind').textContent=W.spd?String(W.dir).padStart(3,'0')+'/'+W.spd:'calm';save();};
+for(const [id,k] of[['w-spd','spd'],['w-dir','dir'],['w-gst','gst'],['w-therm','therm']]){const el=$(id);el.value=W[k];el.addEventListener('input',()=>{W[k]=+el.value;setW();});}
+setWr=setW;applyField();oTmp();buildModel();wb();
+/*SOUND*/
+/*VALID*/
+/*TUG*/
+// ---------- game flow ----------
+let sp=null,stallH=null,evN=0,stallT=0,failShown=false,capT=0,air=0,peakAlt=0,td=null,glT=0,hdg0=0;
+const CAMS=['Chase','Cockpit','Tower','Side','Glider'];
+function say(html,secs=3.5){$('cap').innerHTML=html;$('cap').classList.add('on');capT=secs;}
+$('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.dataset.go==='menu'?openMenu():b.dataset.go==='debrief'?openDeb():again();return;}if(S.crashed){if(S.wk)S.wk.done=true;}else capT=0.01;});
+let seen={};
+// what might go wrong on this one
+function surprise(les){const q=Math.random();TO.lapse=TO.stuck=TO.brakes=0;TO.lapP=TO.lapT=null;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});if(les&&LES)Object.assign(TO,LES.to||{});else if(W.surp==='1'){if(q<.3){TO.lapse=1;TO.lapP=.3+Math.random()*.35;}else if(q<.5)TO.brakes=1;else if(q<.65)TO.stuck=1;}}
+function start(s,les,keep){closeDeb();if(!les)endLesson();REC=[];recN=0;crT=null;LD=null;stopT=0;scn=s;evN=0;snd.wake();for(const d of debris.splice(0))scene.remove(d.g);TW.off();S.pk=1;TSC=null;if(camMode>2){camMode=0;$('b-cam').textContent=CAMS[0];}if(s!=='tow'&&!keep)S.cht=s==='final'?150:0;CFG.bag=0;sim.place(s==='tow'?'takeoff':s,s==='final'?{auto:1}:{trim:sim.AC.plane.tkt||0});if(s==='tow'){surprise(les);towPlace(keep);}else if(s==='final')trailPlace();sp=null;stallH=null;setFlap(S.flap);buildModel();wb();thr=S.thr;failShown=false;kb.p=kb.r=kb.y=0;if(!rudHeld){tch.y=0;rudKnob();}air=s==='final'?10:0;peakAlt=S.pos.y;td=null;glT=0;
+ closeMenu();snap=true;const M0={tow:['Take up the slack.','A touch of power, creep forward until the rope is straight, then wait for all out.'],final:['Short final, rope trailing.','It hangs well below you. Cross the fence high, then hold it off.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().hill&&s!=='spin'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
+ say(`<em>${M0[0]}</em>${seen[s]?'':`<small>${M0[1]}</small>`}`,seen[s]?1.8:4);seen[s]=1;}
+let canRes=false;const TABS=['fly','les','wx','set','help'];
+function tab(t){for(const k of TABS){$('t-'+k).setAttribute('aria-selected',k===t);$('t-'+k).tabIndex=k===t?0:-1;$('p-'+k).hidden=k!==t;}$('panes').scrollTop=0;W.tab=t;save();}
+for(const k of TABS)$('t-'+k).onclick=()=>tab(k);
+$('tabs').addEventListener('keydown',e=>{const d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0;if(!d)return;const t=TABS[(TABS.indexOf(W.tab||'fly')+d+5)%5];tab(t);$('t-'+t).focus();e.stopPropagation();e.preventDefault();});
+const resUI=()=>{$('b-res').hidden=!canRes;$('b-res').textContent=LES?'Resume lesson':'Resume flight';};
+// surface and slope options that this airfield does not have are left out
+function wxUI(){const home=CFG.field==='home',b=v=>document.querySelector(`#g-strip [data-v=${v}]`);$('slope').hidden=!home;b('sealed').hidden=!home;for(const v of['sealed','grass','long'])b(v).setAttribute('aria-checked',(!home&&CFG.strip==='sealed'?'grass':CFG.strip)===v);}
+function openMenu(t){$('cap').classList.remove('on');capT=0;closeDeb();lesUI();canRes=S.t>.3&&!S.crashed;resUI();wxUI();tab(typeof t==='string'?t:LES?'les':W.tab||'fly');$('menu').hidden=false;paused=true;$('b-pause').textContent='Resume';}
+$('b-res').onclick=()=>closeMenu();
+// changing the aircraft, airfield or weather part way through a lesson ends the lesson. A new aircraft or airfield also ends the flight
+for(const ev of['click','input','change'])$('menu').addEventListener(ev,e=>{const q=e.target.closest('#p-fly .seg button,#p-fly input,#p-wx .seg button,#p-wx input,#opts input');if(!q)return;if(LES){canRes=false;endLesson();}if(q.closest('#g-plane,#g-field,#g-rwy,#g-eng,#g-wing,#g-ctyre,#g-cgear,#g-ceng,#g-styre,#g-btyre,#g-vg,#g-tws'))canRes=false;resUI();setTimeout(wxUI);},true);
+function closeMenu(){$('menu').hidden=true;paused=false;$('b-pause').textContent='Pause';}
+function togglePause(){if(DB){$('d-p').click();return;}if(!$('menu').hidden)return;paused=!paused;$('b-pause').textContent=paused?'Resume':'Pause';}
+function cycleCam(){if(DB){$('d-c').click();return;}camMode=(camMode+1)%(towOn()&&scn==='tow'?5:3);$('b-cam').textContent=CAMS[camMode];look.yaw=look.pitch=0;snap=true;}
+$('s-tow').onclick=()=>start('tow');$('s-to').onclick=()=>start('takeoff');$('s-fin').onclick=()=>start('final');$('rel').addEventListener('pointerdown',e=>{dropRope();e.preventDefault();});
+$('b-snd').onclick=()=>snd.mute();$('b-menu').onclick=openMenu;$('b-pause').onclick=togglePause;$('b-cam').onclick=cycleCam;
+
+function judge(){ // called on touchdown
+ const F=sim.fld(),sg=Math.cos(S.tel.hdg*D)<0?-1:1,past=Math.round(sg<0&&F.t20?S.pos.z-F.t20:-S.pos.z),vs=-td.vs,off=S.pos.x*sg,lr=off>0?'right':'left';
+ const kind=td.first==='T'?'tail first':td.tailAt<0.7&&sim.AC.pitch3/D-td.p<3.5?'three-point':td.tailAt<0.7?'mains, then tail':'mains first';
+ const grade=vs<0.6?'Greaser!':vs<1.2?'Nice.':vs<2?'Firm.':'Arrival.';
+ const fpm=Math.round(vs*196.85);
+ say(`${grade} <em>${fpm} fpm</em>, ${kind}<small>${Math.abs(off).toFixed(1)} m ${lr} of centreline · ${sim.fld().hill?(S.pos.z>1?'short of the strip':Math.max(0,Math.round(sim.fld().L+S.pos.z))+' m to the top'):F.t20?(past<0?-past+' m short of the threshold':past+' m past the threshold'):Math.abs(past)+' m along'} · ${Math.round(S.tel.ias*1.944)} kt</small>`,5);}
+
+// ---------- camera ----------
+const cp=new THREE.Vector3(),tmpv=new THREE.Vector3(),fw=new THREE.Vector3(),camYaw={v:0},camP=new THREE.Vector3(),camV=new THREE.Vector3();
+function updCam(dt){
+ const p=S.pos;
+ const wild=S.crashed&&S.wk&&S.wk.out;if(wild&&!wildWas&&camMode===1)snap=true;wildWas=wild;const cm=camMode===1&&wild?0:camMode; // from the cockpit, a crash is watched from outside
+ if(cm===0){
+  fw.set(0,0,-1).applyQuaternion(S.q);let yaw=Math.atan2(-fw.x,-fw.z);
+  const gs=Math.hypot(S.vel.x,S.vel.z);if(!S.onGround&&gs>12){let k=Math.atan2(-S.vel.x,-S.vel.z)-yaw;k=Math.atan2(Math.sin(k),Math.cos(k));yaw+=0.8*k;}if(wild&&!snap)yaw=camYaw.v; // look where it is going, so the runway stays in view in a crab
+  if(snap)camYaw.v=yaw;let e=yaw-camYaw.v;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw.v+=e*Math.min(1,dt*2.5);
+  const a=camYaw.v+look.yaw,orb=clamp(Math.hypot(look.yaw,look.pitch)/0.5,0,1),free=orb*orb*(3-2*orb),d=(cam.aspect<0.8?19:13)+(1-free)*Math.min(4,gs*0.14),el=0.2+look.pitch; // free: 0 flying view, 1 orbiting the aircraft
+  // follow a smoothed copy of the aircraft's motion: no lag at a steady speed, but bumps don't shake the view
+  if(snap){camP.copy(p);camV.copy(S.vel);}else{camV.lerp(S.vel,Math.min(1,dt*3));if((!paused||DB&&DB.play)&&!(S.wk&&S.wk.done))camP.addScaledVector(camV,dt);camP.lerp(p,Math.min(1,dt*5));}
+  tmpv.set(Math.sin(a)*d*Math.cos(el),Math.sin(el)*d+1.5*(1-free),Math.cos(a)*d*Math.cos(el)).add(camP);
+  const gy=relief(tmpv.x,tmpv.z)+0.8;if(tmpv.y<gy)tmpv.y=gy;
+  cp.copy(tmpv);cam.position.copy(cp);cam.fov=55;const lt=wild?2:S.onGround?6:22;laV=snap?lt:laV+(lt-laV)*Math.min(1,dt*3);const la=laV*(1-free);cam.lookAt(camP.x-Math.sin(a)*la,camP.y+(DB&&cam.aspect<0.8?-4.5:cam.aspect<0.8?2.2:1.2)*(1-free)+0.25*free,camP.z-Math.cos(a)*la);
+ }else if(cm===1){
+  cam.position.set(...sim.AC.plane.eye).sub(sim.AC.cg).applyQuaternion(S.q).add(p);
+  cam.quaternion.copy(S.q);cam.rotateY(look.yaw);cam.rotateX(-look.pitch*0.8+sim.AC.plane.look);cam.fov=cam.aspect<0.8?80:70;
+ }else if(cm===3&&!DB){ // tug and glider together, from the side
+  const t=towOn()&&TST.gl?GLD.pos:p,m=tmpv.copy(p).add(t).multiplyScalar(.5),fx=fw.set(0,0,-1).applyQuaternion(S.q),l=Math.hypot(fx.x,fx.z)||1,a=Math.atan2(fx.x,-fx.z)+look.yaw,d=(cam.aspect<.8?88:58)+(t===p?-35:0);const x=m.x-Math.cos(a)*d,z=m.z-Math.sin(a)*d,y=m.y+4+look.pitch*40;cam.position.set(x,Math.max(y,relief(x,z)+1.5),z);cam.lookAt(m);cam.fov=55;
+ }else if(cm===4){ // what the glider pilot sees
+  cam.position.set(0,.42,-1.45).applyQuaternion(GLD.q).add(GLD.pos);cam.quaternion.copy(GLD.q);cam.rotateY(look.yaw);cam.rotateX(-look.pitch*.8-.06);cam.fov=cam.aspect<.8?70:52;
+ }else if(cm===3){ // replay from beside the aircraft, moving with it
+  const s=DB?DB.A.sg:1,ax=p.x-Math.cos(look.yaw)*15*s,az=p.z+Math.sin(look.yaw)*15-3*s;cam.position.set(ax,Math.max(p.y+1.3+look.pitch*12,relief(ax,az)+0.7),az);cam.lookAt(p.x,p.y+0.2,p.z);cam.fov=cam.aspect<0.8?72:40;
+ }else{
+  const tw=sim.fld().tower;cam.position.set(tw[0],tw[2]+relief(tw[0],tw[1]),tw[1]);cam.lookAt(p.x,p.y+0.6,p.z);
+  const dist=cam.position.distanceTo(p);cam.fov=clamp(2*Math.atan(14/dist)/D,4,60);
+ }
+ shk+=((S.crashed?0:Math.min(1,(S.tel.buffet||0)+clamp(((S.tel.ias||0)*2.237-sim.AC.lim.vne-2)/20,0,1)))-shk)*Math.min(1,dt*5);const bz=shk*TUNE.shake*(isTouch?0.0022:0.006)*(cm===1?0.7:1);if(bz>1e-5&&!paused&&!S.crashed&&!matchMedia('(prefers-reduced-motion:reduce)').matches){cam.rotateX(bz*Math.sin(S.t*83));cam.rotateZ(bz*Math.sin(S.t*61));}
+ cam.updateProjectionMatrix();snap=false;
+ head.visible=cm!==1;glassM.opacity=cm===1?0.07:0.38;
+}
+
+// ---------- HUD ----------
+let hudT=0;const ft=3.2808;
+function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
+ $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(t.agl*ft));
+ $('h-vs').textContent=Math.round(S.vel.y*196.85/10)*10;$('h-hdg').textContent=String(Math.round((t.hdg+(sim.fld().mag||0))%360)||360).padStart(3,'0');
+ $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=Math.round((DB?S.thr:thr)*100)+'%';
+ $('ball').style.transform=`translateX(${t.ball*26}px)`;
+ $('tw').textContent=CFG.tws==='lock'?S.tw.pin?'TW locked':'TW unlocked':S.tw.locked?'TW steerable':'TW castering';$('tw').className=S.tw.locked?'':'c';
+ {const sl=Math.abs(t.beta||0)/D;$('h-aoa').textContent=!S.onGround&&sl>5?'slip '+Math.round(sl)+'°':'AoA '+Math.round(t.aoa/D+5)+'°';}$('h-trim').textContent='trim '+(S.ctl.trim>0?'+':'')+Math.round(S.ctl.trim*100);
+ const g=S.ground;for(const k of['L','T','R'])$('g'+k).style.height=Math.min(100,g[k]/30)+'%';
+ const mph=t.ias*2.237,LM=sim.AC.lim,wn=S.crashed?'':t.stall.length&&!S.onGround?'STALL':t.buffet>0.05?'BUFFET':CFG.brk&&(t.na>LM.g||t.na<LM.gn)?'OVER G '+t.na.toFixed(1):mph>LM.vne?`OVER VNE ${LM.vne} mph`:S.flap&&mph>LM.vfe?`FLAP LIMIT ${LM.vfe} mph`:'';$('stallw').className=wn?'on':'';if(wn)$('stallw').textContent=wn;
+ spinHud();towHud();$('h-flap').textContent='flaps '+Math.round(S.flapPos/D)+'°';$('engw').className=S.engineOut&&!S.crashed?'on':'';const dg=S.dmg,dl=[dg.wing&&'wing gone',!dg.wing&&dg.bent&&'wing bent',dg.flap&&'flap lost',(dg.gL||dg.gR)&&'gear bent'].filter(Boolean).join(', ');$('dmgw').className=dl&&!DB?'on':'';$('dmgw').textContent=dl;}
+
+// ---------- spin counter ----------
+const yawV=new THREE.Vector3();
+function spinWatch(dt){
+ const t=S.tel;if(S.onGround||!t.stall){if(S.onGround)sp=null;return;}
+ const st=t.stall.length>0,wy=-yawV.copy(S.w).applyQuaternion(S.q).y; // + = nose going right
+ if(st){if(stallH===null)stallH=S.pos.y;stallT=0;}else if((stallT+=dt)>1.5&&!sp)stallH=null;
+ if(!sp&&st&&Math.abs(wy)>0.9)sp={d:Math.sign(wy),psi:0,h0:stallH,t:0,rec:null,out:0,done:false,g:1};
+ if(!sp||sp.done)return;
+ if(!sp.t)capT=Math.min(capT,0.02);
+ sp.t+=dt;if(!sp.stop)sp.psi+=wy*dt;sp.g=Math.max(sp.g,t.n);
+ const pro=S.ctl.y*sp.d>0.25&&S.ctl.p>0.25;if(pro)sp.rec=null;else if(sp.rec===null)sp.rec=Math.abs(sp.psi);
+ if(!st&&Math.abs(wy)<0.6)sp.out+=dt;else if(!sp.stop)sp.out=0;
+ if(!sp.stop&&sp.out>0.25){const n=Math.abs(sp.psi)/6.283;if(n<0.4){sp=null;return;}sp.stop={h:S.pos.y,n,r:sp.rec===null?0:(Math.abs(sp.psi)-sp.rec)/6.283};}
+ if(sp.stop&&S.vel.y>-1.5){sp.done=true;const s=sp.stop,ft2=v=>Math.round(v*3.281/10)*10;
+  say(`<em>${s.n.toFixed(1)} turns ${sp.d>0?'right':'left'}.</em> Recovered.<small>${ft2(sp.h0-S.pos.y).toLocaleString()} ft lost in all, ${ft2(s.h-S.pos.y).toLocaleString()} ft of it in the pull-out · stopped ${s.r.toFixed(2)} turn after you let off · peak ${sp.g.toFixed(1)} g${sp.g>sim.AC.lim.g?` <em>(limit is ${sim.AC.lim.g})</em>`:''} · level at ${ft2(S.tel.agl).toLocaleString()} ft</small>`,9);setTimeout(()=>{if(sp&&sp.done)sp=null;stallH=null;},50);}
+}
+function spinHud(){const e=$('spinw'),on=sp&&!sp.done;e.className=on?'on':'';if(!on)return;
+ const n=Math.abs(sp.psi)/6.283;e.innerHTML=`<b>${sp.stop?'Pull out':(sp.d>0?'Right':'Left')+' spin'}</b><span>${n.toFixed(1)} turns</span><span>${Math.round((sp.h0-S.pos.y)*3.281/10)*10} ft lost</span><span>${S.tel.n.toFixed(1)} g</span>${S.flapPos>0.05?'<i>Flaps down: prohibited</i>':''}`;}
+
+// ---------- events per step ----------
+// parts that come off fall away on their own
+const debris=[];function shed(o,sd){ac.position.copy(S.pos);ac.quaternion.copy(S.q);ac.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(o),c=bx.getCenter(new THREE.Vector3()),g=new THREE.Group();g.position.copy(c);scene.add(g);g.updateMatrixWorld();g.attach(o);debris.push({g,v:S.vel.clone().add(new THREE.Vector3(sd,3,0).applyQuaternion(S.q).multiplyScalar(2)),w:new THREE.Vector3(2.1,1.3,-sd*3.4)});}
+function fall(dt){for(const d of debris){const gy=relief(d.g.position.x,d.g.position.z)+0.2;if(d.g.position.y<=gy)continue;d.v.y-=9.8*dt;d.v.multiplyScalar(Math.max(0,1-dt*0.045*d.v.length()));d.g.position.addScaledVector(d.v,dt);d.g.rotation.x+=d.w.x*dt;d.g.rotation.y+=d.w.y*dt;d.g.rotation.z+=d.w.z*dt;if(d.g.position.y<gy)d.g.position.y=gy;}}
+const EVT={wing:v=>[`Wing failed at ${v.toFixed(1)} g.`,`The limit is ${sim.AC.lim.g} g. It breaks at about ${sim.AC.lim.gu} at max weight.`],bent:v=>[`Overstressed: ${v.toFixed(1)} g.`,'The wing is bent. It will fly crooked, so land it gently.'],flutter:v=>[`Flutter at ${Math.round(v)} mph.`,`Never exceed is ${sim.AC.lim.vne}. The wing has gone.`],flap:v=>[`Lost a flap at ${Math.round(v)} mph.`,`The limit is ${sim.AC.lim.vfe}. Raise the other one before it rolls you.`],saved:()=>['You got away with it.','Something scraped, but it still flies. Go round and land it gently.'],gear:v=>[`Gear bent, ${Math.round(v/10)*10} fpm.`,'That leg is soft now.']};
+function watch(dt){
+ if(!S.crashed)spinWatch(dt);if(!S.crashed)landingWatch(dt);else{if(crT===null)crT=S.t;record();}
+ const E0=S.dmg.ev;while(evN<E0.length){const [k,v]=E0[evN++];if(k==='torn'){shed(S.dmg.wing<0?wingL:wingR,S.dmg.wing);hit('wing');continue;}if(k==='saved'){crT=null;LD=null;td=null;air=5;peakAlt=5;}const m=EVT[k](v);say(`<em>${m[0]}</em><small>${m[1]}</small>`,6);hit(k);
+  if(k==='wing'||k==='flutter'){shed(S.dmg.wing<0?wingL:wingR,S.dmg.wing);}if(k==='flap')shed(S.dmg.flap<0?flL:flR,S.dmg.flap);}
+ if(S.crashed)return;
+ const agl=S.tel.agl??S.pos.y-sim.AC.h0;
+ if(S.failed&&!failShown){failShown=true;say('<em>Engine failure!</em><small>Nose down now, best glide about '+sim.AC.plane.vg+' mph, land ahead.</small>',6);}
+ if(!S.onGround){air+=dt;peakAlt=Math.max(peakAlt,agl);}
+ if(S.onGround&&air>1.2&&peakAlt>1.5){
+  const g=S.ground;td={vs:-S.sink,p:S.tel.pitch,first:g.T>0&&g.L+g.R===0?'T':'M',t:0,tailAt:g.T>0?0:9};air=0;peakAlt=0;touched();}
+ if(S.onGround)air=0;
+ if(td){td.t+=dt;if(S.ground.T>0&&td.tailAt===9)td.tailAt=td.t;td.vs=Math.min(td.vs,-S.sink);if(td.t>0.72){judge();td=null;}}
+ if(S.onGround&&S.tel.gs>4){let e=S.tel.hdg-(sim.rev()?180:0);e=((e+180)%360+360)%360-180;
+  if(Math.abs(S.w.y)>0.7&&glT<=0){say('<em>Ground loop!</em><small>Feet faster than the swing: rudder early, then brake on the high side.</small>',4);glT=6;}}
+ glT-=dt;
+}
+
+/*DEBRIEF*/
+lesReady=1;lesUI();
+// ---------- loop ----------
+const DT=1/240;let acc=0,last=performance.now();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(DB){const pt=h>w&&w<=760,pw=Math.min(400,w*.46);cam.setViewOffset(w,h,pt?0:pw/2,pt?h*.27:0,w,h);}else if(isTouch)cam.setViewOffset(w,h,0,h*(h>w?0.09:0.07),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+// ---------- vibration (Android browsers; iPhones and iPads don't allow it) ----------
+const VIB=typeof navigator.vibrate==='function'&&isTouch;let vibLock=0,vibT=0;const vibOn=[0,0,0];
+function buzz(p,lock=0){if(!VIB||W.vib===0)return;try{navigator.vibrate(p);}catch(e){}vibLock=lock;}
+const BZ={crash:()=>[140,50,90],wing:()=>[120,40,160],flutter:()=>[120,40,160],flap:()=>[90,40,60],bent:()=>[70],gear:()=>[90],bump:v=>[Math.round(15+60*v)],leaf:v=>[Math.round(10+20*v)]};
+function hit(k,v=1){snd.hit(k,v);if(!BZ[k])return;if(BZ[k]&&!(k==='bump'||k==='leaf')||vibLock<=0)buzz(BZ[k](v),k==='bump'||k==='leaf'?0.08:0.35);}
+function haptics(dt){vibLock-=dt;vibT-=dt;
+ S.gear.forEach((g,i)=>{const n=g.N>0;if(n&&!vibOn[i]&&!S.crashed){const v=Math.min(1,(g.tv||0)/3);if(v>0.08&&vibLock<=0)buzz([Math.round((g.tail?8:15)+(g.tail?20:65)*v)],0.12);}vibOn[i]=n;});
+ if(S.crashed||S.onGround||vibLock>0||vibT>0||shk<0.08)return;
+ const d=Math.round(8+22*shk),gap=Math.max(20,76-d);buzz([d,gap,d,gap,d]);vibT=0.228;} // a pulse 13 times a second, longer as the buffet builds
+$('vibrow').hidden=!VIB;$('c-vib').checked=W.vib!==0;$('c-vib').onchange=e=>{W.vib=1;if(e.target.checked)buzz([40]);else{buzz(0);W.vib=0;}save();};
+
+let crashedShown=false,overShown=false,bumpT=0;
+function wreckFx(dt){const k=S.wk;if(!k)return;bumpT-=dt;
+ if(bumpT<=0){if(k.imp>1.2){hit('bump',clamp(k.imp/7,0.2,1));bumpT=0.13;k.imp=0;}else if(k.leaf){hit('leaf',clamp(k.leaf/20,0.3,1));bumpT=0.25;}}
+ k.leaf=0;
+ const a=Math.min(1,dt*9);if(k.L)legL.rotation.z+=(-1.1-legL.rotation.z)*a;if(k.R)legR.rotation.z+=(1.1-legR.rotation.z)*a;
+ if(k.prop)blades.scale.set(0.42,0.42,1);}
+// hopper dust: a ring buffer of soft points, carried by the air
+let DN_=0;const DN=700,dP=new Float32Array(DN*3).fill(-1e4),dV=[],dG=new THREE.BufferGeometry();dG.setAttribute('position',new THREE.BufferAttribute(dP,3));for(let i=0;i<DN;i++)dV.push({x:0,y:0,z:0,t:0});
+const dTex=canvasTex(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,.75)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);});
+const dustO=new THREE.Points(dG,new THREE.PointsMaterial({map:dTex,color:0xece6d6,size:3.2,transparent:true,opacity:0.6,depthWrite:false}));dustO.frustumCulled=false;dustO.visible=false;scene.add(dustO);let dI=0,dLive=0;
+function dust(dt,kg){if(kg>0){dLive=9;const n=Math.min(12,Math.ceil(kg*2.2));for(let k=0;k<n;k++){const v=dV[dI],j=dI*3,u=Math.random();tmpv.set((Math.random()-.5)*.7,-.55,.5).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos).addScaledVector(S.vel,-u*dt);dP[j]=tmpv.x;dP[j+1]=Math.max(tmpv.y,relief(tmpv.x,tmpv.z)+.3);dP[j+2]=tmpv.z;v.x=S.vel.x*.75+(Math.random()-.5)*3;v.y=S.vel.y*.6-2.5+(Math.random()-.5)*2;v.z=S.vel.z*.75+(Math.random()-.5)*3;v.t=7;dI=(dI+1)%DN;}}
+ if(dLive<=0){dustO.visible=false;return;}dLive-=dt;dustO.visible=true;const w=sim.windAt(S.pos,S.t),q=Math.exp(-dt*2.2);
+ for(let i=0;i<DN;i++){const v=dV[i];if(v.t<=0)continue;const j=i*3;v.t-=dt;if(v.t<=0){dP[j+1]=-1e4;continue;}v.x=w.x+(v.x-w.x)*q;v.z=w.z+(v.z-w.z)*q;v.y=-2.2+(v.y+2.2)*q;dP[j]+=v.x*dt;dP[j+2]+=v.z*dt;dP[j+1]=Math.max(dP[j+1]+v.y*dt,relief(dP[j],dP[j+2])+.3);}
+ dG.attributes.position.needsUpdate=true;}
+let hopWas=0;
+function frame(now){
+ const dtf=Math.min(0.05,(now-last)/1000);last=now;
+ const gp=input(dtf);
+ if(!paused&&!(S.crashed&&S.wk&&S.wk.done)){
+  acc+=dtf*(S.crashed&&S.wk?clamp(S.wk.left/0.8,0.15,1):1); // still moving at the limit: ease to a stop
+  while(acc>=DT){if(S.crashed){S.ext=null;sim.wreck(DT);}else{sim.autoTrim(DT,rawP,trimming);TW.step(DT);sim.step(DT);towWatch(DT);}watch(DT);acc-=DT;}
+  {const P=sim.AC.plane.hopper,kg=P?sim.hopper(dtf,K('KeyH')||dumpT||gp.hop):0;dust(dtf,kg);if(P){if(hopWas>0&&S.hop<=0&&CFG.bag>0){say('Hopper empty.',1.5);}hopWas=S.hop||0;if(CFG.bag>0)$('h-eng').textContent='hopper '+Math.round(S.hop??CFG.bag)+' kg';}}
+  haptics(dtf);if(S.crashed)wreckFx(dtf);if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(S.t);
+ }else acc=0;
+ if(S.crashed&&!crashedShown){crashedShown=true;overShown=false;bumpT=0.25;sp=null;say(`<em>${S.crashed}.</em><small>Controls still live. Tap here to stop.</small>`,1e9);hit('crash');}
+ if(S.crashed&&!overShown&&S.wk&&S.wk.done){overShown=true;say(`<em>${S.crashed}.</em><br><button data-go="again">Try again</button>${canDeb()?'<button data-go="debrief">Debrief</button>':''}<button data-go="menu">Menu</button>`,1e9);}
+ if(!S.crashed)crashedShown=false;
+ const rdt=replay(dtf);
+ // visuals
+ ac.position.copy(S.pos);ac.quaternion.copy(S.q);
+ const sf=S.surf;elev.rotation.x=sf[4].d||0;rud.rotation.y=-(sf[5].d||0);ailL.rotation.x=sf[1].d||0;ailR.rotation.x=sf[3].d||0;flL.rotation.x=flR.rotation.x=S.flapPos;if(!DB&&S.dmg.bent&&!S.dmg.wing)(S.dmg.bent>0?wingR:wingL).rotation.z=(S.dmg.bent>0?1:-1)*(2.5+4*Math.abs(S.dmg.bent))*D;
+ tw.rotation.y=S.tw.psi;
+ if(!DB){const G=S.gear,am=sim.AC.plane.leg.arm,k=S.crashed&&S.wk||{};if(!k.L)legL.rotation.z=-Math.min(0.6,(G[0].d||0)/am);if(!k.R)legR.rotation.z=Math.min(0.6,(G[1].d||0)/am);}
+ const rpm=S.rpm;blades.rotation.z+=rpm/sim.AC.E.ratio/60*2*Math.PI*(DB?rdt:dtf);blades.visible=rpm/sim.AC.E.ratio<930||blades.scale.x<1;disc.visible=!blades.visible;
+ windsock(dtf);
+ sun.position.set(S.pos.x+(sim.fld().far?-70:60),S.pos.y+(sim.fld().far?110:140),S.pos.z+(sim.fld().far?-55:50));sun.target.position.copy(S.pos);
+ towDraw(dtf);updCam(DB&&rdt?rdt:dtf);mirror();if(!paused)fall(dtf);driftClouds(dtf);snd.update(dtf);
+ for(const k of sticks){k.rotation.x=S.ctl.p*0.22+(paused?0:(S.tel.tb||0)*0.035*Math.sin(S.t*67));k.rotation.z=-S.ctl.r*0.22;}
+ if(camMode===1)for(const f of gauges)f();
+ if(camMode===1&&!gauges.length&&S.tel.ias!==undefined){const nd=(i,f)=>{needles[i].rotation.z=(135-270*clamp(f,0,1))*D;};nd(0,S.tel.ias*1.944/120);needles[1].rotation.z=-(Math.max(0,S.tel.agl)*3.281/1000)*2*Math.PI;nd(2,0.5+S.vel.y*196.85/4000);nd(3,0.45);nd(4,0.5);nd(5,S.rpm/7000);nd(6,CFG.fuel/68);}
+ if(capT>0){capT-=dtf;if(capT<=0)$('cap').classList.remove('on');}
+ ctlTick();{const u=padL.some(g=>!g.std&&!Object.values(W.ctl||{}).some(q=>q.d===g.k));if(u!==ctlNew){ctlNew=u;$('ctl-new').hidden=!u;$('t-set').classList.toggle('dot',u);}}hudT-=dtf;if(hudT<=0){hud();hudT=0.08;$('gp').textContent=gp.on?'Connected: '+gp.id.slice(0,90):'No controller detected';}
+ R.render(scene,cam);mirrorBlit();requestAnimationFrame(frame);
+}
+$(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
+sim.place('takeoff');
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('menu').hidden)togglePause();});
+}
+</script>
+</body></html>
