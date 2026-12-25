@@ -1,0 +1,20 @@
+503 std mass 454kg cg 70.7in 42% thrIdle 0.15
+ stall clean 39 mph (book 38) flaps 33 (book 33)
+ climb 415 fpm @55 mph (book 500)
+ cruise thr85 87 mph 6082rpm (book 80) | WOT level 87 mph 6120 rpm
+ takeoff roll flap11 335 ft  (book 235) | glide@55 11.5:1 | roll rate 81°/s (book 70) | landing roll 214 ft (book 250) 
+582 std mass 467kg cg 69.1in 39% thrIdle 0.14
+ stall clean 39 mph (book 39) flaps 34 (book 34)
+ climb 616 fpm @60 mph (book 900)
+ cruise thr85 95 mph 6243rpm (book 95) | WOT level 98 mph 6424 rpm
+ takeoff roll flap11 269 ft  (book 160) | glide@55 11.8:1 | roll rate 77°/s (book 70) | landing roll 226 ft (book 250) 
+912 std mass 499kg cg 66.6in 35% thrIdle 0.12
+ stall clean 41 mph (book 41) flaps 35 (book 36)
+ climb 894 fpm @65 mph (book 1000)
+ cruise thr85 105 mph 5560rpm (book 100) | WOT level 109 mph 5739 rpm
+ takeoff roll flap11 230 ft  (book 190) | glide@55 12.1:1 | roll rate 70°/s (book 70) | landing roll 244 ft (book 250) 
+912S std mass 499kg cg 66.3in 34% thrIdle 0.11
+ stall clean 41 mph (book 41) flaps 35 (book 36)
+ climb 1415 fpm @70 mph (book 1400)
+ cruise thr85 119 mph 5795rpm (book 108) | WOT level 124 mph 6071 rpm
+ takeoff roll flap11 167 ft  (book 180) | glide@55 12.9:1 | roll rate 73°/s (book 70) | landing roll 256 ft (book 250) 

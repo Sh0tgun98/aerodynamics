@@ -37,7 +37,7 @@ const hemi=scene.children.find(o=>o.isHemisphereLight),SKYS={high:[0xa9d3ee,.62,
 function sky(){const k=CFG.field==='topdress'?W.sky:'high';if(k!==skyNow){skyNow=k;const q=SKYS[k];scene.background.set(q[0]);scene.fog.color.set(q[0]);sun.intensity=q[1];hemi.intensity=q[2];}const q=SKYS[k][3];sun.position.set(S.pos.x+q[0],S.pos.y+q[1],S.pos.z+q[2]);sun.target.position.copy(S.pos);
  let o=0;if(k==='low'&&!DB&&$('menu').hidden){sunV.set(...q).normalize().multiplyScalar(4000).add(cam.position).project(cam);if(sunV.z<1){const e=Math.max(Math.abs(sunV.x),Math.abs(sunV.y));o=clamp(1.7-e*.9,0,.95);if(o>0){glare.style.background=`radial-gradient(circle at ${(sunV.x*.5+.5)*100}% ${(.5-sunV.y*.5)*100}%,rgba(255,250,225,.98) 0,rgba(255,240,190,.62) 9%,rgba(255,230,170,.28) 28%,rgba(255,225,160,0) 62%)`;}}}glare.style.opacity=o;}
 // ---- starting
-function jobStart(){jobSet();thr=S.thr=0;JB.begin(true);JS.key=(LES?'':W.job)+'';padScene();covDraw();wreckKg=0;setFlap(0);S.thr=0;if(JO.build&&W.spd===0)S.wind.dir=180;}
+function jobStart(){if(!LES)setW();jobSet();thr=S.thr=0;JB.begin(true);JS.key=(LES?'':W.job)+'';padScene();covDraw();wreckKg=0;setFlap(0);S.thr=0;if(JO.build&&W.spd===0)S.wind.dir=180;}
 function spreadBtn(){if(!jobOn()||DB||S.crashed||JS.dump)return;if(S.onGround){say('Spread once you are over the paddock.',2);return;}JB.spread();buzz([15]);}
 function dumpBtn(){if(!jobOn()||DB||S.crashed)return;JB.dump();buzz([40]);}
 const loadStep=d=>{CFG.bag=clamp(Math.round((CFG.bag+d)/50)*50,0,540);JO.load=CFG.bag;JO.load=CFG.bag;loadUI();save();};

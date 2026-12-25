@@ -1,0 +1,22 @@
+# Figures behind Firebomber
+Most of the source sites could not be opened from the machine this was built on. "Confirmed" means a search extract showed the figure. "From memory" means nobody has checked it against the paper yet.
+
+| What | Figure | Status |
+|---|---|---|
+| Effect of curing on grass fire speed | 1.036 / (1 + 103.99 exp(-0.0996 (C - 20))) | confirmed (Cruz and others) |
+| Grass fire speed against wind and moisture | CSIRO grazed-grass model | from memory |
+| Gorse fire speed | Anderson and others, shrubland model | from memory |
+| Length to breadth of a fire | 1.1 U^0.464 grass; Alexander's formula for gorse, capped at 4 | from memory |
+| Slope | doubles every 10 degrees | from memory (McArthur) |
+| Flame length | 0.0775 I^0.46 | from memory (Byram) |
+| Rising air over a fire line | (g I / rho cp T)^(1/3), about 3 m/s at 1,000 kW/m and 7 at 15,000 | from memory |
+| Coverage level | US gallons per 100 square feet; 1 is 0.41 L/m2; light grass low, chaparral 4 | confirmed |
+| Height for a standard drop | about 75 ft for small aircraft | confirmed |
+| Hand tools work up to | about 500 kW/m | confirmed |
+| Aircraft and engines work up to | about 1,700 to 3,500 kW/m; attacking the head likely fails above that | confirmed |
+
+**In the sim, 7 kt of wind:** head fire 8 m/min on the mild day, 11 on the dry day, over 40 on the bad day. 500 L from 75 ft leaves a strip about 80 x 10 m.
+
+**Not found:** anyone using Pawnees on fires in New Zealand. The fire gate (500 L in about 2 s) is imagined; the handbook dump time is about 5 s.
+
+**Estimated:** fuel loads, how much water each fuel needs, foam at 1.5 times water, drying times, drop size and spread, losses to mist, ground crew speed (about 17 m of edge a minute each), spot fires, how plumes combine, tanker rate, the land, wires and wind change. Days were tuned so the dry-day house fire can be won and the bad day cannot.
