@@ -15,6 +15,8 @@ function makeAudio(X,out){
  const buf=G(0),blp=F('lowpass',110,1.2,buf),bam=G(.5,blp),bl=osc('sine',G(.5,bam.gain));bl.frequency.value=11;noise(bam,.7);
  const tyre=G(0),tlp=F('lowpass',200,.9,tyre);noise(tlp,.8);const sw=G(0),swb=F('bandpass',1700,.6,sw);noise(swb,1.05);
  const sq=G(0),sqb=F('bandpass',950,3,sq),so=osc('sawtooth',sqb);
+ // turbine: compressor whine, two close tones, and a steady rush of air. No firing beat
+ const tb=G(0),t1=osc('sine',G(.6,tb)),t2=osc('sine',G(.35,tb)),jet=G(0),jbp=F('bandpass',1500,.5,jet);noise(jbp,1.05);
  const to=(p,v,k=.04)=>p.setTargetAtTime(v,X.currentTime,k);
  let four=null;
  const burst=(type,f,q,gain,dur,f2)=>{const t=X.currentTime,g=X.createGain(),b=X.createBiquadFilter(),s=X.createBufferSource();s.buffer=nb;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+dur);b.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+dur+.05);};
@@ -25,7 +27,8 @@ function makeAudio(X,out){
   to(o1.frequency,Math.max(4,p.rpm/120*p.dop*((p.cyl||4)/4))); // base is half a rev for both waves
   to(drive.gain,(.32+.38*p.load)*(.8+.2*x));to(lump.gain,(.13*(1-p.load)+.02)*(x<.6?1:.3));to(lo.frequency,Math.max(2,p.rpm/240));
   to(lp.frequency,(ck?.55:1)*((four?450:700)+(four?1300:2600)*p.load+(four?900:1500)*x));
-  to(eng.gain,run*e*(ck?.4:.34)*(.65+.35*x)*(.7+.3*p.load));to(ind.gain,run*(.05+.35*p.load*x));to(ibp.frequency,500+900*x);
+  {const T=p.turb?run:0,ng=.55+.45*p.load;to(tb.gain,T*e*(ck?.022:.045)*(.6+.4*p.load),.1);to(t1.frequency,(2300+2600*ng)*p.dop,.15);to(t2.frequency,(3450+3900*ng)*p.dop,.15);to(jet.gain,T*e*(ck?.10:.16)*(.35+.65*p.load+.6*p.rev),.1);to(jbp.frequency,700+1500*ng);}
+  to(eng.gain,(p.turb?0:run)*e*(ck?.4:.34)*(.65+.35*x)*(.7+.3*p.load));to(ind.gain,(p.turb?0:run)*(.05+.35*p.load*x));to(ibp.frequency,500+900*x);
   const pr=p.rpm/p.ratio/60,tip=Math.PI*pr*p.D;to(o2.frequency,Math.max(4,pr*p.blades*p.dop));to(prop.gain,e*Math.min(.5,(tip/215)**3*.3)*(.45+.55*p.load));to(plp.frequency,250+tip*3.2);
   const q=(p.ias/45)**2,sl=1+3.2*Math.min(.5,Math.abs(p.beta));to(wind.gain,(ck?.62:.3)*Math.min(1.3,q)*sl*(p.cam===2?.2:1),.08);to(wbp.frequency,220+p.ias*13);to(hiss.gain,(ck?.05:.03)*Math.min(1.6,q*q)*sl*(p.cam===2?0:1),.08);
   to(buf.gain,(1.5*p.buffet+1.8*p.flutter)*(ck?1:.6)*(p.cam===2?.2:1));to(bl.frequency,p.flutter>.05?15:10);
@@ -41,5 +44,5 @@ const snd={x:null,a:null,m:null,on:[0,0,0],
   g.forEach((q,i)=>{const n=q.N||0;if(n>0){N+=n;gr=gr||q.gr;gv=Math.max(gv,Math.abs(q.vL||0));if(!q.tail)sl=Math.max(sl,Math.abs(q.slip||0));}
    if(n>0&&!this.on[i]&&!S.crashed){const v=Math.min(1,(q.tv||0)/3);if(v>.05){this.a.thud(q.tail?95:62,(q.tail?.35:.8)*(.25+v),.22);if(!q.tail&&t.gs>9){if(q.gr&&q.gr.sealed&&!CFG.wet)this.a.burst('bandpass',1900,5,.28+.3*v,.16,1100);else this.a.burst('bandpass',700,.8,.25+.3*v,.25,300);}}}this.on[i]=n>0;});
   let att=1,dop=1;if(camMode===2){tmpv.copy(S.pos).sub(cam.position);const d=tmpv.length();att=1/(1+d/70);dop=343/(343+tmpv.dot(S.vel)/Math.max(d,1));}
-  this.a.set({rpm:dead||S.crashed&&S.rpm<250?0:S.rpm,load:S.engineOut?0:S.thrEff,four:E.hp>=80,cyl:E.cyl,ratio:E.ratio,blades:E.blades||(E.hp>=80?3:2),D:E.D,ias:dead?0:t.ias||0,beta:t.beta||0,buffet:S.crashed?0:t.buffet||0,flutter:S.crashed?0:clamp(((t.ias||0)*2.237-sim.AC.lim.vne-2)/18,0,1),gv:dead?0:S.crashed?Math.max(gv,S.wk.scr):gv,gN:S.crashed&&!dead&&S.wk.scr>.5?1:Math.min(1,N/(sim.AC.mass*9.81)),sealed:!!(gr&&gr.sealed),long:!!(gr&&gr.long),slip:sl,cam:camMode,att,dop});}};
+  this.a.set({turb:!!E.turb,rev:S.revEff||0,rpm:dead||S.crashed&&S.rpm<250?0:S.rpm,load:S.engineOut?0:S.thrEff,four:E.hp>=80,cyl:E.cyl,ratio:E.ratio,blades:E.blades||(E.hp>=80?3:2),D:E.D,ias:dead?0:t.ias||0,beta:t.beta||0,buffet:S.crashed?0:t.buffet||0,flutter:S.crashed?0:clamp(((t.ias||0)*2.237-sim.AC.lim.vne-2)/18,0,1),gv:dead?0:S.crashed?Math.max(gv,S.wk.scr):gv,gN:S.crashed&&!dead&&S.wk.scr>.5?1:Math.min(1,N/(sim.AC.mass*9.81)),sealed:!!(gr&&gr.sealed),long:!!(gr&&gr.long),slip:sl,cam:camMode,att,dop});}};
 $('c-vol').value=W.vol;$('o-vol').textContent=W.vol+'%';$('c-vol').addEventListener('input',e=>{W.vol=+e.target.value;$('o-vol').textContent=W.vol+'%';save();});snd.lab();

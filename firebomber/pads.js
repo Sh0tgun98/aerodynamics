@@ -2,8 +2,8 @@
 // Every control can be learnt: W.ctl[f] = {d:device, a:axis or b:button, c:value at rest, f:value at full}. Hats that report as an axis are {d,a,h:value}.
 const AXF=[['p','Elevator','Pull the stick <b>all the way back</b> and hold it.','Now let the stick go.',1],['r','Ailerons','Push the stick <b>all the way right</b> and hold it.','Now let the stick go.',1],['y','Rudder','Push the <b>right pedal</b> all the way (or twist right) and hold it.','Now centre the pedals.',1],
  ['t','Throttle','Move the throttle to <b>full power</b>.','Now pull it back to <b>idle</b>.',0],['bl','Left brake','Press the <b>left toe brake</b> hard and hold it.','Now take your foot off.',0],['br','Right brake','Press the <b>right toe brake</b> hard and hold it.','Now take your foot off.',0]];
-const BTF=[['bb','Both brakes'],['fd','Flaps down'],['fu','Flaps up'],['tu','Trim nose up'],['td','Trim nose down'],['cam','Camera'],['pau','Pause'],['re','Restart'],['spr','Drop the lot'],['dmp','Drop half']];
-const PADB={spr:0,dmp:1,bb:2,cam:3,re:8,pau:9,tu:13,td:12,fu:14,fd:15}; // the usual gamepad layout, for anything not assigned
+const BTF=[['bb','Both brakes'],['fd','Flaps down'],['fu','Flaps up'],['tu','Trim nose up'],['td','Trim nose down'],['cam','Camera'],['pau','Pause'],['re','Restart'],['spr','Drop the lot'],['dmp','Drop a half or a share'],['cov','Coverage level'],['rv','Reverse thrust, hold']];
+const PADB={spr:0,dmp:1,bb:2,cam:3,re:8,pau:9,tu:13,td:12,fu:14,fd:15,cov:11}; // the usual gamepad layout, for anything not assigned
 const padSt={},padWas={};let padL=[],LRN=null,thrAt=null,padCtl={};
 const pads=()=>{let L=[];try{L=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected!==false):[];}catch(e){}const n={};
  return L.map(g=>{const k=g.id+'#'+(n[g.id]=(n[g.id]||0)+1),s=padSt[k]||(padSt[k]={live:[],pre:[]});const a=g.axes.map((v,i)=>{ // browsers report 0 until an axis first moves, so ignore it until then
@@ -16,18 +16,18 @@ function btn(f){const m=ctlOf(f);if(has(f)){const v=raw(m);if(v===null)return fa
  const i=PADB[f];return padL.some(g=>g.std&&g.b[i]>.5&&!Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.b===i));}
 const dz=v=>Math.abs(v)<0.08?0:(v-Math.sign(v)*0.08)/0.92;
 function readPad(dt){
- padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,hop:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
+ padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,rev:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
  if(LRN){learn(dt);return o;}
  const used=(g,i)=>Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.a===i);
  for(const g of padL){const ax=i=>used(g,i)?0:dz(g.a[i]||0); // defaults. An unknown stick only gets its first two axes: anything else would be a guess
   if(!has('r'))o.r+=ax(0);if(!has('p'))o.p+=ax(1);if(!g.std)continue;if(!has('y'))o.y+=ax(2);
-  if(!has('t')){const v=(g.b[7]||0)-(g.b[6]||0);if(Math.abs(v)>.05)thr=clamp(thr+v*dt*.8,0,1);}if(!has('bl')&&g.b[4]>.5)o.bl=1;if(!has('br')&&g.b[5]>.5)o.br=1;}
+  if(!has('t')){const v=(g.b[7]||0)-(g.b[6]||0);if(Math.abs(v)>.05)thr=clamp(thr+v*dt*.8,0,1);if(v<-.5)o.rev=true;}if(!has('bl')&&g.b[4]>.5)o.bl=1;if(!has('br')&&g.b[5]>.5)o.br=1;}
  for(const k of['p','r','y','bl','br']){const v=axv(k);if(v!==null)o[k]+=v;}
  {const v=axv('t');if(v!==null){if(thrAt===null)thrAt=v;if(Math.abs(v-thrAt)>.008){thr=v;thrAt=v;}}} // the lever takes over as soon as you move it
- if(btn('bb'))o.bl=o.br=1;
+ if(btn('bb'))o.bl=o.br=1;if(btn('rv'))o.rev=true;
  const free=$('menu').hidden&&!DB;for(const [f] of BTF){const d=btn(f),e=d&&!padWas[f];padWas[f]=d;if(!free)continue;
   if(f==='tu'&&d)o.tr+=1;if(f==='td'&&d)o.tr-=1;if(!e)continue;
-  if(f==='fd')setFlap(S.flap+1);if(f==='fu')setFlap(S.flap-1);if(f==='cam')cycleCam();if(f==='pau')togglePause();if(f==='re')again();if(f==='spr')spreadBtn();if(f==='dmp')dumpBtn();}
+  if(f==='fd')setFlap(S.flap+1);if(f==='fu')setFlap(S.flap-1);if(f==='cam')cycleCam();if(f==='pau')togglePause();if(f==='re')again();if(f==='spr')spreadBtn();if(f==='dmp')dumpBtn();if(f==='cov')covStep();}
  padCtl=o;return o;}
 // ---------- learning ----------
 const LSAY=(t,s='')=>{$('l-t').innerHTML=t;$('l-s').textContent=s;};

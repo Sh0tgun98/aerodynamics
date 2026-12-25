@@ -62,7 +62,21 @@ const PLANES={
   lim:{vne:156,vfe:109,g:3.8,gn:-1.5,gb:4.6,gbn:-1.9,gu:5.7,gun:-2.3,fl:168},max:{pilot:130,pax:0,fuel:136,bag:544},eye:[0,1.02,1.50],look:-0.14,v0:32,trim:0.7,
   eng:{name:'Lycoming O-540',hp:235,rpm:2575,ratio:1,D:2.13,mass:205,idle:600,curve:1.2,J0:0.99,stat:0.893,lag:0.18,gross:1315,Ip:2.4,blades:2,cyl:6},
   wing:{name:'36.2 ft wing',span:11.03,S:17.0,cr:1.60,ct:1.482},
-  items:(E,C)=>[{m:482,p:new V3(0,0.06,(687*ZC(5.5)+205*1.2)/482),base:1},{m:E.mass,p:new V3(0,0.0,-1.20)},{m:C.pilot,p:new V3(0,0.45,ZC(57))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.72,p:new V3(0,0.10,ZC(24))},{m:C.bag,p:new V3(0,0.12,ZC(15))}]}};
+  items:(E,C)=>[{m:482,p:new V3(0,0.06,(687*ZC(5.5)+205*1.2)/482),base:1},{m:E.mass,p:new V3(0,0.0,-1.20)},{m:C.pilot,p:new V3(0,0.45,ZC(57))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.72,p:new V3(0,0.10,ZC(24))},{m:C.bag,p:new V3(0,0.12,ZC(15))}]},
+ // Air Tractor AT-802F on wheels. Three-view drawing for the shape and positions; AT-802A owner's and flight manual for weights, stations, limits, control travels, stall speeds, take-off and landing; AT-802F brochure and EASA type certificate IM.A.274 for empty weight, area and hopper
+ // Body axis is the cockpit sill, which sits 9 degrees nose-up on the ground. Wing incidence read off the drawing, NACA 4415 (zero lift at -4) with 2.5 degrees of washout
+ at8:{name:'AT-802F',reg:'ZK-FBT',LE:0,flaps:[0,10,20,30],wy:-0.475,cy:0,fi:0.557,dih:3.3,hw:-3,inc:[5.3,4.0],as:[14.3,-4.2],e:0.88,fk:0.80,fa:0.78,fd:0.20,fr:5,asR:0.15,rig:0.05,wwash:0.30,wcd:0.0115,ail:[13,17,0.42],CdA:1.15,prop:[0.15,-2.87],tilt:-4.5,k:2,Ie:1,
+  datum:0,I0:[14500,0,10500,0,22500,0],spinV:28,vg:110,vref:21,hopper:3104,tkt:0,cg:m=>{const k=cl((m-4672)/(7257-4672),0,1);return[23,35-8*k];},
+  H:{y:0.66,z:6.19,S:6.5,AR:5.4,c:1.12,inc:3,as:17,wash:0.25,dw:0.30,dn:15,up:29,tau:0.55,te:0.55},V:{y:1.45,z:6.65,S:2.9,AR:1.6,c:1.35,as:22,wash:0.5,swirl:0.12,d:24,tau:0.62},
+  leg:{type:'sprung leg',k:195000,F0:0,h:0.04,c:9000,rat:0.55,arm:1.0,max:0.38,bend:0.34,fail:0.43,st:0.10},tyre:{p:60,pr:60,w:0.28,d:0.82,sec:0.24,m:46},
+  gear:[1.524,-2.05,-0.23,200000,9000],tw:[-0.90,6.98,95000,6500],
+  fus:[[-2.3,0.05,0.8,0.7],[-1.2,0.05,1.5,1.3],[0,0.05,2.0,1.6],[1.2,0.1,2.2,1.6],[2.4,0.35,2.5,1.5],[3.6,0.35,1.8,1.0],[4.8,0.35,1.0,0.7],[5.9,0.4,0.7,0.4]],
+  nose:[-0.10,-3.15],belly:[-1.02,1.2],fin:[2.5,6.6],
+  body:[[0,0.05,-3.26],[0,0.1,7.45],[-0.35,1.75,2.4],[0.35,1.75,2.4],[-0.65,-0.62,-0.4],[0.65,-0.62,-0.4],[-3,0.66,6.4],[3,0.66,6.4]],
+  lim:{vne:227,vfe:142,g:3.25,gn:-1.3,gb:3.1,gbn:-1.5,gu:3.81,gun:-1.8,fl:250,hv:[5670,167,227]},max:{pilot:130,pax:0,fuel:1166,bag:3104},eye:[0,1.42,2.40],look:-0.14,v0:44,trim:0.5,
+  eng:{name:'PT6A-67AG',turb:1,hp:1350,cont:1220,rpm:1700,ratio:1,D:2.997,mass:520,idle:1040,curve:1.2,J0:0.99,stat:1,lag:1.0,gross:7257,Ip:26,blades:5},
+  wing:{name:'59.25 ft wing',span:18.06,S:37.29,cr:2.068,ct:2.068},
+  items:(E,C)=>[{m:2677,p:new V3(0,-0.05,(3197*ZC(29.1)+520*2.0)/2677),base:1},{m:E.mass,p:new V3(0,0.12,-2.0)},{m:C.pilot,p:new V3(0,1.0,ZC(84))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.40,ZC(33))},{m:C.bag,p:new V3(0,0.10,ZC(20.5))}]}};
 let P=PLANES.s6,LE=P.LE;
 const PS={gt:1.7,tb:0.15,dec:0.079,cn:0.85,cp:0.25,fus:1.242,ao:24,te:0.5,sl:0.634,sc:5,hw:2.57,bl:0.7,bd:1.0};
 // Options. Tyre and tailwheel weights are the makers' or owners'; pressures, drag and rolling behaviour are estimates. The long-travel gear is a generic oil and nitrogen shock set-up, not one maker's
@@ -71,7 +85,7 @@ const S6T={std:{},b21:{t:{p:9,pr:15,w:0.20,d:0.52,sec:0.14,m:8},kg:6,cd:0.045},b
 const CATT={std:{},b26:{t:{p:5,pr:8,w:0.305,d:0.66,sec:0.25,m:11},kg:7,cd:0.08}};
 const CUBG={std:{y:0,x:0,kg:0,cd:0},ext:{y:0.076,x:0.05,kg:4,cd:0.008,leg:{arm:0.64}},lt:{y:0.17,x:0.09,kg:9,cd:0.02,leg:{type:'long shock',k:15000,F0:1500,h:0.04,c:2600,rat:0.8,arm:0.70,max:0.29,bend:0.30,fail:0.36,st:0.12}}};
 const O360={name:'Lycoming O-360',hp:180,rpm:2700,ratio:1,D:1.93,mass:163,idle:700,curve:1.25,J0:1.04,stat:0.89,lag:0.15,gross:794,Ip:1.85,blades:2};
-const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
+const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115,at8:0.222},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
 function fit(P){const id=CFG.plane,o=P.o||(P.o={tyre:P.tyre,leg:P.leg,gear:P.gear,CdA:P.CdA,tw:P.tw,as:P.as,wcd:P.wcd,H:P.H,eng:P.eng}),cub=id==='cub';
  const t=(cub?CUBT[CFG.ctyre]:id==='s6'?S6T[CFG.styre]:id==='cat'?CATT[CFG.btyre]:0)||CUBT.std,g=cub&&CUBG[CFG.cgear]||CUBG.std,big=CFG.tws==='big',dr=big?(TWB-TWR[id])*1.6:0;
  P.tyre=t.t||o.tyre;P.leg=g.leg?{...o.leg,...g.leg}:o.leg;P.tf=o.tyre.d/P.tyre.d;const wide=t.t&&!cub?Math.max(0,(P.tyre.w-o.tyre.w)/2):0;
@@ -107,6 +121,7 @@ function build(){S.hop=null;
  const Ip=E.Ip||0.32*(E.D/1.73)**2;
  Object.assign(AC,{Qpk,E,W,mass:m,I,cg:c,mac,cgPct:(c.z-LE)/mac,cgIn:(c.z-P.datum)/0.0254,id:CFG.plane,plane:P,lim:P.lim,gross:(W.gross&&W.gross[CFG.engine])||E.gross,test:(W.test&&W.test[CFG.engine])||E.gross,Pav,fric,wmax,CP0,CT0,thrIdle,Ip,Ie:P.Ie+Ip/E.ratio**2,
   span:W.span,CdA:P.CdA,sideA:P.fus.reduce((a,f)=>a+f[2],0),sideY:P.fus.reduce((a,f)=>a+f[2]*f[1],0)/P.fus.reduce((a,f)=>a+f[2],0)-c.y,propPos:new V3(0,...P.prop).sub(c),propR:E.D/2,items});
+ if(P.lim.hv){const [m1,a,b]=P.lim.hv,k=cl((m-m1)/(E.gross-m1),0,1);P.lim.vne=m>m1?a:b;P.lim.g=3.25-0.71*k;P.lim.gn=-1.3+0.1*k;} // the Air Tractor's limits come down as it gets heavier
  if(P.cg){[LIM.fwd,LIM.aft]=P.cg(m);}else if(CFG.plane==='cub'){LIM.aft=20;LIM.fwd=m<=590?10.5:10.5+3.5*Math.min(1,(m-590)/204);}else{LIM.aft=73;LIM.fwd=62.5;}
  // aero surfaces
  const b2=W.span/2,fi=P.fi,ch=y=>W.cr+(W.ct-W.cr)*y/b2,AR=W.span**2/W.S,dih=P.dih*D,wy=P.wy;
@@ -115,7 +130,7 @@ function build(){S.hop=null;
  for(const s of[-1,1])for(const inner of[1,0]){
   const p=inner?panel(0,fi*b2):panel(fi*b2,b2);
   SURF.push(sf({id:(s<0?'L':'R')+(inner?'i':'o'),r:new V3(s*p.yc,wy+p.yc*Math.tan(dih),LE+0.25*p.c).sub(c),S:p.A,AR,c:p.c,
-   side:s,n:new V3(-s*Math.sin(dih+(PS.hw+P.hw)*D),Math.cos(dih+(PS.hw+P.hw)*D),0),inc:(inner?P.inc[0]:P.inc[1]-s*P.rig)*D,as:(inner?P.as[0]:PS.ao+P.as[1]-(s>0?P.asR:0)-s*P.rig)*D,wash:inner?P.wwash:0,wing:1,flap:inner,cd0:P.wcd,
+   side:s,n:new V3(-s*Math.sin(dih+(PS.hw+P.hw)*D),Math.cos(dih+(PS.hw+P.hw)*D),0),inc:(inner?P.inc[0]:P.inc[1]-s*P.rig)*D,as:(inner?P.as[0]:PS.ao+P.as[1]-(s>0?P.asR:0)-s*P.rig)*D,wash:inner?P.wwash:0,wing:1,flap:inner,cd0:P.wcd,...(P.e?{e:P.e}:{}),
    ctrl:inner?null:'r',sign:-s,max:P.ail[0]*D,maxN:P.ail[1]*D,tau:P.ail[2]}));
  }
  const h=P.H,vt=P.V;
@@ -145,7 +160,7 @@ const RW=700,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x);};
 const GX=900,GZ0=-1650,GZ1=1000,GS=10,NX=2*GX/GS+1,NZ=(GZ1-GZ0)/GS+1;
 const roll=(x,z)=>22*Math.sin(x*0.0071+0.6)*Math.sin(z*0.0063+1.2)+14*Math.sin(x*0.0137-z*0.0071+2.1)+7*Math.sin(x*0.023+z*0.027);
 const FIELDS={
- home:{name:'Home strip',L:RW,W:19},
+ home:{name:'Home strip',L:1400,W:19},
  // a grass strip on the floor of a valley that closes in and climbs: past the threshold there is nowhere to go around
  oneway:{name:'One-way valley',L:420,W:14,hill:1,thr:24,tower:[40,-235,7],sock:[-17,-60],
   belts:[[-30,-478,30,-478,13]],sheds:[[36,-28,7,10,6]],soft:[[-2,-60,5,18],[3,-210,4,16]],
@@ -335,7 +350,7 @@ function autoTrim(dt,stick,mine){
  at.nudge+=(n-at.nudge)*Math.min(1,dt*8);const hand=at.nudge*(at.t<14?0.3:0)*dt;S.ctl.trim=cl(S.ctl.trim+hand,-1,1);
 }
 // Hopper: the gate empties a full load in about five seconds. The load sits close to the CG, so only the weight change is modelled.
-function hopper(dt,open){if(!P.hopper)return 0;if(S.hop===undefined||S.hop===null)S.hop=CFG.bag;if(!open||S.hop<=0)return 0;const d=Math.min(S.hop,Math.max(20,544*0.32*Math.pow(S.hop/544,0.35))*dt);S.hop-=d;AC.mass-=d;if(Math.abs(loadAt-S.hop)>4||S.hop<=0)setLoad(S.hop);return d;}
+function hopper(dt,open){if(!P.hopper)return 0;if(S.hop===undefined||S.hop===null)S.hop=CFG.bag;if(!open||S.hop<=0)return 0;const d=Math.min(S.hop,Math.max(20,(P.hopper>1?1400:544*0.32)*Math.pow(S.hop/(P.hopper>1?P.hopper:544),0.35))*dt);S.hop-=d;AC.mass-=d;if(Math.abs(loadAt-S.hop)>4||S.hop<=0)setLoad(S.hop);return d;}
 // Put kg in the hopper. Mass, balance, inertia and the CG limits are worked out again, and because everything is measured from the CG the wheels, tail and wings are shifted to suit
 let loadAt=-1;
 function setLoad(kg){const b=CFG.bag,c0=AC.cg.clone(),g0=GEAR,s0=SURF;CFG.bag=Math.max(0,kg);build();CFG.bag=b;S.hop=loadAt=Math.max(0,kg);
@@ -410,6 +425,20 @@ function fence(dt,wk){
  }
  if(W)S.w.copy(W.applyQuaternion(qi));
 }
+// Turboprop with a constant-speed propeller. The power lever sets shaft power, the governor holds 1,700 rpm by changing blade angle, and thrust comes from
+// momentum theory with an allowance for blade losses. With too little power to hold the rpm the blades sit on their fine stop (13.9 degrees), and if the
+// aircraft is going fast enough the air drives the prop and it becomes a brake. Reverse only works on the ground. Idle power, blade losses, the fine-pitch curve and reverse thrust are estimates.
+function momT(P0,V){if(P0<=0)return 0;const A=Math.PI*AC.propR**2,k=2*rho*A;let T=Math.cbrt(k)*Math.pow(P0,2/3)*.7;for(let i=0;i<14;i++){const vi=V/2+Math.sqrt(V*V/4+T/k),f=T*vi-P0,d=vi+T/(2*k*Math.sqrt(V*V/4+T/k));T=Math.max(1,T-f/d);}return T;}
+function turbine(dt,E,V,sig,c){
+ const pmax=E.hp*745.7,top=E.rpm,A=Math.PI*AC.propR**2;S.revEff=(S.revEff||0)+((S.onGround&&S.thr<.02?cl(c.rev||0,0,1):0)-(S.revEff||0))*Math.min(1,dt/.7);
+ const run=!S.engineOut,out=run?pmax*(.05+.95*S.thrEff)*Math.min(1,1.25*sig):0; // flat rated: full power until the air is about a fifth thinner
+ S.fth=run?0:Math.min(1,(S.fth||0)+dt/4); // engine out: the prop is feathered over four seconds
+ const w=Math.max(20,S.rpm*2*Math.PI/60),n=w/(2*Math.PI),Jf=V/(n*E.D),q3=rho*n**3*E.D**5;
+ const fine=q3*.052*(1-(Jf/.72)**2)*(1-S.fth),big=E.rpm*2*Math.PI/60;
+ let used=out;if(out>fine&&w>=big*.999){S.rpm=top;}else{used=S.revEff>.05&&S.onGround?out:fine;const tgt=out-fine;S.rpm=cl(S.rpm+tgt/w/AC.Ie*dt*60/(2*Math.PI),run?300:0,top);if(S.fth>0)S.rpm=Math.max(0,S.rpm-S.rpm*S.fth*dt*.9);if(S.revEff>.05)S.rpm+=(1650*S.revEff-S.rpm)*(S.revEff>.4?dt*1.2:0);}
+ const eff=.80+.07*cl(V/75,0,1);let T=used>0?momT(eff*used,V):used/Math.max(25,V)*1.1;T-=.5*rho*V*V*A*(.035*(1-S.thrEff)*(1-S.fth)+.006);
+ if(S.revEff>.01)T=T*(1-S.revEff)-S.revEff*(9000+90*V);
+ S.tq=S.revEff>.3?900*745.7*S.revEff/w/1.3558:Math.max(0,out)/w/1.3558;return[T,Math.max(0,S.revEff>.3?out:used)];}
 function core(dt,wk){
  const dm=S.dmg;
  S.t+=dt;
@@ -422,15 +451,16 @@ function core(dt,wk){
  // engine + fixed-pitch prop
  S.thrEff+=(cl(S.thr,0,1)-S.thrEff)*Math.min(1,dt/E.lag);
  const we=Math.max(1,S.rpm*2*Math.PI/60),wp=we/E.ratio,n=wp/(2*Math.PI),Vax=Math.max(0,-vb.z);
- const J=Vax/Math.max(n*E.D,1),Dn=E.D;
+ const J=Vax/Math.max(n*E.D,1),Dn=E.D;let T,Pp;const Ft=new V3();
+ if(E.turb){[T,Pp]=turbine(dt,E,Vax,sig,c);const a=(P.tilt||0)*D;Ft.set(0,T*Math.sin(a),-T*Math.cos(a));}else{
  const x=J/E.J0,CT=AC.CT0*(x<1?1-x**1.5:1-x),CP=AC.CP0*(1+0.3*x-1.1*x*x*x);
- const T=CT*rho*n*n*Dn**4,Pp=CP*rho*n**3*Dn**5;
+ T=CT*rho*n*n*Dn**4;Pp=CP*rho*n**3*Dn**5;
  let Qe=0;
  if(!S.engineOut&&S.rpm>300){const th=AC.thrIdle+(1-AC.thrIdle)*S.thrEff;Qe=Math.min(AC.Pav(we)/we,th*AC.Qpk)*pwr;if(S.rpm>E.rpm*1.07)Qe*=0.2;}
  Qe-=AC.fric(we)*(S.rpm>30?1:0);
- S.rpm=Math.max(0,S.rpm+(Qe-Pp/we)/AC.Ie*dt*60/(2*Math.PI));
+ S.rpm=Math.max(0,S.rpm+(Qe-Pp/we)/AC.Ie*dt*60/(2*Math.PI));Ft.set(0,0,-T);}
  const Tp=Math.max(T,0),Vs=Math.sqrt(Vax*Vax+2*Tp/(rho*Math.PI*AC.propR**2)),dv=(Vs-Vax);
- const Ft=new V3(0,0,-T);Fb.add(Ft);Mb.add(new V3().crossVectors(AC.propPos,Ft));
+ Fb.add(Ft);Mb.add(new V3().crossVectors(AC.propPos,Ft));
  const pf=tu.prop*tu.rot;
  Mb.z+=pf*Math.max(0,Pp)/Math.max(wp,40); // torque reaction
  const ab=Math.atan2(-vb.y,Math.max(1,-vb.z));
@@ -573,7 +603,7 @@ function core(dt,wk){
 const rev=()=>!!(FLD.t20&&CFG.rwy==='20');
 function place(scn,opt={}){
  setField();build();
- S.crashed=null;S.wk=null;S.saved=0;S.flip=0;S.fb=[];S.hop=null;hand=0;at=null;S.dmg=newDmg();nearT=-1;S.tel={stall:[]};S.w.set(0,0,0);S.tw={psi:0,locked:CFG.tws!=='free',pin:CFG.tws==='lock'};S.t=0;S.engineOut=false;S.failed=false;S.rolled=false;
+ S.crashed=null;S.wk=null;S.saved=0;S.flip=0;S.fb=[];S.hop=null;hand=0;at=null;S.dmg=newDmg();nearT=-1;S.tel={stall:[]};S.w.set(0,0,0);S.tw={psi:0,locked:CFG.tws!=='free',pin:CFG.tws==='lock'};S.t=0;S.engineOut=false;S.failed=false;S.rolled=false;S.revEff=S.fth=0;S.ctl.rev=0;
  S.failAt=30+Math.random()*90;
  if(opt.trim!==undefined)S.ctl.trim=opt.trim;
  if(scn==='final'&&opt.auto){ // find the elevator trim that holds the approach speed hands-off

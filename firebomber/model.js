@@ -44,7 +44,7 @@ function buildAc(){
   o.position.copy(va).add(vb).multiplyScalar(0.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;p.add(o);return o};
  // flat strut: chord c along z, thickness t along x
  const blade=(a,b,c,t,col)=>add(loftTris([a,b].map(([x,y,z])=>[[x-t/2,y,z-c/2],[x+t/2,y,z-c/2],[x+t/2,y,z+c/2],[x-t/2,y,z+c/2]]),()=>col));
- gauges=[];if(A.id==='cub')return cubModel({add,part,piv,tube,blade,A,E});if(A.id==='cat')return catModel({add,part,piv,tube,blade,A,E});if(A.id==='paw')return pawModel({add,part,piv,tube,blade,A,E});
+ gauges=[];if(A.id==='cub')return cubModel({add,part,piv,tube,blade,A,E});if(A.id==='cat')return catModel({add,part,piv,tube,blade,A,E});if(A.id==='paw')return pawModel({add,part,piv,tube,blade,A,E});if(A.id==='at8')return at8Model({add,part,piv,tube,blade,A,E});
  // --- fuselage stations: z, half width, top, belt (bottom of glazing, then side stringer), stripe top, stripe bottom, bottom
  const HS=0.4167; // rudder hinge slope from the drawing (dz/dy)
  const F=[[-1.475,0.20,0.265,0.19,0.13,0.10,0.045],[-1.43,0.36,0.325,0.19,0.08,0.03,-0.05],[-1.26,0.43,0.356,0.20,0.03,-0.05,-0.165],[-0.769,0.49,0.396,0.274,-0.02,-0.11,-0.307],

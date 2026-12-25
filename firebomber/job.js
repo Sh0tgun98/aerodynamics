@@ -33,10 +33,12 @@ function createBlaze(kind,h,day,seed=7){const n=FN_*FN_,s=new Uint8Array(n),p=ne
 // ---------- the job: base, tanker truck, drops, ground crew, wires. job.step(dt) runs once before each sim.step(dt)
 function createJob(T,sim){
 const S=sim.S,D=Math.PI/180,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rel=sim.relief,V3=T.Vector3;
-const O={load:400,foam:1,day:'dry',fire:'house',crew:1,wires:1,chg:0,laps:0,r0:0,dist:0,turn:1}; // litres (= kg) a load
+const O={load:400,foam:1,day:'dry',fire:'house',crew:1,wires:1,chg:0,laps:0,r0:0,dist:0,turn:1,cover:2,part:1/3}; // litres (= kg) a load; cover and part are the Air Tractor's gate settings
+const big=()=>sim.CFG.plane==='at8';
 const N=FN_,CS=FCS,SZ_=N*CS,SITE={topdress:{x0:-740,z0:30},home:{x0:-820,z0:-640}};
 const HOUSE=[430,440],GOR=[[345,300,95,38,-30],[190,425,36,30,0],[480,320,34,46,0]]; // on the fire ground: metres east and south of its corner
-const FIRES={grass:{r0:9,dist:320},house:{r0:9,dist:310},shift:{r0:10,dist:310,chg:1}};
+const FIRES={grass:{r0:9,dist:320,big:36},house:{r0:9,dist:310,big:28},shift:{r0:10,dist:310,chg:1,big:38}}; // big: the Air Tractor gets called to fires that have had longer to grow
+const yq=new T.Quaternion(),yx=new V3(0,1,0);
 const G={x0:0,z0:0,N,CS,size:SZ_,kind:new Uint8Array(N*N),h:new Float32Array(N*N),house:{x:0,z:0,heat:0,lost:false}};
 const st={ph:'ready',lap:0,t:0,run:false,dump:false,park:true,put:0,on:0,lands:[],ev:[],truck:0,flow:0,acc:0,at:0,done:false,laps:[],lapT:0,drops:[],cur:null,wind0:{spd:0,dir:0},k:0,calm:0,ctrl:false};
 const say=(k,v)=>st.ev.push([k,v,S.t]);
@@ -50,14 +52,14 @@ function ground(){const id=sim.CFG.field==='home'?'home':'topdress';if(id===site
 const wireY=(a,b,u)=>a.y+(b.y-a.y)*u-1.4*4*u*(1-u);
 const inGrid=(x,z)=>{const i=Math.floor((x-G.x0)/CS),j=Math.floor((z-G.z0)/CS);return i>=0&&j>=0&&i<N&&j<N?j*N+i:-1;},cx=c=>G.x0+(c%N+.5)*CS,cz=c=>G.z0+(Math.floor(c/N)+.5)*CS;
 function reset(){ground();Object.assign(st,{relief:false,lap:0,t:0,run:false,dump:false,put:0,on:0,lands:[],truck:0,flow:0,acc:0,at:0,done:false,laps:[],lapT:0,drops:[],cur:null,calm:0,ctrl:false,warned:0,shifted:0,crewHit:0,near:0,shortSaid:0,saidG:0,saidH:0,peak:0});st.ev.length=0;st.wind0={spd:S.wind.spd,dir:S.wind.dir};tk=0;
- const f=FIRES[O.fire],day=DAYS[O.day],a=(S.wind.spd<.3?330:S.wind.dir)*D,ds=O.dist||f.dist,r=O.r0||f.r0,x=cl(HOUSE[0]+Math.sin(a)*ds,70,SZ_-80),z=cl(HOUSE[1]-Math.cos(a)*ds,70,SZ_-80);
+ const f=FIRES[O.fire],day=DAYS[O.day],a=(S.wind.spd<.3?330:S.wind.dir)*D,ds=O.dist||f.dist,r=O.r0||(big()?f.big:f.r0),x=cl(HOUSE[0]+Math.sin(a)*ds,70,SZ_-80),z=cl(HOUSE[1]-Math.cos(a)*ds,70,SZ_-80);
  F=createBlaze(G.kind,G.h,day);F0=createBlaze(G.kind,G.h,day);F.ignite(x,z,r);F0.ignite(x,z,r);st.start=F.burnt;G.house.heat=G.house.heat0=0;G.house.lost=G.house.lost0=false;st.ig=[G.x0+x,G.z0+z];
  crs=O.crew?[150,240].map((t,i)=>({x:G.house.x+30+i*8,z:G.house.z-6,t,tgt:-1,w:0,out:0,yaw:0,on:false})):[];for(let i=0;i<20;i++){F.tick(.5,S.wind.spd,S.wind.dir*D);F0.tick(.5,S.wind.spd,S.wind.dir*D);}plume();}
 // where to stand: the pad at the top of the hill strip facing down it, or the south end of the flat strip
 const home=()=>site==='home';
 function spot(){home()?sim.stand(0,-14,0):sim.stand(0,-sim.fld().L+14,Math.PI);}
 function begin(first=true){ground();spot();if(first)reset();sim.setLoad(O.load);spot();st.ph='ready';st.park=true;st.yaw=home()?0:Math.PI;S.heat=heat;}
-const onPad=()=>{if(home())return Math.abs(S.pos.x)<13&&S.pos.z<6&&S.pos.z>-695;const P=sim.fld().pad;return !!P&&Math.abs(S.pos.x-P[0])<P[2]&&S.pos.z<-246&&S.pos.z>-327;};
+const onPad=()=>{if(home())return Math.abs(S.pos.x)<13&&S.pos.z<6&&S.pos.z>5-sim.fld().L;const P=sim.fld().pad;return !!P&&Math.abs(S.pos.x-P[0])<P[2]&&S.pos.z<-246&&S.pos.z>-327;};
 // ---- rising air over the fire. Heat is gathered into 75 m squares, and each lifts a leaning column
 function plume(){const b={};for(const c of F.act()){if(F.I[c]<150)continue;const k=Math.floor(c%N/15)+','+Math.floor(c/N/15),o=b[k]||(b[k]={q:0,x:0,z:0});const Q=F.I[c]*CS;o.q+=Q;o.x+=cx(c)*Q;o.z+=cz(c)*Q;}plumes=Object.values(b).map(o=>({q:o.q,x:o.x/o.q,z:o.z/o.q})).sort((a,b)=>b.q-a.q).slice(0,8);plumes.forEach(o=>o.y=rel(o.x,o.z));}
 // plumes that overlap share their heat, so speeds combine as cubes, not as a plain sum
@@ -65,21 +67,23 @@ function heat(p,v,t){const d=S.wind.dir*D;let c3=0;for(const o of plumes){const 
 // ---- water. Three sizes: share, falling speed m/s, spread by the wake m, share lost as mist
 const SZ=[[.55,11,1.1,.02],[.3,7,2,.08],[.15,2.6,4.2,.4]],LT=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],LW=[.045,.115,.135,.135,.14,.135,.135,.115,.045],VY=4.4,fw=new V3(),pt=new V3();
 function traj(vt,w){const tau=vt/9.81,y0=S.pos.y-.6,H0=Math.max(.5,y0-rel(S.pos.x,S.pos.z)),ds=(H0/vt+tau*.6)/7;let x=S.pos.x,z=S.pos.z,t=0,thr=0,h=H0;for(let it=0;it<18;it++){const t1=t+ds,q=tau*(1-Math.exp(-t1/tau)),x1=S.pos.x+w.x*(t1-q)+S.vel.x*.85*q,z1=S.pos.z+w.z*(t1-q)+S.vel.z*.85*q,h1=y0-vt*(t1-q)-rel(x1,z1);if(h1<=0){const k=h/(h-h1);x+=(x1-x)*k;z+=(z1-z)*k;thr=q;break;}x=x1;z=z1;t=t1;h=h1;thr=q;}return[x,z,thr,H0];}
-const flowAt=(hop)=>Math.max(25,380*Math.pow(hop/500,.35)); // kg/s through a fire gate: a full hopper in about two seconds
+const COV=[1,2,3,4,0],LANE=14; // coverage levels, US gallons per 100 sq ft (0.41 L/m2 each). 0 is salvo: doors wide open
+// Pawnee: a made-up gate, a full hopper in about two seconds. Air Tractor: its computer sets a steady flow from the coverage level and the ground speed
+const flowAt=(hop,cv=O.cover)=>{if(!big())return Math.max(25,380*Math.pow(hop/500,.35));const salvo=Math.max(300,3300*Math.pow(hop/3104,.35));return cv?Math.min(salvo,cv*.41*LANE*Math.max(25,Math.hypot(S.vel.x,S.vel.z))):salvo;},meanF=()=>big()&&O.cover?1:.72;
 function put(x,z,L){const dr=st.cur,c=inGrid(x,z);st.put+=L;if(dr)dr.L+=L;if(c<0)return;const i=(x-G.x0)/CS-.5,j=(z-G.z0)/CS-.5,a=Math.floor(i),b=Math.floor(j),u=i-a,v=j-b;
  for(const [p,q,k] of [[a,b,(1-u)*(1-v)],[a+1,b,u*(1-v)],[a,b+1,(1-u)*v],[a+1,b+1,u*v]]){if(p<1||q<1||p>N-2||q>N-2||k<=0)continue;const m=q*N+p;let hot=F.s[m]===1||F.s[m]===3;if(!hot&&F.s[m]===0&&F.kind[m]!==4&&F.kind[m]!==0)for(let e=0;e<8&&!hot;e++)hot=F.s[m+NB[e].o]===1||F.s[m+NB[e].o]===3;if(hot){st.on+=L*k;if(dr)dr.on+=L*k;}
   if(F.water(m,L*k/(CS*CS)*(O.foam?1.5:1))&&dr)dr.kn++;if(dr)dr.hit.add(m);}
  if(L>0&&crs.some(q=>q.on&&Math.hypot(x-q.x,z-q.z)<7)){st.crewL=(st.crewL||0)+L;if(st.crewL>12&&dr&&!dr.crew){dr.crew=1;st.crewHit++;say('crewhit');}}}
-function lay(kg){const sp=Math.hypot(S.vel.x,S.vel.z)||1;fw.set(S.vel.x/sp,0,S.vel.z/sp);const w=sim.windAt(S.pos,S.t);st.k++;for(const [sh,vt,wk,ls] of SZ){const [x,z,thr,h]=traj(vt,w),half=VY*thr+wk*Math.min(4,.5+h/25),L=kg*sh*(1-Math.min(.9,ls*(.6+h/60)));
+function lay(kg){const sp=Math.hypot(S.vel.x,S.vel.z)||1;fw.set(S.vel.x/sp,0,S.vel.z/sp);const w=sim.windAt(S.pos,S.t);st.k++;for(const [sh,vt,wk,ls] of SZ){const [x,z,thr,h]=traj(vt,w),half=(VY*thr+wk*Math.min(4,.5+h/25))*(big()?1.35:1),L=kg*sh*(1-Math.min(.9,ls*(.6+h/60)));
   for(let i=0;i<9;i++){const y=LT[i]*half+(((st.k*7+i*5)%9)/9-.5)*half*.25;put(x-fw.z*y,z+fw.x*y,L*LW[i]);}}}
 // where a drop started now would land: first and last point of the wet strip
-function aim(part=1){if(S.onGround||!(S.hop>0))return null;const w=sim.windAt(S.pos,S.t),[x,z]=traj(9.5,w),gs=Math.hypot(S.vel.x,S.vel.z)||1,L=gs*(Math.min(S.hop,Math.max(60,O.load*part))/flowAt(S.hop)/.72);return{x,z,x1:x+S.vel.x/gs*L,z1:z+S.vel.z/gs*L,L};}
-function drop(part=1){if(st.dump||!(S.hop>0)||S.onGround&&(S.tel.gs||0)<3)return;st.dump=true;st.to=part<1?Math.max(0,S.hop-O.load*part):0;if(st.to<25)st.to=0;st.crewL=0;st.cur={L:0,on:0,kn:0,crew:0,hit:new Set(),agl:S.tel.agl||0,kt:(S.tel.ias||0)*1.944,t:S.t,x:S.pos.x,z:S.pos.z};}
-function pour(dt){st.flow=0;if(!st.dump)return;const kg=Math.min(S.hop-st.to,flowAt(S.hop)*dt);S.hop-=kg;sim.AC.mass-=kg;if(Math.abs((st.ld??1e9)-S.hop)>4||S.hop<=st.to+.01){sim.setLoad(S.hop);st.ld=S.hop;}
+function aim(part=1){if(S.onGround||!(S.hop>0))return null;const w=sim.windAt(S.pos,S.t),[x,z]=traj(9.5,w),gs=Math.hypot(S.vel.x,S.vel.z)||1,L=gs*(Math.min(S.hop,Math.max(60,O.load*part))/flowAt(S.hop)/meanF());return{x,z,x1:x+S.vel.x/gs*L,z1:z+S.vel.z/gs*L,L};}
+function drop(part=1){if(st.dump||!(S.hop>0)||S.onGround&&(S.tel.gs||0)<3)return;st.dump=true;st.to=part<1?Math.max(0,S.hop-O.load*part):0;if(st.to<O.load*.06)st.to=0;st.crewL=0;st.cur={L:0,on:0,kn:0,crew:0,hit:new Set(),agl:S.tel.agl||0,kt:(S.tel.ias||0)*1.944,t:S.t,x:S.pos.x,z:S.pos.z};}
+function pour(dt){st.flow=0;if(!st.dump)return;const kg=Math.min(S.hop-st.to,flowAt(S.hop)*dt);S.hop-=kg;sim.AC.mass-=kg;if(Math.abs((st.ld??1e9)-S.hop)>(big()?24:4)||S.hop<=st.to+.01){sim.setLoad(S.hop);st.ld=S.hop;}
  st.flow=kg/dt;st.acc+=kg;st.at+=dt;const end=S.hop<=st.to+.01;if(st.at>.04||end){lay(st.acc);st.acc=0;st.at=0;}
  if(end){st.dump=false;const d=st.cur;st.drops.push(d);say('drop',d);}}
 function wires(){if(!O.wires||S.pos.z<W[0].z-40||S.pos.z>W[0].z+50)return;pt.set(1,0,0).applyQuaternion(S.q);
- for(let i=0;i<W.length-1;i++){const a=W[i],b=W[i+1];for(const k of [-5,-2.5,0,2.5,5]){const x=S.pos.x+pt.x*k,y=S.pos.y+pt.y*k,z=S.pos.z+pt.z*k,u=(x-a.x)/(b.x-a.x);if(u<0||u>1)continue;const wz=a.z+(b.z-a.z)*u,wy=wireY(a,b,u);if(Math.abs(z-wz)<1.4&&Math.abs(y-wy)<(k?.5:1.1)){S.crashed='Hit the wires';return;}
+ for(let i=0;i<W.length-1;i++){const a=W[i],b=W[i+1];const ws=big()?1.7:1;for(const k of [-5*ws,-2.5*ws,0,2.5*ws,5*ws]){const x=S.pos.x+pt.x*k,y=S.pos.y+pt.y*k,z=S.pos.z+pt.z*k,u=(x-a.x)/(b.x-a.x);if(u<0||u>1)continue;const wz=a.z+(b.z-a.z)*u,wy=wireY(a,b,u);if(Math.abs(z-wz)<1.4&&Math.abs(y-wy)<(k?.5:1.1)){S.crashed='Hit the wires';return;}
    if(!st.near&&Math.abs(z-wz)<3&&y-wy>0&&y-wy<6){st.near=1;say('nearwire',y-wy);}}}}
 // ---- ground crew: one appliance working along the edge, only where flames are low enough to stand beside
 function crew(dt){for(const cr of crs)crewOne(cr,dt);}
@@ -100,17 +104,17 @@ function step(dt){if(!F)return;if(S.crashed){st.dump=false;st.flow=0;return;}con
  if(st.ph==='fly'&&S.onGround&&gs<.5&&thr<.25){if(onPad()){say('pad',S.hop||0);st.laps.push(st.t-st.lapT);if(st.ctrl&&st.calm>15||st.relief||O.laps&&st.lap>=O.laps){st.done=true;st.ph='end';st.park=true;say('done');}else{st.ph='truck';st.pt=0;st.park=true;st.tx=S.pos.x;st.tz=S.pos.z;const q=S.q;st.yaw=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.x*q.x));}}
   else if(!st.shortSaid){st.shortSaid=1;say('short');}}else if(gs>3)st.shortSaid=0;
  if(st.ph==='truck'){st.pt+=dt;st.truck=cl(st.pt/4,0,1);if(st.pt>4){st.ph='load';st.pt=0;}}
- else if(st.ph==='load'){const want=O.load,n=Math.min(want,(S.hop||0)+20*dt);if(Math.abs(n-(st.ld2??-9))>5||n>=want){sim.setLoad(n);st.ld2=n;}else S.hop=n;if((S.hop||0)>=want){st.ph='back';st.pt=0;st.ld2=-9;say('loaded',S.hop);}}
- else if(st.ph==='back'){st.pt+=dt;st.truck=cl(1-st.pt/4,0,1);if(st.pt>4){st.pt=0;st.to_=home()?(st.tz<-350?Math.PI:0):Math.PI;const off=Math.abs(wrap(st.yaw-st.to_));st.ph=O.turn&&off>.35?'turn':'ready';st.y0=st.yaw;say(st.ph==='turn'?'turn':'ready');}}
+ else if(st.ph==='load'){const want=O.load,n=Math.min(want,(S.hop||0)+(big()?40:20)*dt);if(Math.abs(n-(st.ld2??-9))>(big()?20:5)||n>=want){sim.setLoad(n);st.ld2=n;}else S.hop=n;if((S.hop||0)>=want){st.ph='back';st.pt=0;st.ld2=-9;say('loaded',S.hop);}}
+ else if(st.ph==='back'){st.pt+=dt;st.truck=cl(1-st.pt/4,0,1);if(st.pt>4){st.pt=0;st.to_=home()?(st.tz<-sim.fld().L/2?Math.PI:0):Math.PI;const off=Math.abs(wrap(st.yaw-st.to_));st.ph=O.turn&&off>.35?'turn':'ready';st.y0=st.yaw;say(st.ph==='turn'?'turn':'ready');}}
  else if(st.ph==='turn'){st.pt+=dt;const k=cl(st.pt/4,0,1),s=k*k*(3-2*k);st.yaw=st.y0+wrap(st.to_-st.y0)*s;sim.stand(st.tx,st.tz,st.yaw);if(k>=1){st.ph='ready';say('ready');}}
  if(st.ph==='ready'&&thr>.5){st.run=true;st.park=false;}
  if((st.ctrl&&st.calm>15||st.relief)&&!st.done&&st.lap>0&&/truck|load|back|turn|ready/.test(st.ph)&&S.onGround&&gs<.5){st.done=true;st.ph='end';st.park=true;st.truck=0;say('done');}
- if(st.park&&S.onGround){S.ctl.brL=S.ctl.brR=1;if(st.ph!=='turn'&&gs<.6){S.vel.x*=.9;S.vel.z*=.9;}}}
+ if(st.park&&S.onGround){S.ctl.brL=S.ctl.brR=1;if(st.ph!=='turn'&&gs<.6){S.vel.x*=.9;S.vel.z*=.9;const q=S.q,e=wrap(st.yaw-Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.x*q.x)));if(Math.abs(e)<.3)q.premultiply(yq.setFromAxisAngle(yx,e*.05));}}}
 function figures(){const ha=CS*CS/1e4;return{ha:F.burnt*ha,alone:F0.burnt*ha,start:st.start*ha,edge:F.edge()*CS,hot:F.kn().length*CS,gorse:F.gorse*ha,gorse0:F0.gorse*ha,house:!G.house.lost,house0:!G.house.lost0,knock:F.knock*CS,on:st.put>5?st.on/st.put*100:0,ctrl:st.ctrl,ctT:st.ctT,I:st.maxI||0};}
 // what the person overhead would tell you: nearest thing at risk, and which side has most fire
 function call(){const a=F.act();if(!a.length)return null;const d=S.wind.dir*D,tx=-Math.sin(d),tz=Math.cos(d);let gx=0,gz=0;for(const c of a){gx+=cx(c);gz+=cz(c);}gx/=a.length;gz/=a.length;let L=0,R=0,hd=-1e9,dG=1e9,dH=1e9;for(const c of a){const x=cx(c)-gx,z=cz(c)-gz,s=x*tz*-1+z*tx;if(s<0)L++;else R++;hd=Math.max(hd,x*tx+z*tz);dH=Math.min(dH,Math.hypot(cx(c)-G.house.x,cz(c)-G.house.z));}
  if(!F.gorse)for(let c=0;c<N*N;c+=2)if(G.kind[c]===3)for(let i=0;i<a.length;i+=3)dG=Math.min(dG,Math.hypot(cx(c)-cx(a[i]),cz(c)-cz(a[i])));
  return{L,R,dG,dH,n:a.length,gx,gz,hx:gx+tx*hd,hz:gz+tz*hd};}
-return{O,st,G,W:()=>W,fire:()=>F,wireY,begin,reset,step,drop,aim,figures,onPad,lay,put,call,crew:()=>crs,cx,cz,FIRES,DAYS,home,heat,flowAt,N,CS,inGrid,ground};}
+return{O,st,G,W:()=>W,fire:()=>F,wireY,begin,reset,step,drop,aim,figures,onPad,lay,put,call,crew:()=>crs,cx,cz,FIRES,DAYS,home,heat,flowAt,big,COV,N,CS,inGrid,ground};}
 //JOB-END
 if(typeof module!=='undefined'){module.exports=createJob;Object.assign(module.exports,{createBlaze,headRate,shape,DAYS,FN_,FCS});}

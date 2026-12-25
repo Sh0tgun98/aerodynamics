@@ -20,3 +20,21 @@ Most of the source sites could not be opened from the machine this was built on.
 **Not found:** anyone using Pawnees on fires in New Zealand. The fire gate (500 L in about 2 s) is imagined; the handbook dump time is about 5 s.
 
 **Estimated:** fuel loads, how much water each fuel needs, foam at 1.5 times water, drying times, drop size and spread, losses to mist, ground crew speed (about 17 m of edge a minute each), spot fires, how plumes combine, tanker rate, the land, wires and wind change. Days were tuned so the dry-day house fire can be won and the bad day cannot.
+
+## Air Tractor AT-802F
+Sources, supplied by the user and not kept here: maker's three-view drawing, AT-802A flight manual, AT-802F brochure, EASA type certificate data sheet.
+
+| What | Book | Sim |
+|---|---|---|
+| Stall, 16,000 lb, flaps up / full | 106 / 93 mph | 106 / 94 |
+| Stall, 12,500 lb, flaps up / full | 93 / 82 mph | 92 / 81 |
+| Climb, 16,000 lb, 1,220 hp (brochure) | 850 fpm | 745 to 770 |
+| Takeoff roll, 16,000 lb, 10 degrees of flap | 2,000 ft | 2,337 ft |
+| Over 50 ft, 12,500 lb | 3,602 ft | 3,484 ft |
+| Over 50 ft, 9,250 lb | 2,113 ft | 1,923 ft |
+| Landing roll with reverse | 800 ft empty | 470 ft at 9,250 lb |
+| CG range, limits, control travels, propeller and torque limits | type certificate and manual | used as given |
+
+**Estimated:** inertia, wing and tail lift details, undercarriage springs, reverse and idle thrust, engine lag, sound, strip width from the gate (14 m), salvo rate (3,300 L/s peak), tanker rate (40 L/s), size of the fires it is sent to.
+
+**Gate:** the brochure says a computer sets the flow from the amount, the coverage level and the ground speed. The sim does that: level x 0.41 L/m2 x 14 m x ground speed.
