@@ -37,4 +37,42 @@ Sources, supplied by the user and not kept here: maker's three-view drawing, AT-
 
 **Estimated:** inertia, wing and tail lift details, undercarriage springs, reverse and idle thrust, engine lag, sound, strip width from the gate (14 m), salvo rate (3,300 L/s peak), tanker rate (40 L/s), size of the fires it is sent to.
 
-**Gate:** the brochure says a computer sets the flow from the amount, the coverage level and the ground speed. The sim does that: level x 0.41 L/m2 x 14 m x ground speed.
+**Gate (802):** the brochure says a computer sets the flow from the amount, the coverage level and the ground speed. The sim does that: level x 0.41 L/m2 x 14 m x ground speed.
+
+## Air Tractor AT-502B
+Sources: FAA/EASA type certificate data, Air Tractor's product page and its pilot course. Measured with `node agval.js at5`.
+
+| What | Published | Sim |
+|---|---|---|
+| Stall, 8,000 lb, flaps up / full | 82 / 69 mph | 81 / 69 |
+| Stall, 4,900 lb, full flap | 53 mph | 54 |
+| Climb, 9,400 lb | 870 fpm | 913 |
+| Takeoff roll, 9,400 lb | 1,140 ft | 1,269 ft |
+
+**Estimated:** inertia, control feel, undercarriage, reverse, sound. The fire gate is copied from the 802 (2,400 L/s peak, 12 m strip).
+
+## Thrush 510P2+
+Chosen from the user's photo. Sources: three-view drawing, EASA certificate IM.A.040, a dealer's figures (https://africair.com/aircraft/thrush-510p2plus/), S2R-T660 training manual for lift and glide. `node agval.js s2r`.
+
+| What | Published | Sim |
+|---|---|---|
+| Stall, 10,500 lb, flaps up / 15 degrees (scaled from T660) | 86.6 / 82.5 mph | 86 / 83 |
+| Climb, 10,500 lb | 750 fpm | 814 |
+| Climb, 6,000 lb | 1,500 fpm | 2,106 (too good) |
+| Takeoff roll, 10,500 lb | 1,530 ft | 1,556 ft |
+| Cruise, 55% power | 160 mph | 140 to 148 |
+
+**Estimated:** inertia, control feel, undercarriage, reverse, sound, and the fire gate (as the 502).
+
+## PAC Cresco 08-600 (PT6)
+No Cresco manual. Published weights, span, area and hopper load: https://aeropedia.com.au/content/pac-08-600-cresco-750/, http://www.flugzeuginfo.net/acdata_php/acdata_cresco_en.php, https://nzaero.eu/aircraft/cresco (3,742 kg agricultural weight, that page only). Shape from a three-view the user supplied. Everything below is from the PAC 750XL manual, which has the same engine and propeller and almost the same wing. `node agval.js cre`, `node nwval.js`.
+
+| What | 750XL book | Sim |
+|---|---|---|
+| Stall, 7,500 lb, flaps up / 20 / 40 | 83 / 72.5 / 68 mph | 82 / 75 / 70 |
+| Stall, 4,000 lb, full flap | 54 mph | 50 |
+| Climb, 7,500 / 5,500 / 4,500 lb, 633 hp | 1,067 / 1,795 / 2,355 fpm | 1,005 / 1,712 / 2,264 |
+| Takeoff roll, 7,500 / 5,500 / 4,500 lb | 1,244 / 734 / 519 ft | 749 / 383 / 262 (too short) |
+| Over 50 ft, same weights | 1,695 / 1,083 / 810 ft | 1,816 / 1,023 / 749 |
+
+**Estimated:** inertia, control feel, oleo and nose leg, reverse, sound. Nosewheel steering is 20 degrees, pedals only, with weight on it. Hopper flow tops out at the published 900 L/s. It is not offered on the hill strip: the scripted pilot could not land it there.

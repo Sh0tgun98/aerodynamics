@@ -66,17 +66,63 @@ const PLANES={
  // Air Tractor AT-802F on wheels. Three-view drawing for the shape and positions; AT-802A owner's and flight manual for weights, stations, limits, control travels, stall speeds, take-off and landing; AT-802F brochure and EASA type certificate IM.A.274 for empty weight, area and hopper
  // Body axis is the cockpit sill, which sits 9 degrees nose-up on the ground. Wing incidence read off the drawing, NACA 4415 (zero lift at -4) with 2.5 degrees of washout
  at8:{name:'AT-802F',reg:'ZK-FBT',LE:0,flaps:[0,10,20,30],wy:-0.475,cy:0,fi:0.557,dih:3.3,hw:-3,inc:[5.3,4.0],as:[14.3,-4.2],e:0.88,fk:0.80,fa:0.78,fd:0.20,fr:5,asR:0.15,rig:0.05,wwash:0.30,wcd:0.0115,ail:[13,17,0.42],CdA:1.15,prop:[0.15,-2.87],tilt:-4.5,k:2,Ie:1,
-  datum:0,I0:[14500,0,10500,0,22500,0],spinV:28,vg:110,vref:21,hopper:3104,tkt:0,cg:m=>{const k=cl((m-4672)/(7257-4672),0,1);return[23,35-8*k];},
+  datum:0,I0:[14500,0,22500,0,10500,0],spinV:28,vg:110,vref:21,hopper:3104,tkt:0,cg:m=>{const k=cl((m-4672)/(7257-4672),0,1);return[23,35-8*k];},
   H:{y:0.66,z:6.19,S:6.5,AR:5.4,c:1.12,inc:3,as:17,wash:0.25,dw:0.30,dn:15,up:29,tau:0.55,te:0.55},V:{y:1.45,z:6.65,S:2.9,AR:1.6,c:1.35,as:22,wash:0.5,swirl:0.12,d:24,tau:0.62},
   leg:{type:'sprung leg',k:195000,F0:0,h:0.04,c:9000,rat:0.55,arm:1.0,max:0.38,bend:0.34,fail:0.43,st:0.10},tyre:{p:60,pr:60,w:0.28,d:0.82,sec:0.24,m:46},
   gear:[1.524,-2.05,-0.23,200000,9000],tw:[-0.90,6.98,95000,6500],
   fus:[[-2.3,0.05,0.8,0.7],[-1.2,0.05,1.5,1.3],[0,0.05,2.0,1.6],[1.2,0.1,2.2,1.6],[2.4,0.35,2.5,1.5],[3.6,0.35,1.8,1.0],[4.8,0.35,1.0,0.7],[5.9,0.4,0.7,0.4]],
   nose:[-0.10,-3.15],belly:[-1.02,1.2],fin:[2.5,6.6],
   body:[[0,0.05,-3.26],[0,0.1,7.45],[-0.35,1.75,2.4],[0.35,1.75,2.4],[-0.65,-0.62,-0.4],[0.65,-0.62,-0.4],[-3,0.66,6.4],[3,0.66,6.4]],
-  lim:{vne:227,vfe:142,g:3.25,gn:-1.3,gb:3.1,gbn:-1.5,gu:3.81,gun:-1.8,fl:250,hv:[5670,167,227]},max:{pilot:130,pax:0,fuel:1166,bag:3104},eye:[0,1.42,2.40],look:-0.14,v0:44,trim:0.5,
+  lim:{vne:227,vfe:142,g:3.25,gn:-1.3,gb:3.1,gbn:-1.5,gu:3.81,gun:-1.8,fl:250,hv:[5670,167,227,5670,3.25,.71,-1.3,.1]},max:{pilot:130,pax:0,fuel:1166,bag:3104},eye:[0,1.42,2.40],look:-0.14,v0:44,trim:0.5,
   eng:{name:'PT6A-67AG',turb:1,hp:1350,cont:1220,rpm:1700,ratio:1,D:2.997,mass:520,idle:1040,curve:1.2,J0:0.99,stat:1,lag:1.0,gross:7257,Ip:26,blades:5},
   wing:{name:'59.25 ft wing',span:18.06,S:37.29,cr:2.068,ct:2.068},
-  items:(E,C)=>[{m:2677,p:new V3(0,-0.05,(3197*ZC(29.1)+520*2.0)/2677),base:1},{m:E.mass,p:new V3(0,0.12,-2.0)},{m:C.pilot,p:new V3(0,1.0,ZC(84))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.40,ZC(33))},{m:C.bag,p:new V3(0,0.10,ZC(20.5))}]}};
+  fb:{hop:3104,peak:3300,lane:14,wid:1.35,fill:40,wire:1.7,view:1.5,vto:93,r:{grass:36,house:28,shift:38}},
+  items:(E,C)=>[{m:2677,p:new V3(0,-0.05,(3197*ZC(29.1)+520*2.0)/2677),base:1},{m:E.mass,p:new V3(0,0.12,-2.0)},{m:C.pilot,p:new V3(0,1.0,ZC(84))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.40,ZC(33))},{m:C.bag,p:new V3(0,0.10,ZC(20.5))}]},
+ // Air Tractor AT-502B. Maker's dimensioned drawing for shape and positions; Air Tractor's 402/502/504/602 pilot course for limits, weights, stall speeds and engine; its web page for empty weight, area, climb and take-off.
+ // The balance range and the arms of the load, fuel and pilot are not in those, so they are the AT-802's scaled by wing chord. Body axis is the cockpit sill, 10 degrees nose-up on the ground
+ at5:{name:'AT-502B',reg:'ZK-FBL',LE:0,flaps:[0,10,20,30],wy:-0.42,cy:0,fi:0.57,dih:3.5,hw:-3,inc:[5.8,4.5],as:[15.0,-4.2],e:0.88,fk:0.80,fa:0.86,fd:0.20,fr:5,asR:0.15,rig:0.05,wwash:0.30,wcd:0.0115,ail:[13,17,0.42],CdA:0.98,prop:[0.29,-3.05],tilt:-4,k:2,Ie:1,
+  datum:0,I0:[6200,0,10200,0,5200,0],spinV:28,vg:100,vref:21,hopper:1860,tkt:0,cg:m=>{const k=cl((m-2400)/(4264-2400),0,1);return[20.4,31-6*k];},
+  H:{y:0.75,z:5.75,S:5.0,AR:5.3,c:0.99,inc:3,as:17,wash:0.25,dw:0.30,dn:15,up:29,tau:0.55,te:0.55},V:{y:1.40,z:6.0,S:2.2,AR:1.6,c:1.2,as:22,wash:0.5,swirl:0.12,d:24,tau:0.62},
+  leg:{type:'sprung leg',k:118000,F0:0,h:0.04,c:5600,rat:0.55,arm:0.9,max:0.36,bend:0.32,fail:0.41,st:0.10},tyre:{p:51,pr:50,w:0.28,d:0.737,sec:0.20,m:36},
+  gear:[1.562,-1.71,-0.17,120000,5400],tw:[-0.47,6.20,60000,4000],
+  fus:[[-2.3,0.15,0.75,0.65],[-1.2,0.2,1.2,1.1],[0,0.3,1.5,1.4],[1.2,0.45,1.7,1.4],[2.4,0.5,2.0,1.3],[3.6,0.45,1.3,0.9],[4.8,0.45,0.75,0.6],[5.7,0.45,0.45,0.35]],
+  nose:[0.10,-3.35],belly:[-0.42,1.2],fin:[2.29,5.8],
+  body:[[0,0.27,-3.46],[0,0.2,6.6],[-0.33,1.72,1.8],[0.33,1.72,1.8],[-0.62,-0.38,-0.3],[0.62,-0.38,-0.3],[-2.6,0.75,5.8],[2.6,0.75,5.8]],
+  lim:{vne:153,vfe:118,g:3.8,gn:-1.9,gb:3.95,gbn:-1.97,gu:4.85,gun:-2.42,fl:185,hv:[4173,138,153,3629,3.8,.57,-1.9,.28]},max:{pilot:130,pax:0,fuel:644,bag:1860},eye:[0,1.38,1.92],look:-0.14,v0:41,trim:0.5,
+  eng:{name:'PT6A-34AG',turb:1,hp:750,cont:750,rpm:2200,ratio:1,D:2.692,mass:300,idle:1050,curve:1.2,J0:0.99,stat:1,lag:1.0,gross:4264,Ip:11,blades:3,cpf:.024,rv:[750,2100,7400,74]},
+  wing:{name:'52 ft wing',span:15.85,S:28.99,cr:1.829,ct:1.829},
+  fb:{hop:1860,peak:2400,lane:12,wid:1.2,fill:30,wire:1.5,view:1.3,vto:73,r:{grass:26,house:20,shift:26}},
+  items:(E,C)=>[{m:1762,p:new V3(0,0.10,(2062*ZC(27.4)+300*2.3)/1762),base:1},{m:E.mass,p:new V3(0,0.27,-2.3)},{m:C.pilot,p:new V3(0,0.95,ZC(76.5))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.32,ZC(29))},{m:C.bag,p:new V3(0,0.25,ZC(17))}]},
+ // Thrush 510P2+. Shape from the user's photograph and three-view, scaled to the published length and span. EASA certificate IM.A.040 for control travels, balance range, station of the hopper, pilot and fuel, and (from the S2R-H80, same gross weight) speeds;
+ // S2R-T660 training manual for the lift the wing section makes and the glide; dealer's figures for empty weight, area, climb, take-off and landing. The propeller diameter is the H80's four-blader
+ s2r:{name:'Thrush 510P2+',reg:'ZK-FBR',LE:0,flaps:[0,15],wy:-0.58,cy:0,fi:0.52,dih:3.5,hw:-3,inc:[5.0,4.0],as:[15.6,-4.2],e:0.86,fk:0.62,fa:0.80,fd:0.30,fr:5,asR:0.15,rig:0.05,wwash:0.30,wcd:0.0120,ail:[17,21,0.40],CdA:1.02,prop:[-0.05,-2.80],tilt:-2,k:2,Ie:1,
+  datum:0,I0:[6600,0,10600,0,5200,0],spinV:27,vg:100,vref:20.5,hopper:1815,tkt:0,cg:m=>{const a=cl((m-2722)/(4763-2722),0,1),b=cl((m-3447)/(4763-3447),0,1);return[25+3*a,31-.5*b];},
+  H:{y:0.55,z:5.60,S:6.2,AR:4.9,c:1.15,inc:2.5,as:17,wash:0.25,dw:0.30,dn:17,up:27,tau:0.55,te:0.55},V:{y:1.10,z:6.05,S:2.2,AR:1.5,c:1.35,as:22,wash:0.5,swirl:0.12,d:24,tau:0.62},
+  leg:{type:'sprung leg',k:135000,F0:0,h:0.06,c:7200,rat:0.40,arm:0.8,max:0.34,bend:0.30,fail:0.39,st:0.10},tyre:{p:50,pr:50,w:0.28,d:0.737,sec:0.20,m:36},
+  gear:[1.30,-1.83,0.10,130000,6000],tw:[-0.76,5.95,70000,4600],
+  fus:[[-2.2,0.1,0.75,0.65],[-1.1,0.05,1.3,1.1],[0,0.05,1.9,1.5],[1.2,0.1,2.0,1.6],[2.4,0.4,2.4,1.4],[3.6,0.35,1.6,1.0],[4.7,0.15,0.75,0.6],[5.6,0.1,0.45,0.4]],
+  nose:[-0.25,-3.0],belly:[-0.78,1.0],fin:[1.82,6.0],
+  body:[[0,-0.07,-3.14],[0,0.25,6.85],[-0.36,1.45,2.4],[0.36,1.45,2.4],[-0.62,-0.75,0],[0.62,-0.75,0],[-2.8,0.55,5.7],[2.8,0.55,5.7]],
+  lim:{vne:187,vfe:157,g:3.8,gn:-1.5,gb:3.2,gbn:-1.6,gu:3.95,gun:-2.0,fl:206,hv:[1e9,187,187,2722,3.8,1.17,-1.5,.4]},max:{pilot:130,pax:0,fuel:863,bag:1815},eye:[0,1.16,2.36],look:-0.14,v0:40,trim:0.5,
+  eng:{name:'PT6A-140AG',turb:1,hp:867,cont:867,rpm:1900,ratio:1,D:2.616,mass:360,idle:1000,curve:1.2,J0:0.99,stat:1,lag:1.0,gross:4763,Ip:13,blades:4,cpf:.033,rv:[800,1800,7600,76]},
+  wing:{name:'47.5 ft wing',span:14.48,S:33.9,cr:2.341,ct:2.341},
+  fb:{hop:1815,peak:2400,lane:12,wid:1.2,fill:30,wire:1.4,view:1.25,vto:77,r:{grass:26,house:20,shift:26}},
+  items:(E,C)=>[{m:1885,p:new V3(0,0.0,(2245*ZC(25)+360*2.0)/1885),base:1},{m:E.mass,p:new V3(0,-0.02,-2.0)},{m:C.pilot,p:new V3(0,0.75,ZC(89))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.45,ZC(38.5))},{m:C.bag,p:new V3(0,0.08,ZC(29.9))}]},
+ // PAC Cresco 08-600 with the PT6. Three-view for shape and positions, scaled to the published length, span and area. The PAC 750XL shares its wing, engine and propeller, so that manual gives stall speeds, climb, take-off, limits,
+ // balance range, incidence and gear details. Published figures for empty weight, 3,742 kg agricultural gross and hopper load. Origin: wing leading edge, propeller axis. nw: nosewheel, with [y,z] of a rubbing point under the tail
+ cre:{name:'Cresco 08-600',reg:'ZK-FBC',nw:[-0.22,6.9],LE:0,flaps:[0,20,40],wy:-0.42,cy:0,fi:0.63,dih:4.8,hw:-3,inc:[6.0,6.0],as:[15.9,-6.0],e:0.90,fk:0.80,fa:0.84,fd:0.30,fr:5,asR:0.15,rig:0.05,wwash:0.30,wcd:0.0120,ail:[13,20,0.42],CdA:0.66,prop:[0,-2.95],tilt:0,k:2,Ie:1,
+  datum:0,I0:[4700,0,7600,0,3300,0],spinV:28,vg:105,vref:21,hopper:1860,tkt:0,cg:m=>[m<1909?.25:m<2558?.25+2.72*(m-1909)/649:Math.min(14.7,2.97+8.37*(m-2558)/844),25.4],
+  H:{y:0.36,z:6.92,S:5.2,AR:4.06,c:1.14,inc:0.5,as:17,wash:0.25,dw:0.30,dn:8,up:16,tau:1,te:1},V:{y:1.25,z:6.45,S:2.3,AR:1.5,c:1.35,as:22,wash:0.5,swirl:0.12,d:24,tau:0.55},
+  leg:{type:'oil and air strut',slide:1,k:90000,F0:3000,h:0.10,c:9000,rat:0,arm:1000,max:0.26,bend:0.27,fail:0.36,st:0.11},tyre:{p:40,pr:40,w:0.22,d:0.65,sec:0.17,m:24},
+  gear:[1.87,-1.62,1.06,90000,9000],tw:[-1.68,-1.69,90000,6500],
+  fus:[[-2.3,-0.1,0.8,0.75],[-1.2,-0.1,1.05,1.1],[0,0,1.45,1.26],[1.2,0,1.45,1.26],[2.4,0,1.3,1.1],[3.6,0.05,1.1,0.9],[4.8,0.1,0.85,0.6],[6.0,0.15,0.65,0.4]],
+  nose:[-0.30,-3.2],belly:[-0.80,0.7],fin:[2.15,6.4],
+  body:[[0,-0.02,-3.46],[0,0.1,7.6],[-0.4,0.7,-0.3],[0.4,0.7,-0.3],[-0.6,-0.65,0.2],[0.6,-0.65,0.2],[-2.3,0.36,7.0],[2.3,0.36,7.0]],
+  lim:{vne:197,vfe:135,g:3.47,gn:-1.39,gb:3.6,gbn:-1.45,gu:4.6,gun:-1.9,fl:218,hv:[1e9,197,197,3402,3.47,.32,-1.39,.13]},max:{pilot:130,pax:0,fuel:560,bag:1860},eye:[-0.24,0.50,-0.28],look:-0.08,v0:38,trim:0.5,
+  eng:{name:'PT6A-34AG',turb:1,hp:750,cont:633,rpm:2200,ratio:1,D:2.692,mass:290,idle:1050,curve:1.2,J0:0.99,stat:1,lag:1.0,gross:3742,Ip:11,blades:3,cpf:.024,e0:.58,rv:[750,2100,7400,74]},
+  wing:{name:'42 ft wing',span:12.81,S:27.31,cr:2.132,ct:2.132},
+  fb:{hop:1860,peak:900,lane:12,wid:1.2,fill:30,wire:1.2,view:1.2,vto:66,r:{grass:26,house:20,shift:26}},
+  items:(E,C)=>[{m:1048,p:new V3(0,0.05,(1338*ZC(11)+290*2.2)/1048),base:1},{m:E.mass,p:new V3(0,0.0,-2.2)},{m:C.pilot,p:new V3(-0.24,0.20,-0.28)},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.80,p:new V3(0,-0.35,0.55)},{m:C.bag,p:new V3(0,0.05,0.62)}]}};
 let P=PLANES.s6,LE=P.LE;
 const PS={gt:1.7,tb:0.15,dec:0.079,cn:0.85,cp:0.25,fus:1.242,ao:24,te:0.5,sl:0.634,sc:5,hw:2.57,bl:0.7,bd:1.0};
 // Options. Tyre and tailwheel weights are the makers' or owners'; pressures, drag and rolling behaviour are estimates. The long-travel gear is a generic oil and nitrogen shock set-up, not one maker's
@@ -85,7 +131,7 @@ const S6T={std:{},b21:{t:{p:9,pr:15,w:0.20,d:0.52,sec:0.14,m:8},kg:6,cd:0.045},b
 const CATT={std:{},b26:{t:{p:5,pr:8,w:0.305,d:0.66,sec:0.25,m:11},kg:7,cd:0.08}};
 const CUBG={std:{y:0,x:0,kg:0,cd:0},ext:{y:0.076,x:0.05,kg:4,cd:0.008,leg:{arm:0.64}},lt:{y:0.17,x:0.09,kg:9,cd:0.02,leg:{type:'long shock',k:15000,F0:1500,h:0.04,c:2600,rat:0.8,arm:0.70,max:0.29,bend:0.30,fail:0.36,st:0.12}}};
 const O360={name:'Lycoming O-360',hp:180,rpm:2700,ratio:1,D:1.93,mass:163,idle:700,curve:1.25,J0:1.04,stat:0.89,lag:0.15,gross:794,Ip:1.85,blades:2};
-const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115,at8:0.222},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
+const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115,at8:0.222,at5:0.18,s2r:0.21,cre:0.29},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
 function fit(P){const id=CFG.plane,o=P.o||(P.o={tyre:P.tyre,leg:P.leg,gear:P.gear,CdA:P.CdA,tw:P.tw,as:P.as,wcd:P.wcd,H:P.H,eng:P.eng}),cub=id==='cub';
  const t=(cub?CUBT[CFG.ctyre]:id==='s6'?S6T[CFG.styre]:id==='cat'?CATT[CFG.btyre]:0)||CUBT.std,g=cub&&CUBG[CFG.cgear]||CUBG.std,big=CFG.tws==='big',dr=big?(TWB-TWR[id])*1.6:0;
  P.tyre=t.t||o.tyre;P.leg=g.leg?{...o.leg,...g.leg}:o.leg;P.tf=o.tyre.d/P.tyre.d;const wide=t.t&&!cub?Math.max(0,(P.tyre.w-o.tyre.w)/2):0;
@@ -121,7 +167,7 @@ function build(){S.hop=null;
  const Ip=E.Ip||0.32*(E.D/1.73)**2;
  Object.assign(AC,{Qpk,E,W,mass:m,I,cg:c,mac,cgPct:(c.z-LE)/mac,cgIn:(c.z-P.datum)/0.0254,id:CFG.plane,plane:P,lim:P.lim,gross:(W.gross&&W.gross[CFG.engine])||E.gross,test:(W.test&&W.test[CFG.engine])||E.gross,Pav,fric,wmax,CP0,CT0,thrIdle,Ip,Ie:P.Ie+Ip/E.ratio**2,
   span:W.span,CdA:P.CdA,sideA:P.fus.reduce((a,f)=>a+f[2],0),sideY:P.fus.reduce((a,f)=>a+f[2]*f[1],0)/P.fus.reduce((a,f)=>a+f[2],0)-c.y,propPos:new V3(0,...P.prop).sub(c),propR:E.D/2,items});
- if(P.lim.hv){const [m1,a,b]=P.lim.hv,k=cl((m-m1)/(E.gross-m1),0,1);P.lim.vne=m>m1?a:b;P.lim.g=3.25-0.71*k;P.lim.gn=-1.3+0.1*k;} // the Air Tractor's limits come down as it gets heavier
+ if(P.lim.hv){const [m1,a,b,mg,g0,dg,n0,dn]=P.lim.hv,k=cl((m-mg)/(E.gross-mg),0,1);P.lim.vne=m>m1?a:b;P.lim.g=g0-dg*k;P.lim.gn=n0+dn*k;} // limits come down as they get heavier: over this mass, never-exceed speeds heavy and light, then the same for g
  if(P.cg){[LIM.fwd,LIM.aft]=P.cg(m);}else if(CFG.plane==='cub'){LIM.aft=20;LIM.fwd=m<=590?10.5:10.5+3.5*Math.min(1,(m-590)/204);}else{LIM.aft=73;LIM.fwd=62.5;}
  // aero surfaces
  const b2=W.span/2,fi=P.fi,ch=y=>W.cr+(W.ct-W.cr)*y/b2,AR=W.span**2/W.S,dih=P.dih*D,wy=P.wy;
@@ -140,6 +186,7 @@ function build(){S.hop=null;
  GEAR=[{id:'L',r:new V3(-gg[0],gg[1],gg[2]).sub(c),k:gg[3],c:gg[4],mu:0.8,br:'brL'},
        {id:'R',r:new V3(gg[0],gg[1],gg[2]).sub(c),k:gg[3],c:gg[4],mu:0.8,br:'brR'},
        {id:'T',r:new V3(0,tt[0],tt[1]).sub(c),k:tt[2],c:tt[3],mu:0.7,tail:1}];
+ if(P.nw)GEAR.push({id:'S',r:new V3(0,...P.nw).sub(c),k:60000,c:6000,mu:0.4,tail:1,skid:1}); // over-rotate and the tail rubs
  const tipY=wy+b2*Math.tan(dih)+0.05;
  HARD=[[new V3(-b2,tipY,LE+0.6),'Left wingtip strike'],[new V3(b2,tipY,LE+0.6),'Right wingtip strike'],[new V3(0,P.prop[0]-E.D/2+0.03,P.prop[1]),'Prop strike'],
   [new V3(0,...P.nose),'Nose-over'],[new V3(0,...P.belly),'Belly landing'],[new V3(0,...P.fin),'Flipped over']].map(([v,w])=>[v.sub(c),w]);
@@ -147,7 +194,7 @@ function build(){S.hop=null;
  BODY=HARD.filter(h=>h[1]!=='Prop strike').map(h=>h[0].clone());
  for(const a of [...P.body,[-b2*0.55,wy+0.02+b2*0.55*Math.tan(dih)-0.06,LE+0.6],[b2*0.55,wy+0.02+b2*0.55*Math.tan(dih)-0.06,LE+0.6]])BODY.push(new V3(...a).sub(c));
  S.surf=SURF;S.gear=GEAR;
- AC.pitch3=Math.atan2(GEAR[2].r.y-GEAR[0].r.y-(P.leg.st?P.leg.st-0.03:0),GEAR[2].r.z-GEAR[0].r.z);
+ {const dy=GEAR[2].r.y-GEAR[0].r.y-(P.leg.st?P.leg.st-0.03:0),dz=GEAR[2].r.z-GEAR[0].r.z;AC.pitch3=P.nw?Math.atan(dy/dz):Math.atan2(dy,dz);}
  AC.h0=-(GEAR[0].r.y*Math.cos(AC.pitch3)-GEAR[0].r.z*Math.sin(AC.pitch3))-(P.leg.st||0.03);
 }
 const S={pos:new V3(),vel:new V3(),q:new Q(),w:new V3(),thr:0,thrEff:0,rpm:2000,flap:0,flapPos:0,
@@ -425,8 +472,8 @@ function fence(dt,wk){
  }
  if(W)S.w.copy(W.applyQuaternion(qi));
 }
-// Turboprop with a constant-speed propeller. The power lever sets shaft power, the governor holds 1,700 rpm by changing blade angle, and thrust comes from
-// momentum theory with an allowance for blade losses. With too little power to hold the rpm the blades sit on their fine stop (13.9 degrees), and if the
+// Turboprop with a constant-speed propeller. The power lever sets shaft power, the governor holds the top rpm by changing blade angle, and thrust comes from
+// momentum theory with an allowance for blade losses. With too little power to hold the rpm the blades sit on their fine stop, and if the
 // aircraft is going fast enough the air drives the prop and it becomes a brake. Reverse only works on the ground. Idle power, blade losses, the fine-pitch curve and reverse thrust are estimates.
 function momT(P0,V){if(P0<=0)return 0;const A=Math.PI*AC.propR**2,k=2*rho*A;let T=Math.cbrt(k)*Math.pow(P0,2/3)*.7;for(let i=0;i<14;i++){const vi=V/2+Math.sqrt(V*V/4+T/k),f=T*vi-P0,d=vi+T/(2*k*Math.sqrt(V*V/4+T/k));T=Math.max(1,T-f/d);}return T;}
 function turbine(dt,E,V,sig,c){
@@ -434,11 +481,11 @@ function turbine(dt,E,V,sig,c){
  const run=!S.engineOut,out=run?pmax*(.05+.95*S.thrEff)*Math.min(1,1.25*sig):0; // flat rated: full power until the air is about a fifth thinner
  S.fth=run?0:Math.min(1,(S.fth||0)+dt/4); // engine out: the prop is feathered over four seconds
  const w=Math.max(20,S.rpm*2*Math.PI/60),n=w/(2*Math.PI),Jf=V/(n*E.D),q3=rho*n**3*E.D**5;
- const fine=q3*.052*(1-(Jf/.72)**2)*(1-S.fth),big=E.rpm*2*Math.PI/60;
- let used=out;if(out>fine&&w>=big*.999){S.rpm=top;}else{used=S.revEff>.05&&S.onGround?out:fine;const tgt=out-fine;S.rpm=cl(S.rpm+tgt/w/AC.Ie*dt*60/(2*Math.PI),run?300:0,top);if(S.fth>0)S.rpm=Math.max(0,S.rpm-S.rpm*S.fth*dt*.9);if(S.revEff>.05)S.rpm+=(1650*S.revEff-S.rpm)*(S.revEff>.4?dt*1.2:0);}
- const eff=.80+.07*cl(V/75,0,1);let T=used>0?momT(eff*used,V):used/Math.max(25,V)*1.1;T-=.5*rho*V*V*A*(.035*(1-S.thrEff)*(1-S.fth)+.006);
- if(S.revEff>.01)T=T*(1-S.revEff)-S.revEff*(9000+90*V);
- S.tq=S.revEff>.3?900*745.7*S.revEff/w/1.3558:Math.max(0,out)/w/1.3558;return[T,Math.max(0,S.revEff>.3?out:used)];}
+ const RV=E.rv||[900,1650,9000,90],fine=q3*(E.cpf||.052)*(1-(Jf/.72)**2)*(1-S.fth),big=E.rpm*2*Math.PI/60;
+ let used=out;if(out>fine&&w>=big*.999){S.rpm=top;}else{used=S.revEff>.05&&S.onGround?out:fine;const tgt=out-fine;S.rpm=cl(S.rpm+tgt/w/AC.Ie*dt*60/(2*Math.PI),run?300:0,top);if(S.fth>0)S.rpm=Math.max(0,S.rpm-S.rpm*S.fth*dt*.9);if(S.revEff>.05)S.rpm+=(RV[1]*S.revEff-S.rpm)*(S.revEff>.4?dt*1.2:0);}
+ const eff=E.e0?E.e0+(.845-E.e0)*cl(V/42,0,1):.80+.07*cl(V/75,0,1);let T=used>0?momT(eff*used,V):used/Math.max(25,V)*1.1;T-=.5*rho*V*V*A*(.035*(1-S.thrEff)*(1-S.fth)+.006);
+ if(S.revEff>.01)T=T*(1-S.revEff)-S.revEff*(RV[2]+RV[3]*V);
+ S.tq=S.revEff>.3?RV[0]*745.7*S.revEff/w/1.3558:Math.max(0,out)/w/1.3558;return[T,Math.max(0,S.revEff>.3?out:used)];}
 function core(dt,wk){
  const dm=S.dmg;
  S.t+=dt;
@@ -535,7 +582,7 @@ function core(dt,wk){
   if(wk&&(wk[G.id]||pen>(lg?Math.max(0.3,lg.max+0.13):0.3))){wk[G.id]=1;continue;}
   let N=lg?0:Math.max(0,G.k*pen-G.c*vn);G.N=N;G.gr=gr;G.vL=0;
   if(G.tv<0)G.tv=Math.max(0,-vn);
-  const psi=G.tail?S.tw.psi:0;
+  const psi=G.tail&&!G.skid?S.tw.psi:0;
   const hd=new V3(0,0,-1).applyAxisAngle(Y,psi).applyQuaternion(q);hd.y=0;
   if(hd.lengthSq()<1e-6)continue;hd.normalize();
   const lat=new V3(-hd.z,0,hd.x),vL=vP.dot(hd),mu=G.mu*gr.mu/0.8,out=G.id==='L'?-1:1;let vS=vP.dot(lat);
@@ -547,7 +594,8 @@ function core(dt,wk){
    if(f(0)<=0)hi=0;else for(let i=0;i<16;i++){const md=(lo+hi)/2;if(f(md)>0)lo=md;else hi=md;}
    const x=(lo+hi)/2,xd=(x-old)/dt;N=tyre(x,xd);G.N=N;G.d=x;G.sq=pen-x;vS+=out*lg.rat*xd;}
   let Fs=-N*mu*Math.tanh(6*vS/(Math.abs(vL)+1.5));
-  if(G.tail){
+  if(P.nw&&G.tail){if(!G.skid){S.tw.locked=true;S.tw.psi+=cl(-slack(c.y)*20*D-S.tw.psi,-2*dt,2*dt);}} // nosewheel: linked to the pedals while it carries weight, 20 degrees each way
+  else if(G.tail){
    const tw=S.tw,tgt=slack(c.y)*tu.steer*D,vPb=vP.clone().applyQuaternion(qi),sp=Math.hypot(vPb.x,vPb.z),pv=Math.atan2(-vPb.x,-vPb.z);
    const md=CFG.tws;
    if(md==='free')tw.locked=false; // full swivel: no springs, it just trails
@@ -571,9 +619,9 @@ function core(dt,wk){
   Fw.add(F);Mb.add(new V3().crossVectors(rW,F).applyQuaternion(qi));
   Fsp.add(F.clone().applyQuaternion(qi));
   if(!wk&&!G.tail&&EN()&&G.d>lg.bend&&!(G.id==='L'?dm.gL:dm.gR)){dm[G.id==='L'?'gL':'gR']=1;dm.ev.push(['gear',G.tv*196.85]);}
-  if(lg&&!wk?G.d>lg.fail:pen>0.33)S.crashed='Gear collapsed';
+  if(lg&&!wk?G.d>lg.fail:pen>0.33)S.crashed=G.skid?'Tail strike':P.nw&&G.tail?'Nosewheel collapsed':'Gear collapsed';
  }
- if(!anyC){const md=CFG.tws,tgt=md==='lock'||md==='free'?0:slack(c.y)*tu.steer*D;S.tw.psi+=cl(tgt-S.tw.psi,-3*dt,3*dt);if(md==='lock')S.tw.locked=S.tw.pin=true;else S.tw.locked=md!=='free';}
+ if(!anyC){const md=CFG.tws,tgt=P.nw||md==='lock'||md==='free'?0:slack(c.y)*tu.steer*D;S.tw.psi+=cl(tgt-S.tw.psi,-3*dt,3*dt);if(md==='lock')S.tw.locked=S.tw.pin=true;else S.tw.locked=!!P.nw||md!=='free';}
  S.sink=-S.vel.y+(tilted()?0.5*(S.vel.x*(relief(S.pos.x+1,S.pos.z)-relief(S.pos.x-1,S.pos.z))+S.vel.z*(relief(S.pos.x,S.pos.z+1)-relief(S.pos.x,S.pos.z-1))):0); // closing speed with the ground, which matters on a slope
  if(anyC&&!S.onGround)S.touchV=Math.max(0,S.sink);S.onGround=anyC;
  // rotational dynamics incl. prop gyroscopics

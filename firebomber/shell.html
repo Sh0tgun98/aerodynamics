@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Firebomber</title>
-<meta name="description" content="Firebomber: a browser sim about dropping water on grass and gorse fires from a Piper Pawnee or an Air Tractor AT-802F.">
+<meta name="description" content="Firebomber: a browser sim about dropping water on grass and gorse fires from a Piper Pawnee, Air Tractor 502 or 802, Thrush or Cresco.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f6f8fb;--pane:rgba(9,22,33,.72);--line:rgba(255,255,255,.14);--acc:#ff3d4f;--ok:#7be08a;--warn:#ffd24a}
@@ -150,7 +150,7 @@ summary{cursor:pointer;font-weight:800;min-height:42px;display:flex;align-items:
 details ul{margin:4px 0 8px;padding-left:18px}details li{margin:2px 0}
 kbd{font:800 12px Nunito,sans-serif;background:#25384a;border-radius:5px;padding:1px 6px}
 #card h2{font:900 18px/1.2 Nunito,sans-serif;margin:14px 0 8px}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#g-tws button{flex:1 1 42%}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#g-tws button{flex:1 1 42%}#g-ac button{flex:1 1 30%}
 @media(max-width:480px){#g-field button,#g-plane button,#g-les button{flex:1 1 calc(50% - 6px)}}
 .seg button{flex:1 1 0;min-height:44px;padding:4px 8px;line-height:1.15;font-size:14px}
 .seg[hidden],.seg button[hidden],.set[hidden],.set [hidden],#hop[hidden]{display:none}
@@ -289,8 +289,8 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Bottom right bar: rudder. It eases back to centre when you let go; set how fast in Settings, Tuning.</li>
     <li>Right strip: throttle. Up is more power.</li>
     <li>L, Both and R: brakes. Slide your thumb between them.</li>
-    <li>Blue button: drop the whole load. Red button: drop half, or in the Air Tractor the share you picked. One press each.</li>
-    <li>Air Tractor: the button under Flaps is Reverse on the ground (hold it, throttle closed) and the coverage level in the air (tap to change).</li>
+    <li>Blue button: drop the whole load. Red button: drop half, or in the turbine aircraft the share you picked. One press each.</li>
+    <li>Turbine aircraft: the button under Flaps is Reverse on the ground (hold it, throttle closed) and the coverage level in the air (tap to change).</li>
     <li>Trim and flaps.</li>
     <li>Drag the view to look around.</li>
    </ul>
@@ -301,8 +301,8 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><kbd>Q</kbd><kbd>E</kbd> rudder · <kbd>R</kbd><kbd>F</kbd> throttle · <kbd>T</kbd><kbd>G</kbd> trim</li>
     <li><kbd>B</kbd> both brakes · <kbd>,</kbd> left brake · <kbd>.</kbd> right brake</li>
     <li><kbd>V</kbd> flaps down a notch · <kbd>Shift</kbd>+<kbd>V</kbd> flaps up · <kbd>K</kbd> kill or restart the engine</li>
-    <li><kbd>Space</kbd> drop the lot · <kbd>X</kbd> drop half, or your share in the Air Tractor</li>
-    <li>Air Tractor: hold <kbd>F</kbd> on the ground with the throttle closed for reverse · <kbd>Z</kbd> coverage level</li>
+    <li><kbd>Space</kbd> drop the lot · <kbd>X</kbd> drop half, or your share in the turbine aircraft</li>
+    <li>Turbine aircraft: hold <kbd>F</kbd> on the ground with the throttle closed for reverse · <kbd>Z</kbd> coverage level</li>
     <li><kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>1</kbd> start the job · <kbd>2</kbd> practice landing · <kbd>M</kbd> sound · drag the view to look around</li>
    </ul>
   </details>
@@ -312,7 +312,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>RT and LT: throttle up and down.</li>
     <li>LB and RB: left and right brake. A: both.</li>
     <li>D-pad: flaps left and right, trim up and down.</li>
-    <li>A: drop the lot. B: drop half or a share. Y: camera. Air Tractor: hold LT on the ground for reverse, press the right stick for coverage.</li>
+    <li>A: drop the lot. B: drop half or a share. Y: camera. Turbine aircraft: hold LT on the ground for reverse, press the right stick for coverage.</li>
     <li> Start: pause. Back: restart.</li>
     <li>Joystick, pedals or throttle quadrant: plug them in, then use Set up stick and pedals in Settings.</li>
    </ul>
@@ -320,8 +320,8 @@ button.small{min-height:40px;margin:4px 0 8px}
   <p class="note">It is a game, not flight training or fire training. The land and the fires are made up.</p>
   <details open><summary>Fighting it</summary>
    <ul>
-    <li><b>Go early.</b> Full power. The Pawnee is off by about 65 kt with a full load, the Air Tractor by 75 to 95. A small fire can be out in two loads. A big one can not.</li>
-    <li><b>Approach.</b> About 75 ft up, 80 to 90 kt in the Pawnee or 110 in the Air Tractor, lined up along the edge of the fire. Higher is safer but the water arrives thin.</li>
+    <li><b>Go early.</b> Full power. The Pawnee is off by about 65 kt with a full load, the 502, Thrush and Cresco by 65 to 75, the 802 by 75 to 95. A small fire can be out in two loads. A big one can not.</li>
+    <li><b>Approach.</b> About 75 ft up, 80 to 90 kt in the Pawnee, 95 to 100 in the 502, Thrush and Cresco, 110 in the 802, lined up along the edge of the fire. Higher is safer but the water arrives thin.</li>
     <li><b>Aim.</b> The blue strip on the ground, and on the map, shows where the water would land now. Drop just before it reaches the fire. The bright part is one press of the red button. The nose will want to rise as the weight goes, so be ready to push.</li>
     <li><b>Where.</b> Start at the tail and work up a flank, or cut off the head while it is still in grass. Gorse burns too hot for one hopper, so stop the fire before it gets there.</li>
     <li><b>Smoke and heat.</b> Rising air over the fire will lift and shake you. Do not fly through thick smoke.</li>
@@ -330,7 +330,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><b>Map colours.</b> Orange is burning, black is burnt, white is foam, dark green is gorse. The arrow is the wind.</li>
    </ul>
   </details>
-  <details><summary>Flying the Air Tractor</summary>
+  <details><summary>Flying the 802</summary>
    <ul>
     <li><b>Weight is everything.</b> Flaps up it stalls at about 92 kt full, 80 kt at 12,500 lb and under 65 kt empty.</li>
     <li><b>Takeoff.</b> 10° of flap, stick a little back, let the tail come up and let it run. Keep the flap until about 105 kt.</li>
@@ -341,12 +341,25 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><b>Limits.</b> Flaps 123 kt. Never exceed 145 kt when heavy, 197 when light.</li>
    </ul>
   </details>
+  <details><summary>Flying the 502, Thrush and Cresco</summary>
+   <ul>
+    <li><b>Air Tractor 502.</b> 10° of flap, off at about 73 kt full. Stalls at about 77 kt full, 55 empty. Flaps 102 kt. Never exceed 120 kt when heavy, 133 when light.</li>
+    <li><b>Thrush.</b> 15° of flap is all it has, and it only takes a few knots off the stall. Off at about 77 kt full. Stalls at about 75 kt full, 53 empty. Keep it under 105 kt with water aboard. Flaps 136 kt, never exceed 162.</li>
+    <li><b>Cresco takeoff.</b> 20° of flap. Steer with the pedals: the nosewheel does the work. Lift the nose about 10° at 60 to 65 kt. More than that and the tail hits.</li>
+    <li><b>Cresco landing.</b> 40° of flap, 65 to 75 kt. Touch on the mains, then lower the nose gently and keep the stick back. It stalls at about 71 kt full with flaps up, 43 empty with them down. Flaps 117 kt, never exceed 171.</li>
+    <li><b>All three.</b> Reverse works as in the 802. In trouble, drop the lot.</li>
+   </ul>
+  </details>
   <details><summary>What's modelled</summary>
    <ul>
     <li>I found nothing published about Pawnees on fires in New Zealand, so the idea is borrowed from bigger ag aircraft. The fire gate, which empties 500 L in about 2 seconds, is imagined. The real hopper dump takes about 5.</li>
     <li>Air Tractor: shape from the maker's three-view drawing. Weights, CG range, control travels, limits and handling speeds from the AT-802A flight manual and type certificate, power from the brochure. In test flights the flaps-up stall is within 2 mph of the book, full flap within 5. It climbs about 12% worse than the brochure and takes about 17% more runway than the book when full.</li>
     <li>Air Tractor estimates: inertia, the feel of the controls, undercarriage springs, reverse thrust, engine lag and sound. The propeller is a constant-speed one that holds 1,700 rpm, and it feathers itself if the engine stops. Reverse is stronger than the manual suggests.</li>
-    <li>Its fire gate: the real one has a computer that sets the flow from the coverage level and ground speed, and so does this. The strip width, 14 m, the salvo rate and the tanker's 40 litres a second are my guesses. It is sent to bigger fires than the Pawnee, or it would be too easy.</li>
+    <li>Air Tractor 502B: weights and limits from its type certificate, speeds and climb from Air Tractor's own page and pilot course. Stalls are within 1 mph, climb 4% better and the full takeoff roll 11% longer than published. It had no manual to check against.</li>
+    <li>Thrush: this is the 510P2+, picked from your photo. Shape from a drawing and the photo. Empty weight, climb and runway figures come from a dealer, limits from the type certificate. Stalls are scaled from the older S2R-T660 manual. Full, it is close to all of them. Light, it climbs about 40% better than the dealer says, so it may be too lively.</li>
+    <li>Cresco: I had no Cresco manual. The PAC 750XL shares its engine and nearly the same wing, so that manual gave the stalls, climb, limits and balance. Stalls are within 4 mph and climb within 6%. It leaves the ground in about half to two thirds of the book distance, though the distance over 50 ft is within 11%. Shape from a three-view drawing. Hopper load and flow are published Cresco figures.</li>
+    <li>On all three, inertia, control feel, undercarriage, reverse and sound are estimates. The 502 and Thrush fire gates are made up, copied from the 802. The Cresco's hopper door empties at 900 L a second at most, so it can't lay the wettest lines.</li>
+    <li>The 802's fire gate: the real one has a computer that sets the flow from the coverage level and ground speed, and so does this. The strip width, 14 m, the salvo rate and the tanker's 40 litres a second are my guesses. The turbine aircraft are sent to bigger fires than the Pawnee, or it would be too easy.</li>
     <li>Grass fire: a 5 m grid. Speed comes from wind, how cured the grass is, its moisture and the slope, using the form of the CSIRO grazed-grass model. The curing formula is confirmed. The rest I could not check, because the papers were blocked to me.</li>
     <li>Gorse uses a published shrubland model in the same way, also not checked. It burns hotter than most real drops can stop. Burning gorse can throw spot fires up to 60 m ahead.</li>
     <li>The fire is stretched by the wind into an ellipse and runs faster uphill: twice as fast for every 10 degrees.</li>
@@ -361,7 +374,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>The tanker fills the Pawnee at 20 litres a second. The house, wires and wind change are made up.</li>
     <li>Air density from field height, altitude and temperature. Thin air means less lift, thrust and power, so the takeoff roll grows while the indicated speeds stay the same. The home strip is at sea level.</li>
     <li>Each wing half is split into an inner panel with flaps and an outer panel with an aileron. The tailplane and fin are separate too, and each surface gets its own airflow, gusts, stall and drag. Adverse yaw, dihedral effect and wing drop come out of that.</li>
-    <li>Engine torque curve, a fixed-pitch prop whose rpm rises with airspeed (constant speed on the Air Tractor), slipstream over the tail and inner wing, swirl on the fin, P-factor, torque roll and prop gyroscopics.</li>
+    <li>Engine torque curve, a fixed-pitch prop whose rpm rises with airspeed (constant speed on the turbine aircraft), slipstream over the tail and inner wing, swirl on the fin, P-factor, torque roll and prop gyroscopics.</li>
     <li>Sideslip: the fuselage side makes side force and drag as it turns into the flow, so a slip needs bank to hold and steepens the glide. Full rudder gives about 16° of slip. The drag is matched to a published Citabria slip test and applied to every aircraft by side area. The downwind wing stalls first, about 15% faster than wings level.</li>
     <li>After a crash you keep the controls. Brakes, stick and rudder work on whatever is still attached, and the engine runs until the prop hits something or it has been upside down for a second or two. It ends when everything stops, and the whole lot is in the replay.</li>
     <li>The debrief reads the last two minutes of the flight. The score is my own scale: sink, drift, crab, centreline, swing and bounce. It isn't an instructor's marking scheme.</li>
@@ -608,7 +621,10 @@ function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>
  const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}
 const PN={s6:'Light and quick to swing. Pick the engine and wing below.',cub:'ZK-BKA, a PA-18A-150: 150 hp Lycoming, tandem seats, flown solo from the front. Heavier, so a swing takes longer to start and longer to stop. For the shortest takeoff, start with flaps up and pull full flap at 30 to 35 mph. Pick the engine below, and tyres and gear under Mods.',cat:'ZK-PAW, a SkyReach BushCat: 100 hp Rotax 912 ULS, side by side, short tail on sprung legs. The quickest of the four to swing, and it bounces if you let it. Speeds on its dials are in knots. Spins are prohibited in the real one.',paw:'ZK-TPO, the Taupō Gliding Club\'s tug: a PA-25-235 Pawnee D, 235 hp, one seat, low strutted wing. Light, it climbs hard. Put up to 544 kg in the hopper and it is a different aircraft: long takeoff, 60 mph stall. Hold H (or the Dump button on a phone) to open the hopper gate. The nose slopes away, so level looks nose-down. Spins are prohibited in the real one.'};
-const JOBS0=['grass','house','shift'];const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:400},at8:{pilot:85,pax:0,fuel:500,bag:2200}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});{const p=CFG.plane==='at8'?'at8':'paw';Object.assign(CFG,{plane:p,pax:0,field:p==='paw'&&W.base==='hill'?'topdress':'home',tws:p==='at8'?'lock':'std',strip:'grass',slope:0});}if(!CFG.seen){CFG.seen=1;CFG.fuel=70;CFG.bag=400;}const at8=()=>CFG.plane==='at8';if(!JOBS0.includes(W.job))W.job='grass';
+const JOBS0=['grass','house','shift'];const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:400},at5:{pilot:85,pax:0,fuel:380,bag:1500},s2r:{pilot:85,pax:0,fuel:450,bag:1500},cre:{pilot:85,pax:0,fuel:250,bag:1200},at8:{pilot:85,pax:0,fuel:500,bag:2200}};
+// the turbine aircraft: loads offered, lesson loads (small, working, full), lesson fire size and target, and speeds in knots (off when lightly loaded, along the fire, full: lift-off, climb, stall with takeoff flap)
+const HV={at5:{ld:[800,1200,1500,1800],q:100,les:[800,1500,1800],r0:17,kn:70,off:65,run:100,full:[75,95,73]},s2r:{ld:[800,1200,1500,1800],q:100,les:[800,1500,1800],r0:17,kn:70,off:65,run:100,full:[77,95,70]},cre:{ld:[800,1200,1500,1800],q:100,les:[800,1500,1800],r0:17,kn:70,off:55,run:95,full:[68,90,66]},at8:{ld:[1000,1500,2200,3000],q:250,les:[1500,2200,3000],r0:22,kn:120,off:75,run:110,full:[90,110,85]}},fL=n=>n.toLocaleString('en-NZ')+' L';
+CFG.loads=Object.assign({},LOADS,CFG.loads||{});{const p=HV[CFG.plane]?CFG.plane:'paw';Object.assign(CFG,{plane:p,pax:0,field:p==='paw'&&W.base==='hill'?'topdress':'home',tws:HV[p]&&p!=='cre'?'lock':'std',strip:'grass',slope:0});}if(!CFG.seen){CFG.seen=1;CFG.fuel=70;CFG.bag=400;}const heavy=()=>!!S.PLANES[CFG.plane].fb,HP=()=>HV[CFG.plane];if(!JOBS0.includes(W.job))W.job='grass';
 const loadUI=()=>{const mx=S.PLANES[CFG.plane].max;for(const i of['n-pax','l-pax','o-pax'])$(i).hidden=!mx.pax;$('n-bag').textContent=S.PLANES[CFG.plane].hopper?'Hopper load':'Baggage';for(const k of['pilot','pax','fuel','bag']){const el=$('l-'+k);el.max=mx[k];CFG[k]=Math.min(CFG[k],mx[k]);el.value=CFG[k];$('o-'+k).textContent=CFG[k]||k!=='pax'?CFG[k]+(k==='fuel'?' L':' kg'):'none';}};
 const oPsi=()=>{$('c-psi').value=CFG.psi;$('o-psi').textContent=Math.round(S.PLANES[CFG.plane].tyre.p*CFG.psi/100)+' psi';};$('c-psi').addEventListener('input',e=>{CFG.psi=+e.target.value;oPsi();save();});
 const TWN={std:'Steers with the rudder, and breaks out to swivel if you push it hard.',lock:'Pinned straight for takeoff and landing. At taxi speed, push the stick forward to free it for turning, then hold the stick back and roll straight to lock it again. Locked, it will not steer, so in a crosswind use a dab of one brake.',free:'No steering at all. It just follows, so on the ground you have rudder blast and brakes.',big:'An 11 in low-pressure tailwheel. Rolls easier on soft and rough ground, and sits the tail a little higher.'};
@@ -636,13 +652,13 @@ const dNote=()=>$('daynote').textContent={mild:'Half-green grass, and the gorse 
 jseg('g-day','day',[['mild','Mild','spring grass'],['dry','Dry','summer'],['bad','Tinder dry','the bad day']],0,()=>dNote());dNote();
 jseg('g-base','base',[['home','Flat strip','1,400 m, easy'],['hill','Hill strip','300 m, land uphill']],0,()=>{CFG.field=W.base==='hill'?'topdress':'home';applyField();fNote();oTmp();sim.place('takeoff');snap=true;canRes=false;});
 seg('g-load',[['200','200 L','light'],['300','300 L','easy'],['400','400 L','working load'],['500','500 L','heavy']],()=>CFG.bag,v=>{CFG.bag=+v;loadUI();cfgChanged();});
-seg('g-load8',[['1000','1,000 L','light'],['1500','1,500 L','easy'],['2200','2,200 L','working load'],['3000','3,000 L','full']],()=>CFG.bag,v=>{CFG.bag=+v;loadUI();cfgChanged();});
+const ld8=()=>HV[HP()?CFG.plane:'at8'].ld.map((v,i)=>[String(v),fL(v),['light','easy','working load','full'][i]]);seg('g-load8',ld8(),()=>CFG.bag,v=>{CFG.bag=+v;loadUI();cfgChanged();});
 const gateSet=()=>{if(typeof JO==='object'&&!LES){JO.cover=W.cover;JO.part=W.part;}gateUI();},gateUI=()=>{for(const [i,k] of[['g-cov','cover'],['g-part','part']])for(const b of $(i).children)b.setAttribute('aria-checked',+b.dataset.v===W[k]);$('covnote').textContent=W.cover?`Level ${W.cover} is ${(W.cover*.41).toFixed(1)} litres on each square metre. The gate computer holds that whatever your speed, so a higher level makes a shorter strip. Grass needs 1 or 2, hot grass 3, gorse 4 or more.`:'Salvo opens the doors all the way. Short, very wet, and the nose will want to rise.';};
 seg('g-cov',[['1','Level 1','long, thin'],['2','Level 2','grass'],['3','Level 3','hot grass'],['4','Level 4','gorse edge'],['0','Salvo','all at once']],()=>W.cover,v=>{W.cover=+v;gateSet();save();});
 seg('g-part',[['0.5','Half','per drop'],['0.3333','A third','per drop'],['0.25','A quarter','per drop']],()=>W.part,v=>{W.part=+v;gateSet();save();});
-const ACN={paw:'Piper PA-25-235 Pawnee D, ZK-TPO. 500 L, a short hop from the fire, and it lands anywhere. The quick gate is made up.',at8:'Air Tractor AT-802F on wheels. Up to 3,000 L in several drops, 10° of flap for a loaded takeoff, and reverse thrust to stop. It needs the long strip, and gets sent to bigger fires.'};
-const acUI=()=>{const b=at8();$('g-load').hidden=b;$('g-load8').hidden=$('gate8').hidden=!b;$('g-base').hidden=$('h-base').hidden=b;$('acnote').textContent=ACN[CFG.plane]||'';for(const q of $('g-ac').children)q.setAttribute('aria-checked',q.dataset.v===CFG.plane);for(const i of['g-load','g-load8'])for(const q of $(i).children)q.setAttribute('aria-checked',q.dataset.v===String(CFG.bag));gateUI();};
-seg('g-ac',[['paw','Pawnee','500 L, 235 hp'],['at8','Air Tractor','3,000 L, 1,350 hp']],()=>CFG.plane,v=>{if(v===CFG.plane)return;const L=CFG.loads;L[CFG.plane]=L[CFG.plane]||{};for(const k in L[v])L[CFG.plane][k]=CFG[k];CFG.plane=v;Object.assign(CFG,L[v],{tws:v==='at8'?'lock':'std',field:v==='paw'&&W.base==='hill'?'topdress':'home'});scn='takeoff';S.heat=null;applyField();fNote();oTmp();cfgChanged();sim.place('takeoff');thr=0;snap=true;canRes=false;planeUI();wb();});
+const ACN={paw:'Piper PA-25-235 Pawnee D, ZK-TPO. 500 L, a short hop from the fire, and it lands anywhere. The quick gate is made up.',at5:'Air Tractor AT-502B. Up to 1,800 L in several drops, 750 hp, 10° of flap for a loaded takeoff, and reverse thrust to stop. It uses the long strip. The fire gate is made up, borrowed from the 802.',s2r:'Thrush 510P2+, the latest of the S2R line. Up to 1,800 L in several drops, 867 hp, a big wing and only 15° of flap. Keep it under 105 kt with water aboard. It uses the long strip.',cre:'PAC Cresco, the New Zealand topdresser with a 750 hp turbine and a nosewheel. Up to 1,800 L, 20° of flap for takeoff, and it uses the long strip. Its hopper door is slower, so a salvo is no wetter than level 4.',at8:'Air Tractor AT-802F on wheels. Up to 3,000 L in several drops, 10° of flap for a loaded takeoff, and reverse thrust to stop. It needs the long strip, and gets sent to bigger fires.'};
+let ldFor='';const acUI=()=>{const b=heavy();if(b&&ldFor!==CFG.plane){ldFor=CFG.plane;$('g-load8').innerHTML=ld8().map(([v,l,q])=>`<button role="radio" data-v="${v}">${l}<small>${q}</small></button>`).join('');}$('g-load').hidden=b;$('g-load8').hidden=$('gate8').hidden=!b;$('g-base').hidden=$('h-base').hidden=b;$('acnote').textContent=ACN[CFG.plane]||'';for(const q of $('g-ac').children)q.setAttribute('aria-checked',q.dataset.v===CFG.plane);for(const i of['g-load','g-load8'])for(const q of $(i).children)q.setAttribute('aria-checked',q.dataset.v===String(CFG.bag));gateUI();};
+seg('g-ac',[['paw','Pawnee','500 L, 235 hp'],['at5','Air Tractor 502','1,800 L, 750 hp'],['s2r','Thrush S2R','1,800 L, 867 hp'],['cre','Cresco','1,800 L, 750 hp'],['at8','Air Tractor 802','3,000 L, 1,350 hp']],()=>CFG.plane,v=>{if(v===CFG.plane)return;const L=CFG.loads;L[CFG.plane]=L[CFG.plane]||{};for(const k in L[v])L[CFG.plane][k]=CFG[k];CFG.plane=v;Object.assign(CFG,L[v],{tws:HV[v]&&v!=='cre'?'lock':'std',field:v==='paw'&&W.base==='hill'?'topdress':'home'});scn='takeoff';S.heat=null;applyField();fNote();oTmp();cfgChanged();sim.place('takeoff');thr=0;snap=true;canRes=false;planeUI();wb();});
 jseg('g-foam','foam',[['1','Foam','lasts longer'],['0','Plain water','dries out sooner']]);
 jseg('g-sky','sky',[['high','High sun'],['low','Low winter sun','in your eyes, landing'],['haze','Smoke haze','poor visibility']]);
 seg('g-rwy',[['02','Runway 02','toward the lake'],['20','Runway 20','toward the road']],()=>CFG.rwy,v=>{CFG.rwy=v;sim.place('takeoff');snap=true;save();});
@@ -668,7 +684,7 @@ $('t-reset').onclick=()=>{Object.assign(TUNE,TUNE0);updTune();cfgChanged();};
 updTune();
 function wb(){const A=sim.AC,pct=A.cgIn,lim=S.LIM,over=A.mass>A.gross+0.5,out=pct<lim.fwd||pct>lim.aft;
  $('wb-w').textContent=`${Math.round(A.mass)} kg of ${A.gross} kg max`;$('wb-cg').textContent=`CG ${pct.toFixed(1)} in${Math.abs(A.cg.x)>0.01?` · ${Math.abs(A.cg.x*100).toFixed(0)} cm ${A.cg.x<0?'left':'right'}`:''}`;
- const cb=A.id!=='s6',pw=A.id==='paw',b8=A.id==='at8',lo=b8?18:pw?5:cb?7:60,hi=b8?40:pw?17:A.id==='cat'?27:cb?24:77,P=v=>clamp((v-lo)/(hi-lo)*100,0,100);
+ const cb=A.id!=='s6',pw=A.id==='paw',b8=!!HV[A.id],lo=A.id==='cre'?0:A.id==='at8'?18:b8?16:pw?5:cb?7:60,hi=A.id==='cre'?28:A.id==='at8'?40:b8?36:pw?17:A.id==='cat'?27:cb?24:77,P=v=>clamp((v-lo)/(hi-lo)*100,0,100);
  $('wb-env').style.left=P(lim.fwd)+'%';$('wb-env').style.width=(P(lim.aft)-P(lim.fwd))+'%';$('wb-mk').style.left=P(pct)+'%';
  const m=$('wb-msg');const empty=Math.round(A.items[0].m+A.items[1].m+A.items.reduce((a,i)=>a+(i.eq?i.m:0),0));
  m.className=over||out?'bad':'';
@@ -692,7 +708,7 @@ function say(html,secs=3.5){$('cap').innerHTML=html;$('cap').classList.add('on')
 $('cap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.dataset.go==='menu'?openMenu():b.dataset.go==='debrief'?openDeb():again();return;}if(S.crashed){if(S.wk)S.wk.done=true;}else capT=0.01;});
 let seen={};
 function start(s,les){closeDeb();if(!les)endLesson();REC=[];recN=0;crT=null;LD=null;stopT=0;scn=s;evN=0;snd.wake();for(const d of debris.splice(0))scene.remove(d.g);{const bg=CFG.bag;if(s==='final')CFG.bag=0;sim.place(s==='job'?'takeoff':s,s==='final'?{auto:1}:{trim:sim.AC.plane.tkt||0});CFG.bag=bg;}if(s==='job')jobStart();else{JS.dump=false;S.heat=null;}sp=null;stallH=null;setFlap(S.flap);buildModel();wb();thr=S.thr;failShown=false;kb.p=kb.r=kb.y=0;if(!rudHeld){tch.y=0;rudKnob();}air=s==='final'?10:0;peakAlt=S.pos.y;td=null;glT=0;
- closeMenu();snap=true;const M0={spin:['Idle, stick right back.','Full rudder as it breaks. Out: opposite rudder, stick forward, ease the pull.'],final:['Short final.','Throttle back over the fence, hold it off, three-point it.'],job:['Smoke in sight. '+Math.round(S.hop||0)+' L aboard.',CFG.field==='home'?'Brakes hold until you open the throttle. Full power'+(at8()?`, 10° of flap is set, off at about ${Math.round(93*Math.sqrt(sim.AC.mass/7257)/5)*5} kt.`:', off at about 65 kt.'):'Open the throttle all the way to go. It is downhill, and there is no turning back.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().hill&&s==='final'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
+ closeMenu();snap=true;const M0={spin:['Idle, stick right back.','Full rudder as it breaks. Out: opposite rudder, stick forward, ease the pull.'],final:['Short final.',sim.AC.plane.nw?'Throttle back over the fence, hold it off, mains first. Then ease the nosewheel down.':'Throttle back over the fence, hold it off, three-point it.'],job:['Smoke in sight. '+Math.round(S.hop||0)+' L aboard.',CFG.field==='home'?'Brakes hold until you open the throttle. Full power'+(heavy()?`, ${S.FLAPS[1]}° of flap is set, off at about ${Math.round(sim.AC.plane.fb.vto*Math.sqrt(sim.AC.mass/sim.AC.gross)/5)*5} kt.`:', off at about 65 kt.'):'Open the throttle all the way to go. It is downhill, and there is no turning back.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().hill&&s==='final'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
  say(`<em>${M0[0]}</em>${seen[s]?'':`<small>${M0[1]}</small>`}`,seen[s]?1.8:4);seen[s]=1;}
 let canRes=false;const TABS=['fly','les','wx','set','help'];
 function tab(t){for(const k of TABS){$('t-'+k).setAttribute('aria-selected',k===t);$('t-'+k).tabIndex=k===t?0:-1;$('p-'+k).hidden=k!==t;}$('panes').scrollTop=0;W.tab=t;save();}
@@ -713,7 +729,7 @@ $('b-snd').onclick=()=>snd.mute();$('b-menu').onclick=openMenu;$('b-pause').oncl
 
 function judge(){ // called on touchdown
  const F=sim.fld(),sg=Math.cos(S.tel.hdg*D)<0?-1:1,past=Math.round(sg<0&&F.t20?S.pos.z-F.t20:-S.pos.z),vs=-td.vs,off=S.pos.x*sg,lr=off>0?'right':'left';
- const kind=td.first==='T'?'tail first':td.tailAt<0.7&&sim.AC.pitch3/D-td.p<3.5?'three-point':td.tailAt<0.7?'mains, then tail':'mains first';
+ const kind=sim.AC.plane.nw?td.first==='T'?'nosewheel first':td.tailAt<0.25?'flat, all three':'mains first':td.first==='T'?'tail first':td.tailAt<0.7&&sim.AC.pitch3/D-td.p<3.5?'three-point':td.tailAt<0.7?'mains, then tail':'mains first';
  const grade=vs<0.6?'Greaser!':vs<1.2?'Nice.':vs<2?'Firm.':'Arrival.';
  const fpm=Math.round(vs*196.85);
  say(`${grade} <em>${fpm} fpm</em>, ${kind}<small>${Math.abs(off).toFixed(1)} m ${lr} of centreline · ${sim.fld().hill?(S.pos.z>1?'short of the strip':Math.max(0,Math.round(sim.fld().L+S.pos.z))+' m to the top'):F.t20?(past<0?-past+' m short of the threshold':past+' m past the threshold'):Math.abs(past)+' m along'} · ${Math.round(S.tel.ias*1.944)} kt</small>`,5);}
@@ -727,7 +743,7 @@ function updCam(dt){
   fw.set(0,0,-1).applyQuaternion(S.q);let yaw=Math.atan2(-fw.x,-fw.z);
   const gs=Math.hypot(S.vel.x,S.vel.z);if(!S.onGround&&gs>12){let k=Math.atan2(-S.vel.x,-S.vel.z)-yaw;k=Math.atan2(Math.sin(k),Math.cos(k));yaw+=0.8*k;}if(wild&&!snap)yaw=camYaw.v; // look where it is going, so the runway stays in view in a crab
   if(snap)camYaw.v=yaw;let e=yaw-camYaw.v;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw.v+=e*Math.min(1,dt*2.5);
-  const a=camYaw.v+look.yaw,orb=clamp(Math.hypot(look.yaw,look.pitch)/0.5,0,1),free=orb*orb*(3-2*orb),d=(cam.aspect<0.8?19:13)*(at8()?1.5:1)+(1-free)*Math.min(4,gs*0.14),el=0.2+look.pitch; // free: 0 flying view, 1 orbiting the aircraft
+  const a=camYaw.v+look.yaw,orb=clamp(Math.hypot(look.yaw,look.pitch)/0.5,0,1),free=orb*orb*(3-2*orb),d=(cam.aspect<0.8?19:13)*(heavy()?sim.AC.plane.fb.view:1)+(1-free)*Math.min(4,gs*0.14),el=0.2+look.pitch; // free: 0 flying view, 1 orbiting the aircraft
   // follow a smoothed copy of the aircraft's motion: no lag at a steady speed, but bumps don't shake the view
   if(snap){camP.copy(p);camV.copy(S.vel);}else{camV.lerp(S.vel,Math.min(1,dt*3));if((!paused||DB&&DB.play)&&!(S.wk&&S.wk.done))camP.addScaledVector(camV,dt);camP.lerp(p,Math.min(1,dt*5));}
   tmpv.set(Math.sin(a)*d*Math.cos(el),Math.sin(el)*d+1.5*(1-free),Math.cos(a)*d*Math.cos(el)).add(camP);
@@ -737,7 +753,7 @@ function updCam(dt){
   cam.position.set(...sim.AC.plane.eye).sub(sim.AC.cg).applyQuaternion(S.q).add(p);
   cam.quaternion.copy(S.q);cam.rotateY(look.yaw);cam.rotateX(-look.pitch*0.8+sim.AC.plane.look);cam.fov=cam.aspect<0.8?80:70;
  }else if(cm===3){ // replay from beside the aircraft, moving with it
-  const s=DB?DB.A.sg:1,sd=at8()?22:15,ax=p.x-Math.cos(look.yaw)*sd*s,az=p.z+Math.sin(look.yaw)*sd-3*s;cam.position.set(ax,Math.max(p.y+1.3+look.pitch*12,relief(ax,az)+0.7),az);cam.lookAt(p.x,p.y+0.2,p.z);cam.fov=cam.aspect<0.8?72:40;
+  const s=DB?DB.A.sg:1,sd=heavy()?22:15,ax=p.x-Math.cos(look.yaw)*sd*s,az=p.z+Math.sin(look.yaw)*sd-3*s;cam.position.set(ax,Math.max(p.y+1.3+look.pitch*12,relief(ax,az)+0.7),az);cam.lookAt(p.x,p.y+0.2,p.z);cam.fov=cam.aspect<0.8?72:40;
  }else{
   const tw=sim.fld().tower;cam.position.set(tw[0],tw[2]+relief(tw[0],tw[1]),tw[1]);cam.lookAt(p.x,p.y+0.6,p.z);
   const dist=cam.position.distanceTo(p);cam.fov=clamp(2*Math.atan(14/dist)/D,4,60);
@@ -754,7 +770,7 @@ function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
  $('h-vs').textContent=Math.round(S.vel.y*196.85/10)*10;$('h-hdg').textContent=String(Math.round((t.hdg+(sim.fld().mag||0))%360)||360).padStart(3,'0');
  $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=S.revEff>.05&&!DB?'reverse':Math.round((DB?S.thr:thr)*100)+'%';
  $('ball').style.transform=`translateX(${t.ball*26}px)`;
- $('tw').textContent=CFG.tws==='lock'?S.tw.pin?'TW locked':'TW unlocked':S.tw.locked?'TW steerable':'TW castering';$('tw').className=S.tw.locked?'':'c';
+ $('tw').textContent=sim.AC.plane.nw?S.ground.T>0?'Nosewheel down':'Nosewheel up':CFG.tws==='lock'?S.tw.pin?'TW locked':'TW unlocked':S.tw.locked?'TW steerable':'TW castering';$('tw').className=S.tw.locked?'':'c';
  {const sl=Math.abs(t.beta||0)/D;$('h-aoa').textContent=!S.onGround&&sl>5?'slip '+Math.round(sl)+'°':'AoA '+Math.round(t.aoa/D+5)+'°';}$('h-trim').textContent='trim '+(S.ctl.trim>0?'+':'')+Math.round(S.ctl.trim*100);
  const g=S.ground;for(const k of['L','T','R'])$('g'+k).style.height=Math.min(100,g[k]/30)+'%';
  const mph=t.ias*2.237,LM=sim.AC.lim,wn=S.crashed?'':t.stall.length&&!S.onGround?'STALL':t.buffet>0.05?'BUFFET':CFG.brk&&(t.na>LM.g||t.na<LM.gn)?'OVER G '+t.na.toFixed(1):mph>LM.vne?`OVER VNE ${LM.vne} mph`:S.flap&&mph>LM.vfe?`FLAP LIMIT ${LM.vfe} mph`:'';$('stallw').className=wn?'on':'';if(wn)$('stallw').textContent=wn;
@@ -828,7 +844,7 @@ function wreckFx(dt){const k=S.wk;if(!k)return;bumpT-=dt;
 const DN=1800,dP=new Float32Array(DN*3).fill(-1e4),dV=[],dG=new THREE.BufferGeometry();dG.setAttribute('position',new THREE.BufferAttribute(dP,3));for(let i=0;i<DN;i++)dV.push({x:0,y:0,z:0,t:0});
 const dTex=canvasTex(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,.75)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);});
 const dustO=new THREE.Points(dG,new THREE.PointsMaterial({map:dTex,color:0xf2f8ff,size:4.2,transparent:true,opacity:0.7,depthWrite:false}));dustO.frustumCulled=false;dustO.visible=false;scene.add(dustO);let dI=0,dLive=0;
-function dust(dt,kg){if(kg>0){dLive=9;const b8=at8(),n=b8?Math.min(22,Math.ceil(kg*2)):Math.min(34,Math.ceil(kg*4));dustO.material.size=b8?6.5:4.2;for(let k=0;k<n;k++){const v=dV[dI],j=dI*3,u=Math.random();tmpv.set((Math.random()-.5)*(b8?1:.7),b8?-1.05:-.55,b8?.7:.5).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos).addScaledVector(S.vel,-u*dt);dP[j]=tmpv.x;dP[j+1]=Math.max(tmpv.y,relief(tmpv.x,tmpv.z)+.3);dP[j+2]=tmpv.z;{const q=b8?7:5,e=(Math.random()-.5)*q*1.4,f=Math.hypot(S.vel.x,S.vel.z)||1;v.x=S.vel.x*.75-S.vel.z/f*e;v.lz=S.vel.x/f*e;}v.y=S.vel.y*.6-2.5+(Math.random()-.5)*2;v.z=S.vel.z*.75+v.lz;v.t=6;dI=(dI+1)%DN;}}
+function dust(dt,kg){if(kg>0){dLive=9;const b8=heavy(),n=b8?Math.min(22,Math.ceil(kg*2)):Math.min(34,Math.ceil(kg*4));dustO.material.size=b8?6.5:4.2;for(let k=0;k<n;k++){const v=dV[dI],j=dI*3,u=Math.random();tmpv.set((Math.random()-.5)*(b8?1:.7),b8?sim.AC.plane.belly[0]-.03:-.55,b8?.7:.5).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos).addScaledVector(S.vel,-u*dt);dP[j]=tmpv.x;dP[j+1]=Math.max(tmpv.y,relief(tmpv.x,tmpv.z)+.3);dP[j+2]=tmpv.z;{const q=b8?7:5,e=(Math.random()-.5)*q*1.4,f=Math.hypot(S.vel.x,S.vel.z)||1;v.x=S.vel.x*.75-S.vel.z/f*e;v.lz=S.vel.x/f*e;}v.y=S.vel.y*.6-2.5+(Math.random()-.5)*2;v.z=S.vel.z*.75+v.lz;v.t=6;dI=(dI+1)%DN;}}
  if(dLive<=0){dustO.visible=false;return;}dLive-=dt;dustO.visible=true;const w=sim.windAt(S.pos,S.t),q=Math.exp(-dt*1.1);
  for(let i=0;i<DN;i++){const v=dV[i];if(v.t<=0)continue;const j=i*3;v.t-=dt;if(v.t<=0){dP[j+1]=-1e4;continue;}v.x=w.x+(v.x-w.x)*q;v.z=w.z+(v.z-w.z)*q;v.y=-9.5+(v.y+9.5)*q;if(dP[j+1]<relief(dP[j],dP[j+2])+.6&&v.t>.5)v.t=.5;dP[j]+=v.x*dt;dP[j+2]+=v.z*dt;dP[j+1]=Math.max(dP[j+1]+v.y*dt,relief(dP[j],dP[j+2])+.3);}
  dG.attributes.position.needsUpdate=true;}
@@ -849,7 +865,7 @@ function frame(now){
  ac.position.copy(S.pos);ac.quaternion.copy(S.q);
  const sf=S.surf;elev.rotation.x=sf[4].d||0;rud.rotation.y=-(sf[5].d||0);ailL.rotation.x=sf[1].d||0;ailR.rotation.x=sf[3].d||0;flL.rotation.x=flR.rotation.x=S.flapPos;if(!DB&&S.dmg.bent&&!S.dmg.wing)(S.dmg.bent>0?wingR:wingL).rotation.z=(S.dmg.bent>0?1:-1)*(2.5+4*Math.abs(S.dmg.bent))*D;
  tw.rotation.y=S.tw.psi;
- if(!DB){const G=S.gear,am=sim.AC.plane.leg.arm,k=S.crashed&&S.wk||{};if(!k.L)legL.rotation.z=-Math.min(0.6,(G[0].d||0)/am);if(!k.R)legR.rotation.z=Math.min(0.6,(G[1].d||0)/am);}
+ if(!DB){const G=S.gear,am=sim.AC.plane.leg.arm,k=S.crashed&&S.wk||{};if(!k.L)legL.rotation.z=-Math.min(0.6,(G[0].d||0)/am);if(!k.R)legR.rotation.z=Math.min(0.6,(G[1].d||0)/am);if(sim.AC.plane.leg.slide&&!k.L&&!k.R){legL.position.y=legL.userData.y0+(G[0].d||0);legR.position.y=legR.userData.y0+(G[1].d||0);}}
  const rpm=S.rpm;blades.rotation.z+=rpm/sim.AC.E.ratio/60*2*Math.PI*(DB?rdt:dtf);blades.visible=rpm/sim.AC.E.ratio<(sim.AC.E.turb?500:930)||blades.scale.x<1;disc.visible=!blades.visible;
  windsock(dtf);
  sky();

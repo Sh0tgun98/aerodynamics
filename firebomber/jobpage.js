@@ -49,7 +49,7 @@ function flameDraw(t){const F=JB.fire(),a=F.act(),d=S.wind.dir*D,stp=Math.max(1,
 const aimP=new Float32Array(28*3),aimC=new Float32Array(28*3),aimG=new THREE.BufferGeometry();aimG.setAttribute('color',new THREE.BufferAttribute(aimC,3));aimG.setAttribute('position',new THREE.BufferAttribute(aimP,3));{const I=[];for(let i=0;i<13;i++)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);aimG.setIndex(I);}
 const aimO=new THREE.Mesh(aimG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));aimO.frustumCulled=false;aimO.renderOrder=2;aimO.visible=false;scene.add(aimO);let aimA=null;
 function aimDraw(on){aimA=on?JB.aim(1):null;aimO.visible=!!(aimA&&+W.aim&&S.tel.agl<120&&camMode!==2&&Math.hypot(aimA.x-JG.x0-JG.size/2,aimA.z-JG.z0-JG.size/2)<JG.size*.8);if(!aimO.visible)return;aimO.material.opacity=camMode===1?.25:.55; // drawn through the nose, so fainter from the cockpit to keep the panel readable
- const a=aimA,ux=(a.x1-a.x)/a.L,uz=(a.z1-a.z)/a.L,hw=JB.big()?7:5,pt=Math.min(1,JO.load*JO.part/Math.max(1,S.hop)); // the bright part is what one press of the red button lays
+ const a=aimA,ux=(a.x1-a.x)/a.L,uz=(a.z1-a.z)/a.L,hw=JB.big()?JB.FB().lane/2:5,pt=Math.min(1,JO.load*JO.part/Math.max(1,S.hop)); // the bright part is what one press of the red button lays
  for(let i=0;i<14;i++)for(const s of [0,1]){const q=a.L*(i<7?pt*i/6:pt+(1-pt)*(i-7)/6),x=a.x+ux*q-uz*(s?hw:-hw),z=a.z+uz*q+ux*(s?hw:-hw),k=(i*2+s)*3;aimC.set(i<7?[.1,.86,1]:[.08,.36,.85],k);aimP[k]=x;aimP[k+1]=relief(x,z)+.6;aimP[k+2]=z;}aimG.attributes.position.needsUpdate=aimG.attributes.color.needsUpdate=true;}
 // ---- the map, north up
 let covT=0,mapBase=null,mapWas=-1;const mapC=$('map'),mx2=mapC.getContext('2d'),mapI=document.createElement('canvas'),bc=new Float32Array(4);mapI.width=mapI.height=GN;
@@ -75,7 +75,7 @@ function spreadBtn(){fireDrop(1);}function dumpBtn(){fireDrop(JO.part);}
 const covN=()=>JO.cover?'Level '+JO.cover:'Salvo',ptN=()=>JO.part>.45?'half':JO.part>.3?'a third':'a quarter';
 function covStep(){if(!jobOn()||!JB.big()||DB||JS.dump)return;const L=JB.COV;JO.cover=L[(L.indexOf(JO.cover)+1)%L.length];if(!LES){W.cover=JO.cover;gateUI();save();}say(`<em>${covN()}.</em>`,1.2);}
 function fireDrop(k){if(!jobOn()||DB||S.crashed||JS.dump)return;if(!(S.hop>0)){say('Hopper is empty.',1.6);return;}if(S.onGround&&S.tel.gs<3){say('Drop once you are over the fire.',2);return;}JB.drop(k);buzz([40]);}
-const loadStep=d=>{const b=JB.big(),q=b?250:50;CFG.bag=clamp(Math.round((CFG.bag+d*q)/q)*q,b?500:50,b?3000:540);acUI();JO.load=CFG.bag;loadUI();save();};
+const loadStep=d=>{const b=HP(),q=b?b.q:50;CFG.bag=clamp(Math.round((CFG.bag+d*q)/q)*q,b?500:50,b?b.ld[3]:540);acUI();JO.load=CFG.bag;loadUI();save();};
 // ---- calls
 const sideOf=()=>{const c=JB.call();if(!c)return null;const h=(S.wind.dir+180)%360;return c.dH<90?`Fire is ${Math.round(c.dH/10)*10} m from the house. Put a line between them.`:c.dG<70?`${Math.round(c.dG/5)*5} m from the gorse. Hit the head now, or lay a line in front of it.`:c.n*5<120?'It is small. Two drops, one down each side.':c.L>c.R*1.3?'Most of the fire is on the left flank, looking downwind.':c.R>c.L*1.3?'Most of the fire is on the right flank, looking downwind.':`Start at the tail and work up a flank. The head is moving ${'N,NE,E,SE,S,SW,W,NW'.split(',')[Math.round(h/45)%8]}.`;};
 const jobCall={up:v=>v===1?['Smoke at your '+clockTo()+' o\'clock.','Drop along the edge, 75 ft up. The blue strip is where it will land.']:0,
