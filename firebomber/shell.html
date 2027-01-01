@@ -296,6 +296,18 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Drag the view to look around.</li>
    </ul>
   </details>
+  <details id="h-vr" hidden><summary>Headset</summary>
+   <ul>
+    <li>Press Fly in VR below. You sit in the cockpit, and the kneeboard by your left knee shows the controls and the fire map.</li>
+    <li>From a PC with Virtual Desktop: in the Streamer settings choose VirtualDesktopXR as the OpenXR runtime, connect the headset, then open this page in Edge or Chrome on the PC. If you opened the browser first, close it completely and open it again.</li>
+    <li>Keep the browser window in front on the PC, or your stick stops working.</li>
+    <li>A stick and pedals you have set up keep working. The hand controllers add to them.</li>
+    <li>Right hand: hold the grip and tilt it like a stick, or use the thumbstick. Trigger drops your chosen share, pressing the thumbstick drops the lot. A and B work the flaps.</li>
+    <li>Left hand: hold the grip and push forward for throttle. Thumbstick sideways is rudder, trigger is brakes, X is reverse near the ground.</li>
+    <li>Press the left thumbstick to recentre your seat. Y pauses, and starts again after a flight.</li>
+    <li>New to it? Keep the first go short, in calm wind. Stop if you feel off.</li>
+   </ul>
+  </details>
   <details id="hp-k"><summary>Keyboard</summary>
    <ul>
     <li><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> pitch (↓ / S = stick back) · <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> roll</li>
@@ -407,7 +419,7 @@ button.small{min-height:40px;margin:4px 0 8px}
   </details>
   </section>
   </div>
-  <div class="go"><button id="s-job">Go to the fire</button><button id="s-fin">Practice landing</button></div>
+  <div class="go"><button id="s-job">Go to the fire</button><button id="s-fin">Practice landing</button><button id="b-vr" hidden>Fly in VR</button></div>
  </div>
 </div>
 
@@ -434,6 +446,7 @@ scene.add(new THREE.HemisphereLight(0xeef7ff,0x8f9a80,0.68));
 const sun=new THREE.DirectionalLight(0xfff4e0,0.62);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:400});
 scene.add(sun,sun.target);
+/*VR*/
 const M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
 const mat={white:M(0xf3f1ec),red:M(0xe2333f),navy:M(0x1d3557),glass:M(0x27597e),dark:M(0x2a2f36),tyre:M(0x1c1c1c),
  grass:M(0x6e9f4a),grass2:M(0x7dab54),field:M(0xb8ad6a),tar:M(0x3c4149),mark:M(0xf6f6f2),tree:M(0x2f7a45),tree2:M(0x3f8f4f),trunk:M(0x6b4a2f),
@@ -604,7 +617,7 @@ $('cv').addEventListener('dblclick',()=>{look.yaw=0;look.pitch=0;});
 const SIMK='fireb';
 /*PADS*/
 function input(dt){
- const gp=readPad(dt);
+ const gp=readPad(dt);VR.pad(gp,dt);
  if(!rudHeld&&tch.y){tch.y=TUNE.rudRet?tch.y-clamp(tch.y,-dt/TUNE.rudRet,dt/TUNE.rudRet):0;rudKnob();} // feet ease off, they don't snap
  kb.p=ramp(kb.p,K('KeyS','ArrowDown')-K('KeyW','ArrowUp'),dt);
  kb.r=ramp(kb.r,K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),dt);
@@ -828,11 +841,11 @@ function watch(dt){
 lesReady=1;lesUI();
 // ---------- loop ----------
 const DT=1/240;let acc=0,last=performance.now();
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(DB){const pt=h>w&&w<=760,pw=Math.min(400,w*.46);cam.setViewOffset(w,h,pt?0:pw/2,pt?h*.27:0,w,h);}else if(isTouch)cam.setViewOffset(w,h,0,h*(h>w?0.09:0.07),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
+function resize(){if(VR.on)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(DB){const pt=h>w&&w<=760,pw=Math.min(400,w*.46);cam.setViewOffset(w,h,pt?0:pw/2,pt?h*.27:0,w,h);}else if(isTouch)cam.setViewOffset(w,h,0,h*(h>w?0.09:0.07),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 // ---------- vibration (Android browsers; iPhones and iPads don't allow it) ----------
 const VIB=typeof navigator.vibrate==='function'&&isTouch;let vibLock=0,vibT=0;const vibOn=[0,0,0];
-function buzz(p,lock=0){if(!VIB||W.vib===0)return;try{navigator.vibrate(p);}catch(e){}vibLock=lock;}
+function buzz(p,lock=0){if(VR.on&&W.vib!==0)VR.buzz(p);if(!VIB||W.vib===0)return;try{navigator.vibrate(p);}catch(e){}vibLock=lock;}
 const BZ={crash:()=>[140,50,90],wing:()=>[120,40,160],flutter:()=>[120,40,160],flap:()=>[90,40,60],bent:()=>[70],gear:()=>[90],bump:v=>[Math.round(15+60*v)],leaf:v=>[Math.round(10+20*v)]};
 function hit(k,v=1){snd.hit(k,v);if(!BZ[k])return;if(BZ[k]&&!(k==='bump'||k==='leaf')||vibLock<=0)buzz(BZ[k](v),k==='bump'||k==='leaf'?0.08:0.35);}
 function haptics(dt){vibLock-=dt;vibT-=dt;
@@ -855,8 +868,9 @@ function dust(dt,kg){if(kg>0){dLive=9;const b8=heavy(),n=b8?Math.min(22,Math.cei
  if(dLive<=0){dustO.visible=false;return;}dLive-=dt;dustO.visible=true;const w=sim.windAt(S.pos,S.t),q=Math.exp(-dt*1.1);
  for(let i=0;i<DN;i++){const v=dV[i];if(v.t<=0)continue;const j=i*3;v.t-=dt;if(v.t<=0){dP[j+1]=-1e4;continue;}v.x=w.x+(v.x-w.x)*q;v.z=w.z+(v.z-w.z)*q;v.y=-9.5+(v.y+9.5)*q;if(dP[j+1]<relief(dP[j],dP[j+2])+.6&&v.t>.5)v.t=.5;dP[j]+=v.x*dt;dP[j+2]+=v.z*dt;dP[j+1]=Math.max(dP[j+1]+v.y*dt,relief(dP[j],dP[j+2])+.3);}
  dG.attributes.position.needsUpdate=true;}
+let raf=0;
 function frame(now){
- const dtf=Math.min(0.05,(now-last)/1000);last=now;
+ const dtf=clamp((now-last)/1000,0,0.05);last=now;
  const gp=input(dtf);
  if(!paused&&!(S.crashed&&S.wk&&S.wk.done)){
   acc+=dtf*(S.crashed&&S.wk?clamp(S.wk.left/0.8,0.15,1):1); // still moving at the limit: ease to a stop
@@ -882,12 +896,16 @@ function frame(now){
  if(camMode===1&&!gauges.length&&S.tel.ias!==undefined){const nd=(i,f)=>{needles[i].rotation.z=(135-270*clamp(f,0,1))*D;};nd(0,S.tel.ias*1.944/120);needles[1].rotation.z=-(Math.max(0,S.tel.agl)*3.281/1000)*2*Math.PI;nd(2,0.5+S.vel.y*196.85/4000);nd(3,0.45);nd(4,0.5);nd(5,S.rpm/7000);nd(6,CFG.fuel/68);}
  if(capT>0){capT-=dtf;if(capT<=0)$('cap').classList.remove('on');}
  ctlTick();{const u=padL.some(g=>!g.std&&!Object.values(W.ctl||{}).some(q=>q.d===g.k));if(u!==ctlNew){ctlNew=u;$('ctl-new').hidden=!u;$('t-set').classList.toggle('dot',u);}}hudT-=dtf;if(hudT<=0){hud();hudT=0.08;$('gp').textContent=gp.on?'Connected: '+gp.id.slice(0,90):'No controller detected';}
- R.render(scene,cam);requestAnimationFrame(frame);
+ if(VR.on)VR.draw(dtf);else{R.render(scene,cam);raf=requestAnimationFrame(frame);}
 }
 $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
 cfgChanged();sim.place('takeoff');
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('menu').hidden)togglePause();});
+raf=requestAnimationFrame(frame);
+VR.setup({sun,map:()=>$('mapw').hidden?null:$('map'),
+ lines:()=>[['Water',fL(Math.round(S.hop||0))],['Throttle',S.ctl.rev?'reverse':Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0'],...(jobOn()&&JB.fire()?[['Burnt',JB.figures().ha.toFixed(1)+' ha']]:[])],
+ help:[['Right trigger','drop a half or a share'],['Right click','thumbstick: drop the lot'],['X','reverse, or coverage level']],
+ act:{trigger:dumpBtn,stick:spreadBtn,x:(held,hit,gp)=>{if(held&&revBtn())gp.rv=true;if(hit&&!revBtn())covStep();}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!VR.on&&!paused&&$('menu').hidden)togglePause();});
 }
 </script>
 </body></html>

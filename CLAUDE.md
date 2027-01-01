@@ -7,6 +7,11 @@ One site, hosted from `main` with GitHub Pages: a front page and four sims, each
 - `python3 build.py` builds everything except the original. `npm install` at the top is needed for tests; `dev.html` looks for `node_modules` in the sim's own folder, so link it there.
 - `node profval.js`: the shared profiles, across the real pages from a local web server. Run it after touching `shared/profiles.js`, `pads.js` or the front page.
 
+## Headset view
+- `shared/vr.js`, WebXR, in Firebomber only so far. Needs https, so it never shows on a downloaded file. It uses the sim's own frame loop, `S`, `thr` and cockpit eye point, and adds the Touch controllers to what `readPad` returns.
+- three.js r128: use `R.xr.setAnimationLoop`, not `R.setAnimationLoop`, or the page and the headset both run the loop.
+- `firebomber/vrval.js [aircraft] [1 for pictures]` flies it on an emulated Quest 2 (`iwer`). That proves the controls and the geometry, not the frame rate. The kneeboard shows the real one.
+
 ## Control profiles
 - Kept in the browser under `aero-controls-1`. A sim reads and writes only the functions in its own `CTLK` list and keeps the rest.
 - The original has its own copy (`td-cfg2`). `Ctl.original()` on the front page carries changes both ways.
