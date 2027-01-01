@@ -75,4 +75,4 @@ No Cresco manual. Published weights, span, area and hopper load: https://aeroped
 | Takeoff roll, 7,500 / 5,500 / 4,500 lb | 1,244 / 734 / 519 ft | 749 / 383 / 262 (too short) |
 | Over 50 ft, same weights | 1,695 / 1,083 / 810 ft | 1,816 / 1,023 / 749 |
 
-**Estimated:** inertia, control feel, oleo and nose leg, reverse, sound. Nosewheel steering is 20 degrees, pedals only, with weight on it. Hopper flow tops out at the published 900 L/s. It is not offered on the hill strip: the scripted pilot could not land it there.
+**Estimated:** inertia, control feel, oleo and nose leg, reverse, sound. Nosewheel steering is 20 degrees, pedals only, with weight on it. Hopper flow tops out at the published 900 L/s. On the hill strip (`node hillval.js`) it lands empty in up to 14 kt of crosswind and lifts off at 1,800 L right at the end of the strip. The scripted pilot finished a whole grass fire from there, but flew into the hill on the dry-day house fire.
