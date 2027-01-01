@@ -104,7 +104,7 @@ body.touch #touch{display:block}
 #brk{position:fixed;right:max(88px,calc(env(safe-area-inset-right) + 88px));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:4px;width:132px;touch-action:none}
 #brk button,#trimb button{min-height:50px;padding:0 6px;touch-action:none}#brk button{padding:0;line-height:1.1;font-size:14px}#brk small{display:block;font-size:11px;opacity:.75;pointer-events:none}
 #trimb{position:fixed;right:max(88px,calc(env(safe-area-inset-right) + 88px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);grid-template-rows:auto auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:132px}
-#brk .on,#hop.on{background:var(--acc)}
+#brk .on,#hop.on{background:var(--acc)}#hop.rvon{background:var(--ok);color:#08240f}
 #spr,#dmp{position:fixed;left:max(16px,env(safe-area-inset-left));width:116px;padding:0 6px;touch-action:none;font-weight:900}#spr{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 166px);height:58px;font-size:17px;background:#1d6fa5;border:2px solid #9ad4ff}#spr.on{background:#1f9d55;border-color:#c9ffd9}#dmp{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 236px);height:46px;font-size:15px;background:#a3202c;border:2px solid #ffd24a}#dmp:disabled{opacity:.4}#dmp.on{background:#ff2338}#spr[hidden],#dmp[hidden]{display:none}
 @media(max-width:375px){.go button{font-size:14.5px}.seg button{font-size:13px;padding:4px 3px}.seg button small{font-size:11px}#tabs button{font-size:14px}}
 /* throttle and buttons stack above the rudder bar */
@@ -290,7 +290,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Right strip: throttle. Up is more power.</li>
     <li>L, Both and R: brakes. Slide your thumb between them.</li>
     <li>Blue button: drop the whole load. Red button: drop half, or in the turbine aircraft the share you picked. One press each.</li>
-    <li>Turbine aircraft: the button under Flaps is Reverse on the ground (hold it, throttle closed) and the coverage level in the air (tap to change).</li>
+    <li>Turbine aircraft: the button under Flaps is Reverse near and on the ground and the coverage level in the air (tap to change).</li>
     <li>Trim and flaps.</li>
     <li>Drag the view to look around.</li>
    </ul>
@@ -302,7 +302,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><kbd>B</kbd> both brakes · <kbd>,</kbd> left brake · <kbd>.</kbd> right brake</li>
     <li><kbd>V</kbd> flaps down a notch · <kbd>Shift</kbd>+<kbd>V</kbd> flaps up · <kbd>K</kbd> kill or restart the engine</li>
     <li><kbd>Space</kbd> drop the lot · <kbd>X</kbd> drop half, or your share in the turbine aircraft</li>
-    <li>Turbine aircraft: hold <kbd>F</kbd> on the ground with the throttle closed for reverse · <kbd>Z</kbd> coverage level</li>
+    <li>Turbine aircraft: hold <kbd>F</kbd> on the ground for reverse, once the throttle is closed · <kbd>Z</kbd> coverage level</li>
     <li><kbd>C</kbd> camera · <kbd>P</kbd> pause · <kbd>1</kbd> start the job · <kbd>2</kbd> practice landing · <kbd>M</kbd> sound · drag the view to look around</li>
    </ul>
   </details>
@@ -337,7 +337,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li><b>Drop.</b> 109 to 113 kt with 10° of flap is the book way. Flaps up is fine if you keep the speed on.</li>
     <li><b>In trouble?</b> Drop the lot. It climbs three times better empty. Never dump on the takeoff roll above about 45 kt unless you are ready for it to leap off.</li>
     <li><b>Landing.</b> Full flap, about 75 kt over the fence empty, 90 or more with a load. Power off makes it sink fast, so keep a little on until the flare.</li>
-    <li><b>Stopping.</b> Tail down, stick back, throttle closed, then reverse. The tailwheel is locked until you push the stick forward at a walking pace.</li>
+    <li><b>Stopping.</b> Tail down, stick back, then hold Reverse. You can hold it before you touch down and it comes in on the ground, taking the throttle to idle for you. It pulls hardest while you are fast. The tailwheel is locked until you push the stick forward at a walking pace.</li>
     <li><b>Limits.</b> Flaps 123 kt. Never exceed 145 kt when heavy, 197 when light.</li>
    </ul>
   </details>
@@ -2076,7 +2076,9 @@ const hold=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{b.se
  $('brk').addEventListener('pointerdown',e=>{$('brk').setPointerCapture(e.pointerId);at.set(e.pointerId,pick(e));set();e.preventDefault();});$('brk').addEventListener('pointermove',e=>{if(at.has(e.pointerId)){at.set(e.pointerId,pick(e));set();}});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])$('brk').addEventListener(ev,e=>{at.delete(e.pointerId);set();});}
 let ctlNew=null,trimRate=0,rawP=0,trimming=false;hold('tu',()=>trimRate=-1,()=>trimRate=0);hold('td',()=>trimRate=1,()=>trimRate=0); // like pushing a trim wheel: up is forward, nose down
-let dumpT=false;hold('hop',()=>{if(S.onGround)dumpT=true;else covStep();},()=>dumpT=false);let flapDir=1;function setFlap(n){S.flap=clamp(n,0,S.FLAPS.length-1);$('fl').textContent='Flaps '+S.FLAPS[S.flap]+'°';}
+let dumpT=false;hold('hop',()=>{dumpT=true;if(!revBtn())covStep();},()=>dumpT=false);
+const revBtn=()=>!jobOn()||S.onGround||(S.tel.agl||0)<8;let revSaid=false; // near the ground the button is Reverse, so it can be held before the wheels touch
+let flapDir=1;function setFlap(n){S.flap=clamp(n,0,S.FLAPS.length-1);$('fl').textContent='Flaps '+S.FLAPS[S.flap]+'°';}
 $('fl').addEventListener('click',()=>{if(S.flap>=S.FLAPS.length-1)flapDir=-1;if(S.flap===0)flapDir=1;setFlap(S.flap+flapDir);});
 
 // mouse look
@@ -2104,7 +2106,7 @@ function btn(f){const m=ctlOf(f);if(has(f)){const v=raw(m);if(v===null)return fa
  const i=PADB[f];return padL.some(g=>g.std&&g.b[i]>.5&&!Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.b===i));}
 const dz=v=>Math.abs(v)<0.08?0:(v-Math.sign(v)*0.08)/0.92;
 function readPad(dt){
- padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,rev:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
+ padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,rev:false,rv:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
  if(LRN){learn(dt);return o;}
  const used=(g,i)=>Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.a===i);
  for(const g of padL){const ax=i=>used(g,i)?0:dz(g.a[i]||0); // defaults. An unknown stick only gets its first two axes: anything else would be a guess
@@ -2112,7 +2114,7 @@ function readPad(dt){
   if(!has('t')){const v=(g.b[7]||0)-(g.b[6]||0);if(Math.abs(v)>.05)thr=clamp(thr+v*dt*.8,0,1);if(v<-.5)o.rev=true;}if(!has('bl')&&g.b[4]>.5)o.bl=1;if(!has('br')&&g.b[5]>.5)o.br=1;}
  for(const k of['p','r','y','bl','br']){const v=axv(k);if(v!==null)o[k]+=v;}
  {const v=axv('t');if(v!==null){if(thrAt===null)thrAt=v;if(Math.abs(v-thrAt)>.008){thr=v;thrAt=v;}}} // the lever takes over as soon as you move it
- if(btn('bb'))o.bl=o.br=1;if(btn('rv'))o.rev=true;
+ if(btn('bb'))o.bl=o.br=1;if(btn('rv'))o.rv=true;
  const free=$('menu').hidden&&!DB;for(const [f] of BTF){const d=btn(f),e=d&&!padWas[f];padWas[f]=d;if(!free)continue;
   if(f==='tu'&&d)o.tr+=1;if(f==='td'&&d)o.tr-=1;if(!e)continue;
   if(f==='fd')setFlap(S.flap+1);if(f==='fu')setFlap(S.flap-1);if(f==='cam')cycleCam();if(f==='pau')togglePause();if(f==='re')again();if(f==='spr')spreadBtn();if(f==='dmp')dumpBtn();if(f==='cov')covStep();}
@@ -2160,7 +2162,8 @@ function input(dt){
  const tr=K('KeyT')-K('KeyG')+trimRate+gp.tr;trimming=!!tr;if(tr){const L=Math.max(sim.AC.plane.trim,Math.abs(S.ctl.trim));S.ctl.trim=clamp(S.ctl.trim+tr*dt*0.15,-L,L);}
  rawP=clamp(kb.p+tch.p+gp.p,-1,1);S.ctl.p=sim.feel(rawP,dt);S.ctl.r=clamp(kb.r+tch.r+gp.r,-1,1);S.ctl.y=clamp(kb.y+tch.y+gp.y,-1,1);
  const bb=K('KeyB');S.ctl.brL=clamp(bb+K('Comma')+tch.bl+gp.bl,0,1);S.ctl.brR=clamp(bb+K('Period')+tch.br+gp.br,0,1);
- S.ctl.rev=sim.AC.E.turb&&S.onGround&&thr<.02&&(dumpT||K('KeyF')||gp.rev)?1:0;
+ const rv=dumpT||gp.rv,rw=sim.AC.E.turb&&S.onGround&&(rv||K('KeyF')||gp.rev); // a real lever seldom rests at exactly zero, so near idle is enough and reverse closes the throttle itself
+ S.ctl.rev=rw&&thr<(rv||has('t')?.35:.02)?1:0;if(S.ctl.rev)thr=0;else if(rw&&rv&&!revSaid){revSaid=true;say('Close the throttle for reverse',2.5);}if(!rw)revSaid=false;
  S.thr=thr;$('thrf').style.height=(thr*100)+'%';
  return gp;}
 
@@ -2453,7 +2456,7 @@ function jobDraw(dt){const jb=jobOn()&&jobField()&&!!JB.fire();fgG.visible=jb;if
  tanker.visible=jobField();{const hm=CFG.field==='home',px=hm?22:14.6,pz=hm?(jb&&JS.tz!==undefined?JS.tz+6:-24):-268,ry=hm?1.2:.5,k=jb?JS.truck:0,e=k*k*(3-2*k);let x=px,z=pz,r=ry;if(k>0){const y=JS.yaw,c=Math.cos(y),s=Math.sin(y),B=JB.big(),lx=B?5.2:2.95,lz=B?4:5.1;tl.set(JS.tx+lx*c+lz*s,0,JS.tz-lx*s+lz*c);x+=(tl.x-px)*e;z+=(tl.z-pz)*e;r+=(((y+(B?1.2:.52)-ry)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI)*e;}tanker.position.set(x,relief(x,z),z);tanker.rotation.y=r;const B=JB.big();boom.rotation.y=k>0?(B?-.395:0):Math.PI;boom.position.y=B&&k>0?3.3:2.6;boom.scale.z=B&&k>0?1.17:1;}
  crewO.forEach((o,i)=>{const q=jb&&JB.crew()[i];o.visible=!!(q&&q.on);if(o.visible){o.position.set(q.x,relief(q.x,q.z),q.z);o.rotation.y=q.yaw;}});
  if(jb){smM.uniforms.k.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*D/2));if(!paused)smokeStep(dt);flameDraw(DB?DB.t:S.t);}
- $('padb').hidden=!(jb&&!DB&&$('menu').hidden&&/truck|load/.test(JS.ph));$('pb-v').textContent=Math.round(JO.load)+' L';{const B=JB.big(),h=$('hop');h.hidden=!B||!!DB;$('trimb').classList.toggle('two',B);if(B){const t=S.onGround||!jobOn()?'Reverse':covN();if(h.textContent!==t)h.textContent=t;}const q=B?'Drop '+(JO.part>.45?'½':JO.part>.3?'⅓':'¼'):'Drop half',e=$('dmp'),u=B?'Drop all':'Drop';if(e.textContent!==q){e.textContent=q;e.setAttribute('aria-label','Drop '+ptN());}if($('spr').textContent!==u)$('spr').textContent=u;}const fly=jb&&!S.crashed;$('spr').hidden=$('dmp').hidden=!fly;$('spr').classList.toggle('on',!!JS.dump);$('spr').disabled=$('dmp').disabled=!(S.hop>0);
+ $('padb').hidden=!(jb&&!DB&&$('menu').hidden&&/truck|load/.test(JS.ph));$('pb-v').textContent=Math.round(JO.load)+' L';{const B=JB.big(),h=$('hop');h.hidden=!B||!!DB;$('trimb').classList.toggle('two',B);if(B){const t=revBtn()?S.revEff>.3?'Reversing':'Reverse':covN();if(h.textContent!==t)h.textContent=t;h.classList.toggle('rvon',S.revEff>.3);}const q=B?'Drop '+(JO.part>.45?'½':JO.part>.3?'⅓':'¼'):'Drop half',e=$('dmp'),u=B?'Drop all':'Drop';if(e.textContent!==q){e.textContent=q;e.setAttribute('aria-label','Drop '+ptN());}if($('spr').textContent!==u)$('spr').textContent=u;}const fly=jb&&!S.crashed;$('spr').hidden=$('dmp').hidden=!fly;$('spr').classList.toggle('on',!!JS.dump);$('spr').disabled=$('dmp').disabled=!(S.hop>0);
  const near=Math.hypot(S.pos.x-JG.x0-JG.size/2,S.pos.z-JG.z0-JG.size/2)<1250,mp=fly&&!S.onGround&&near&&!DB&&$('menu').hidden;aimDraw(mp&&S.hop>0&&!JS.dump);$('mapw').hidden=!mp;document.body.classList.toggle('mapon',mp);
  if((covT-=dt)<=0){covT=.25;if(jb&&!DB&&!paused){covDraw();gorseDraw();}if(mp)mapDraw();}
  if(jb&&!DB){$('h-hop').textContent=`water ${Math.round(S.hop||0)} L`+(JB.big()?' · '+covN().toLowerCase():'');$('h-hop').className='';$('h-eng').textContent=sim.AC.E.name+' · '+Math.round(sim.AC.mass)+' kg';const t=JS.t;$('h-job').textContent=`lap ${Math.max(1,JS.lap)} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} · ${JB.figures().ha.toFixed(1)} ha`;
@@ -2526,7 +2529,7 @@ let hudT=0;const ft=3.2808;
 function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
  $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(t.agl*ft));
  $('h-vs').textContent=Math.round(S.vel.y*196.85/10)*10;$('h-hdg').textContent=String(Math.round((t.hdg+(sim.fld().mag||0))%360)||360).padStart(3,'0');
- $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=S.revEff>.05&&!DB?'reverse':Math.round((DB?S.thr:thr)*100)+'%';
+ $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=S.revEff>.05&&!DB?'REVERSE':Math.round((DB?S.thr:thr)*100)+'%';
  $('ball').style.transform=`translateX(${t.ball*26}px)`;
  $('tw').textContent=sim.AC.plane.nw?S.ground.T>0?'Nosewheel down':'Nosewheel up':CFG.tws==='lock'?S.tw.pin?'TW locked':'TW unlocked':S.tw.locked?'TW steerable':'TW castering';$('tw').className=S.tw.locked?'':'c';
  {const sl=Math.abs(t.beta||0)/D;$('h-aoa').textContent=!S.onGround&&sl>5?'slip '+Math.round(sl)+'°':'AoA '+Math.round(t.aoa/D+5)+'°';}$('h-trim').textContent='trim '+(S.ctl.trim>0?'+':'')+Math.round(S.ctl.trim*100);

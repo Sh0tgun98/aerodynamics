@@ -16,7 +16,7 @@ function btn(f){const m=ctlOf(f);if(has(f)){const v=raw(m);if(v===null)return fa
  const i=PADB[f];return padL.some(g=>g.std&&g.b[i]>.5&&!Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.b===i));}
 const dz=v=>Math.abs(v)<0.08?0:(v-Math.sign(v)*0.08)/0.92;
 function readPad(dt){
- padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,rev:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
+ padL=pads();const o={p:0,r:0,y:0,bl:0,br:0,tr:0,rev:false,rv:false,on:padL.length>0,id:padL.map(g=>g.id).join(' + ')};
  if(LRN){learn(dt);return o;}
  const used=(g,i)=>Object.values(W.ctl||{}).some(q=>q.d===g.k&&q.a===i);
  for(const g of padL){const ax=i=>used(g,i)?0:dz(g.a[i]||0); // defaults. An unknown stick only gets its first two axes: anything else would be a guess
@@ -24,7 +24,7 @@ function readPad(dt){
   if(!has('t')){const v=(g.b[7]||0)-(g.b[6]||0);if(Math.abs(v)>.05)thr=clamp(thr+v*dt*.8,0,1);if(v<-.5)o.rev=true;}if(!has('bl')&&g.b[4]>.5)o.bl=1;if(!has('br')&&g.b[5]>.5)o.br=1;}
  for(const k of['p','r','y','bl','br']){const v=axv(k);if(v!==null)o[k]+=v;}
  {const v=axv('t');if(v!==null){if(thrAt===null)thrAt=v;if(Math.abs(v-thrAt)>.008){thr=v;thrAt=v;}}} // the lever takes over as soon as you move it
- if(btn('bb'))o.bl=o.br=1;if(btn('rv'))o.rev=true;
+ if(btn('bb'))o.bl=o.br=1;if(btn('rv'))o.rv=true;
  const free=$('menu').hidden&&!DB;for(const [f] of BTF){const d=btn(f),e=d&&!padWas[f];padWas[f]=d;if(!free)continue;
   if(f==='tu'&&d)o.tr+=1;if(f==='td'&&d)o.tr-=1;if(!e)continue;
   if(f==='fd')setFlap(S.flap+1);if(f==='fu')setFlap(S.flap-1);if(f==='cam')cycleCam();if(f==='pau')togglePause();if(f==='re')again();if(f==='spr')spreadBtn();if(f==='dmp')dumpBtn();if(f==='cov')covStep();}

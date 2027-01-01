@@ -9,6 +9,7 @@ Drop water on grass and gorse fires from a Piper Pawnee, Air Tractor AT-502B or 
 - `node agval.js <at8|at5|s2r|cre> [mass|stall|climb|level|glide|takeoff|land]`: a turbine aircraft against its published figures. Run the parts side by side.
 - `node nwval.js`: Cresco nosewheel: steering, over-rotating, full brakes.
 - `node pageag.js`: picks each turbine aircraft in the page, starts a job, tries the Cresco landing lessons.
+- `node revval.js`: what reverse does on the roll-out in each turbine aircraft. `node pagerev.js`: getting it from the button, with the throttle cracked open and held from before touchdown.
 - `node pageat8.js`: the 802's buttons and keys, reverse, gate levels, lessons, and swapping back to the Pawnee.
 - `node winval.js paw` or `node winval.js <at5|s2r|cre|at8> <level>`: can each fire be won? Loads laid well and fairly well, with no flying. "house dry" must be winnable; "bad" should not be.
 - `node lapbot.js`: a scripted pilot flies fifteen whole jobs: 0-5 Pawnee, 6-8 the 802, 9-10 the 502, 11-12 Thrush, 13-14 Cresco. `node lapbot.js <case 0-14> [print step] [chars]` for one.

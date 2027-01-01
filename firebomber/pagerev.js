@@ -1,0 +1,12 @@
+// Reverse from the touch button: throttle not quite closed, held from before touchdown, and refused with power on. node pagerev.js
+const pp=require('./pp.js');let bad=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)bad=1;};
+(async()=>{const[b,p]=await pp('dev.html',{vp:{width:780,height:360,hasTouch:true,deviceScaleFactor:1}});p.on('pageerror',e=>{bad=1;console.log('PAGEERR',e.message);});const w=ms=>new Promise(r=>setTimeout(r,ms)),ev=(f,a)=>p.evaluate(f,a);await w(900);
+ const sim=async s=>{const t0=await ev(()=>T.S.t);await p.waitForFunction(t=>T.S.t>t,{timeout:20000},t0+s);};
+ await ev(()=>{document.querySelector('#g-ac [data-v=at5]').click();document.getElementById('s-job').click();});await w(900);
+ const at=()=>ev(()=>{const r=document.getElementById('hop').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2];}),down=async()=>{const[x,y]=await at();await p.touchscreen.touchStart(x,y);},up=()=>p.touchscreen.touchEnd();
+ const roll=thr=>ev(thr=>{const S=T.S;T.JS.run=true;T.JS.ph='x';T.JS.park=false;T.sim.stand(0,-200,0);S.vel.set(0,0,-28);S.w.set(0,0,0);S.revEff=0;S.crashed=null;T.setThr(thr);},thr),get=()=>ev(()=>[T.S.tel.gs,T.S.revEff,T.JO.cover,document.getElementById('hop').textContent,T.S.crashed,T.S.thr]);
+ await roll(.1);await down();await sim(3);let q=await get();ok(q[1]>.8&&q[0]<20&&!q[4]&&q[5]===0,'throttle at 10%: reverse comes in, '+q[0].toFixed(1)+' m/s after 3 s, button says '+q[3]);await p.screenshot({path:'pt_rev.png'});await up();await sim(2);q=await get();ok(q[1]<.1,'let go and it stops');
+ await roll(.8);await down();await sim(.5);q=await get();ok(q[1]<.05&&q[5]>.7,'refused at 80% throttle: '+await ev(()=>document.getElementById('cap').textContent));await up();
+ const c0=await ev(()=>{const S=T.S;T.JS.ph='fly';T.sim.stand(0,-100,0);S.pos.y+=1.2;S.vel.set(0,-.6,-30);S.w.set(0,0,0);S.revEff=0;S.onGround=false;S.crashed=null;T.setThr(0);return T.JO.cover;});await w(60);await down();await sim(4);q=await get();ok(q[1]>.8&&q[2]===c0&&!q[4],'held before touchdown: reverse comes in, level still '+q[2]+', '+q[0].toFixed(1)+' m/s');await up();
+ await ev(()=>{const S=T.S;T.JS.ph='fly';S.pos.y+=60;S.vel.set(0,0,-50);S.q.set(0,0,0,1);S.onGround=false;T.setThr(.5);});await sim(.3);const c1=(await get())[2];await down();await w(150);await up();q=await get();ok(q[2]!==c1,'up high the same button steps the level: '+c1+' to '+q[2]);
+ await b.close();process.exitCode=bad;})();
