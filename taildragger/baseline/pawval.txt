@@ -1,0 +1,13 @@
+mass 1315 hopper 445 cg 13.4 { fwd: 10.399999999999999, aft: 14.5 } I 2181,3364,1467 CP0 0.050 pitch3 9.7
+static rpm 2299 (2250-2350) thrust lb 984
+stall 61.4 (62) half 60.4 full 59.2 (61)
+climb 726 @ 80 (700@83)
+thr 1 level 124 mph rpm 2442 (124)
+thr 0.75 level 110 mph rpm 2216 (114 @75%pwr)
+thr 0.6 level 94 mph rpm 1972 (114 @75%pwr)
+glide 70 8.4 roll 97
+flaps up (785 / 1350) 920 ft, over 50 ft 0 
+light 822 cg 12.0 { fwd: 7.652430278884462, aft: 14.5 } stall flap 47.5 (46 at 771kg)
+light 258 ft, over 50 ft 1010 
+light climb 1613
+land roll 891 (850) 

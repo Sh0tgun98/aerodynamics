@@ -1,0 +1,13 @@
+mass 560 pax 111 cg 19.6 { fwd: 11.28, aft: 23.15 } I 490,873,497 CP0 0.059 pitch3 9.0
+static rpm 5220 (~5200) thrust lb 526
+stall 47.3 (48) mid 42.8 (43) full 39.3 (40)
+climb 926 @ 60 (1000)
+thr 1 level 106 mph rpm 5693 (105)
+thr 0.75 level 96 mph rpm 5183 (95 at 65% power)
+thr 0.6 level 85 mph rpm 4661 (95 at 65% power)
+glide 60 (10) 9.6 roll 91
+flaps up 302 ft, over 50 ft 954 
+flap 17 (328) 242 ft, over 50 ft 674 
+solo flap 17 135 ft, over 50 ft 482 
+solo 434 cg 17.5 { fwd: 11.28, aft: 23.15 }
+land roll 344 (235-328) 

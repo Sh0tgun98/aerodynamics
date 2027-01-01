@@ -1,0 +1,7 @@
+{
+  "name": "aerodynamics",
+  "version": "32.0.0",
+  "private": true,
+  "scripts": {"build": "python3 build.py"},
+  "dependencies": {"three": "0.128.0", "puppeteer-core": "^26.3.0"}
+}

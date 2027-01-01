@@ -128,7 +128,7 @@ body.touch #touch{display:block}
 #menu[hidden]{display:none}
 #card{background:#0d1c2a;border-radius:20px;width:min(600px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 8px;min-height:62px}
-#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#card h1 em{font-style:normal;color:var(--acc)}
+#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#home{color:#f6f8fb;opacity:.8;font-size:14px;font-weight:700;padding:12px 4px;margin-left:auto}#home[hidden]{display:none}@media(max-height:480px){#home{display:none}}#card h1 em{font-style:normal;color:var(--acc)}
 #b-res{background:#1f7a45;border:0;font-weight:800;min-height:40px}#b-res[hidden]{display:none}
 #tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line)}
 #tabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 4px;min-height:44px;font-weight:700;font-size:15px;opacity:.72;position:relative}
@@ -178,7 +178,7 @@ button.small{min-height:40px;margin:4px 0 8px}
 </style>
 <div id="menu">
  <div id="card">
-  <header><h1>Fire<em>bomber</em></h1><button id="b-res" hidden>Resume flight</button></header>
+  <header><h1>Fire<em>bomber</em></h1><a id="home" href="../" hidden>All sims</a><button id="b-res" hidden>Resume flight</button></header>
   <div id="tabs" role="tablist" aria-label="Menu">
    <button role="tab" id="t-fly" aria-controls="p-fly">Fly</button><button role="tab" id="t-les" aria-controls="p-les">Lessons</button><button role="tab" id="t-wx" aria-controls="p-wx">Weather</button><button role="tab" id="t-set" aria-controls="p-set">Settings</button><button role="tab" id="t-help" aria-controls="p-help">Help</button>
   </div>
@@ -267,6 +267,7 @@ button.small{min-height:40px;margin:4px 0 8px}
   <div class="chk" id="vibrow"><label><input type="checkbox" id="c-vib"> Vibrate the phone</label></div>
   <details id="ctl"><summary>Stick, pedals and controllers <mark id="ctl-new" hidden>set up</mark></summary>
    <p class="note" id="ctl-n"></p>
+   <div id="ctl-p"></div>
    <button id="ctl-all" class="small">Set up stick and pedals</button>
    <div id="ctl-l" hidden role="status"><p id="l-t"></p><p id="l-s" class="note"></p><button id="l-skip" class="small">Skip</button> <button id="l-can" class="small">Cancel</button></div>
    <div id="ctl-ax"></div>
@@ -600,6 +601,7 @@ $('cv').addEventListener('pointermove',e=>{if(!look.drag)return;look.yaw-=(e.cli
 $('cv').addEventListener('pointerup',()=>look.drag=false);
 $('cv').addEventListener('dblclick',()=>{look.yaw=0;look.pitch=0;});
 
+const SIMK='fireb';
 /*PADS*/
 function input(dt){
  const gp=readPad(dt);
@@ -620,7 +622,8 @@ let wildWas=0,laV=6,shk=0,paused=true,scn='takeoff',snap=true,camMode=0;
 // ---------- settings: aircraft, loading, conditions, tuning ----------
 const CFG=sim.CFG,TUNE=sim.TUNE,TUNE0={...TUNE},W={spd:7,dir:330,gst:0.1,therm:1,vol:70,mute:0,job:'grass',day:'mild',base:'home',foam:'1',crew:1,wires:1,turn:1,aim:1,sky:'high',cover:2,part:.3333};
 try{const sv=JSON.parse(localStorage.getItem('fireb-cfg1')||'{}');Object.assign(CFG,sv.cfg||{});Object.assign(TUNE,sv.tune||{});Object.assign(W,sv.w||{});}catch(e){}
-const save=()=>{try{localStorage.setItem('fireb-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
+$('home').hidden=!/^http/.test(location.protocol);W.ctl=Ctl.load(SIMK,CTLK,W.ctl); // the stick and pedal mapping is shared with the other sims
+const save=()=>{Ctl.save(CTLK,W.ctl);try{localStorage.setItem('fireb-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
 function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>`<button role="radio" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
  const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}

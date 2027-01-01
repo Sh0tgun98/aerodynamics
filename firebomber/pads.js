@@ -4,6 +4,7 @@ const AXF=[['p','Elevator','Pull the stick <b>all the way back</b> and hold it.'
  ['t','Throttle','Move the throttle to <b>full power</b>.','Now pull it back to <b>idle</b>.',0],['bl','Left brake','Press the <b>left toe brake</b> hard and hold it.','Now take your foot off.',0],['br','Right brake','Press the <b>right toe brake</b> hard and hold it.','Now take your foot off.',0]];
 const BTF=[['bb','Both brakes'],['fd','Flaps down'],['fu','Flaps up'],['tu','Trim nose up'],['td','Trim nose down'],['cam','Camera'],['pau','Pause'],['re','Restart'],['spr','Drop the lot'],['dmp','Drop a half or a share'],['cov','Coverage level'],['rv','Reverse thrust, hold']];
 const PADB={spr:0,dmp:1,bb:2,cam:3,re:8,pau:9,tu:13,td:12,fu:14,fd:15,cov:11}; // the usual gamepad layout, for anything not assigned
+const CTLK=[...AXF,...BTF].map(f=>f[0]);
 const padSt={},padWas={};let padL=[],LRN=null,thrAt=null,padCtl={};
 const pads=()=>{let L=[];try{L=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected!==false):[];}catch(e){}const n={};
  return L.map(g=>{const k=g.id+'#'+(n[g.id]=(n[g.id]||0)+1),s=padSt[k]||(padSt[k]={live:[],pre:[]});const a=g.axes.map((v,i)=>{ // browsers report 0 until an axis first moves, so ignore it until then
@@ -60,4 +61,5 @@ function ctlTick(){if($('menu').hidden||!$('ctl').open)return;if(ctlSig!==padL.m
  for(const [f] of BTF)document.getElementById('cm-'+f).classList.toggle('on',btn(f));}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.set){learnGo([b.dataset.set]);}else if(b.dataset.clr){delete W.ctl[b.dataset.clr];thrAt=null;padUI();save();}
  else if(b.id==='ctl-all'){learnGo(AXF.map(a=>a[0]));LRN.all=1;LRN.n=AXF.length;learnStep();}else if(b.id==='ctl-x'){W.ctl={};thrAt=null;padUI();save();}else if(b.id==='l-skip'){LRN.q.shift();learnStep();}else if(b.id==='l-can')learnEnd('x');});
+Ctl.mount($('ctl-p'),()=>{if(LRN)learnEnd('x');W.ctl=Ctl.load(SIMK,CTLK);thrAt=null;padUI();save();});
 $('ctl').addEventListener('toggle',()=>{if($('ctl').open)padUI();else if(LRN)learnEnd('x');});

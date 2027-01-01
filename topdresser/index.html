@@ -127,7 +127,7 @@ body.touch #touch{display:block}
 #menu[hidden]{display:none}
 #card{background:#0d1c2a;border-radius:20px;width:min(600px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 8px;min-height:62px}
-#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#card h1 em{font-style:normal;color:var(--acc)}
+#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#home{color:#f6f8fb;opacity:.8;font-size:14px;font-weight:700;padding:12px 4px;margin-left:auto}#home[hidden]{display:none}@media(max-height:480px){#home{display:none}}#card h1 em{font-style:normal;color:var(--acc)}
 #b-res{background:#1f7a45;border:0;font-weight:800;min-height:40px}#b-res[hidden]{display:none}
 #tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line)}
 #tabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 4px;min-height:44px;font-weight:700;font-size:15px;opacity:.72;position:relative}
@@ -177,7 +177,7 @@ button.small{min-height:40px;margin:4px 0 8px}
 </style>
 <div id="menu">
  <div id="card">
-  <header><h1>Top<em>dresser</em></h1><button id="b-res" hidden>Resume flight</button></header>
+  <header><h1>Top<em>dresser</em></h1><a id="home" href="../" hidden>All sims</a><button id="b-res" hidden>Resume flight</button></header>
   <div id="tabs" role="tablist" aria-label="Menu">
    <button role="tab" id="t-fly" aria-controls="p-fly">Fly</button><button role="tab" id="t-les" aria-controls="p-les">Lessons</button><button role="tab" id="t-wx" aria-controls="p-wx">Weather</button><button role="tab" id="t-set" aria-controls="p-set">Settings</button><button role="tab" id="t-help" aria-controls="p-help">Help</button>
   </div>
@@ -256,6 +256,7 @@ button.small{min-height:40px;margin:4px 0 8px}
   <div class="chk" id="vibrow"><label><input type="checkbox" id="c-vib"> Vibrate the phone</label></div>
   <details id="ctl"><summary>Stick, pedals and controllers <mark id="ctl-new" hidden>set up</mark></summary>
    <p class="note" id="ctl-n"></p>
+   <div id="ctl-p"></div>
    <button id="ctl-all" class="small">Set up stick and pedals</button>
    <div id="ctl-l" hidden role="status"><p id="l-t"></p><p id="l-s" class="note"></p><button id="l-skip" class="small">Skip</button> <button id="l-can" class="small">Cancel</button></div>
    <div id="ctl-ax"></div>
@@ -1720,12 +1721,51 @@ $('cv').addEventListener('pointermove',e=>{if(!look.drag)return;look.yaw-=(e.cli
 $('cv').addEventListener('pointerup',()=>look.drag=false);
 $('cv').addEventListener('dblclick',()=>{look.yaw=0;look.pitch=0;});
 
+const SIMK='topd';
+// ---------- control profiles shared by every sim on this site ----------
+// Kept in this browser under one key: {v,cur:'name',list:{name:{function:{d,a|b,c,f}}},from:{sim:1},td:'...'}.
+// Each sim reads and writes only the functions it knows, so a button set up in one never upsets another.
+const Ctl=(()=>{const KEY='aero-controls-1',FIRST='My controls';let prof=FIRST,was='{}';
+ const okM=m=>m&&typeof m==='object'&&typeof m.d==='string'&&m.d.length<300&&!/[<>]/.test(m.d)&&(Number.isInteger(m.a)||Number.isInteger(m.b)),
+  clean=o=>{const r={};for(const k in o||{})if(/^[a-z]{1,4}$/.test(k)&&okM(o[k])){const q={d:o[k].d};for(const n of['a','b','c','f','h'])if(typeof o[k][n]==='number')q[n]=o[k][n];r[k]=q;}return r;},
+  nameOf=s=>String(s||'').replace(/[<>]/g,'').trim().slice(0,40);
+ const read=()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}const list={};for(const n in d.list||{})if(nameOf(n)===n&&n!=='__proto__')list[n]=clean(d.list[n]);if(!Object.keys(list).length)list[FIRST]={};return{v:1,cur:Object.hasOwn(list,d.cur)?d.cur:Object.keys(list)[0],list,from:d.from||{},td:d.td||''};};
+ const write=d=>{try{localStorage.setItem(KEY,JSON.stringify(d));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});return true;}catch(e){return false;}};
+ const same=(p,q)=>p.d===q.d&&p.a===q.a&&p.b===q.b&&p.h===q.h,pick=(m,keys)=>{const r={};for(const k of keys)if(m[k])r[k]=m[k];return r;};
+ // the current mapping for this sim. The first time, anything already set up in it is added to the shared one
+ const load=(sim,keys,old)=>{const d=read(),m=d.list[d.cur];if(!d.from[sim]){old=clean(old);for(const k of keys)if(old[k]&&!m[k]&&!keys.some(j=>m[j]&&same(m[j],old[k])))m[k]=old[k];d.from[sim]=1;write(d);}prof=d.cur;const r=pick(m,keys);was=JSON.stringify(r);return r;};
+ const save=(keys,ctl)=>{const c=pick(clean(ctl),keys),s=JSON.stringify(c);if(s===was)return;const d=read(),m=d.list[prof];if(!m)return;for(const k of keys)delete m[k];Object.assign(m,c);was=s;write(d);};
+ // the original Taildragger keeps its own copy and its code is left alone, so the front page carries changes both ways
+ const TD='td-cfg2',TDK=['p','r','y','t','bl','br','bb','fd','fu','tu','td','cam','pau','re','hop'];
+ const original=()=>{let o={};try{o=JSON.parse(localStorage.getItem(TD))||{};}catch(e){}const d=read(),m=d.list[d.cur],theirs=JSON.stringify(pick(clean(o.w&&o.w.ctl),TDK));
+  if(theirs!==d.td&&theirs!=='{}'){const t=JSON.parse(theirs);if(d.td)for(const k of TDK)delete m[k];for(const k of TDK)if(t[k]&&!m[k])m[k]=t[k];}
+  const ours=pick(m,TDK);d.td=JSON.stringify(ours);if(d.td!==theirs){o.w=o.w||{};o.w.ctl=ours;try{localStorage.setItem(TD,JSON.stringify(o));}catch(e){}}write(d);};
+ // the panel: choose, add, rename, delete, back up, restore. changed() runs after the current profile is different
+ const mount=(el,changed)=>{if(!document.getElementById('cp-css')){const s=document.createElement('style');s.id='cp-css';s.textContent='.cp{margin:8px 0 12px}.cp label{display:block;font-weight:800;margin-bottom:4px}.cp select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid rgba(128,150,170,.5);background:#16293a;color:#f6f8fb}.cp div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cp div button{flex:1 1 84px;min-height:44px;padding:0 8px}.cp p{margin:6px 0 0;min-height:1.4em;font-size:14px}';document.head.append(s);}
+  el.classList.add('cp');el.innerHTML='<label for="cp-s">Control profile</label><select id="cp-s"></select><div><button type="button" data-cp="new">New</button><button type="button" data-cp="ren">Rename</button><button type="button" data-cp="del">Delete</button><button type="button" data-cp="out">Back up</button><button type="button" data-cp="in">Restore</button></div><input id="cp-f" type="file" accept=".json,application/json" aria-label="Backup file" hidden><p role="status"></p>';
+  const sel=el.querySelector('select'),msg=el.querySelector('p'),file=el.querySelector('input'),say=t=>msg.textContent=t;
+  const draw=()=>{const d=read();sel.replaceChildren(...Object.keys(d.list).map(n=>{const o=document.createElement('option');o.value=o.textContent=n;o.selected=n===d.cur;return o;}));el.querySelector('[data-cp=del]').disabled=Object.keys(d.list).length<2;};
+  const go=(d,t)=>{if(!write(d)){say('This browser will not let the page save anything.');return;}prof=d.cur;draw();changed();say(t);};
+  const ask=(t,v)=>{const d=read(),n=nameOf(prompt(t,v));if(!n||n===v)return null;if(Object.hasOwn(d.list,n)||n==='__proto__'){say('There is already a profile called '+n+'.');return null;}return[d,n];};
+  sel.onchange=()=>{const d=read();d.cur=sel.value;go(d,'Using '+d.cur+' in every sim.');};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const k=b.dataset.cp;
+   if(k==='new'){const q=ask('Name the new profile, such as the stick you use with it','');if(q){q[0].list[q[1]]={};q[0].cur=q[1];go(q[0],q[1]+' is empty. Set up the stick and pedals for it.');}}
+   else if(k==='ren'){const o=read().cur,q=ask('New name',o);if(q){const l={};for(const n in q[0].list)l[n===o?q[1]:n]=q[0].list[n];q[0].list=l;q[0].cur=q[1];go(q[0],'Renamed.');}}
+   else if(k==='del'){const d=read();if(Object.keys(d.list).length>1&&confirm('Delete the profile '+d.cur+'?')){const o=d.cur;delete d.list[o];d.cur=Object.keys(d.list)[0];go(d,'Deleted '+o+'.');}}
+   else if(k==='out'){const d=read(),u=URL.createObjectURL(new Blob([JSON.stringify({aeroControls:1,cur:d.cur,list:d.list},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='flight-controls.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);say('Saved as flight-controls.json in your downloads.');}
+   else if(k==='in')file.click();});
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());}catch(e){}if(!j||j.aeroControls!==1||!j.list){say('That is not a controls backup.');return;}
+   const d=read(),N=Object.keys(j.list).filter(n=>nameOf(n)===n&&n!=='__proto__').slice(0,50),hit=N.filter(n=>Object.hasOwn(d.list,n)&&Object.keys(d.list[n]).length);if(!N.length){say('There are no profiles in that file.');return;}
+   if(hit.length&&!confirm('Replace '+hit.join(', ')+' with the copy in the file?'))return;for(const n of N)d.list[n]=clean(j.list[n]);if(N.includes(j.cur))d.cur=j.cur;go(d,'Restored '+N.join(', ')+'.');};
+  draw();return draw;};
+ return{KEY,read,load,save,original,mount};})();
 // ---------- joysticks, pedals, throttles and gamepads ----------
 // Every control can be learnt: W.ctl[f] = {d:device, a:axis or b:button, c:value at rest, f:value at full}. Hats that report as an axis are {d,a,h:value}.
 const AXF=[['p','Elevator','Pull the stick <b>all the way back</b> and hold it.','Now let the stick go.',1],['r','Ailerons','Push the stick <b>all the way right</b> and hold it.','Now let the stick go.',1],['y','Rudder','Push the <b>right pedal</b> all the way (or twist right) and hold it.','Now centre the pedals.',1],
  ['t','Throttle','Move the throttle to <b>full power</b>.','Now pull it back to <b>idle</b>.',0],['bl','Left brake','Press the <b>left toe brake</b> hard and hold it.','Now take your foot off.',0],['br','Right brake','Press the <b>right toe brake</b> hard and hold it.','Now take your foot off.',0]];
 const BTF=[['bb','Both brakes'],['fd','Flaps down'],['fu','Flaps up'],['tu','Trim nose up'],['td','Trim nose down'],['cam','Camera'],['pau','Pause'],['re','Restart'],['spr','Spread on and off'],['dmp','Dump the load']];
 const PADB={spr:0,dmp:1,bb:2,cam:3,re:8,pau:9,tu:13,td:12,fu:14,fd:15}; // the usual gamepad layout, for anything not assigned
+const CTLK=[...AXF,...BTF].map(f=>f[0]);
 const padSt={},padWas={};let padL=[],LRN=null,thrAt=null,padCtl={};
 const pads=()=>{let L=[];try{L=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected!==false):[];}catch(e){}const n={};
  return L.map(g=>{const k=g.id+'#'+(n[g.id]=(n[g.id]||0)+1),s=padSt[k]||(padSt[k]={live:[],pre:[]});const a=g.axes.map((v,i)=>{ // browsers report 0 until an axis first moves, so ignore it until then
@@ -1782,6 +1822,7 @@ function ctlTick(){if($('menu').hidden||!$('ctl').open)return;if(ctlSig!==padL.m
  for(const [f] of BTF)document.getElementById('cm-'+f).classList.toggle('on',btn(f));}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.set){learnGo([b.dataset.set]);}else if(b.dataset.clr){delete W.ctl[b.dataset.clr];thrAt=null;padUI();save();}
  else if(b.id==='ctl-all'){learnGo(AXF.map(a=>a[0]));LRN.all=1;LRN.n=AXF.length;learnStep();}else if(b.id==='ctl-x'){W.ctl={};thrAt=null;padUI();save();}else if(b.id==='l-skip'){LRN.q.shift();learnStep();}else if(b.id==='l-can')learnEnd('x');});
+Ctl.mount($('ctl-p'),()=>{if(LRN)learnEnd('x');W.ctl=Ctl.load(SIMK,CTLK);thrAt=null;padUI();save();});
 $('ctl').addEventListener('toggle',()=>{if($('ctl').open)padUI();else if(LRN)learnEnd('x');});
 
 function input(dt){
@@ -1801,7 +1842,8 @@ let wildWas=0,laV=6,shk=0,paused=true,scn='takeoff',snap=true,camMode=0;
 // ---------- settings: aircraft, loading, conditions, tuning ----------
 const CFG=sim.CFG,TUNE=sim.TUNE,TUNE0={...TUNE},W={spd:0,dir:180,gst:0.1,therm:1,vol:70,mute:0,job:'tonne',rate:125,out:'disc',crew:1,wires:1,sheep:1,build:1,sky:'high'};
 try{const sv=JSON.parse(localStorage.getItem('topd-cfg1')||'{}');Object.assign(CFG,sv.cfg||{});Object.assign(TUNE,sv.tune||{});Object.assign(W,sv.w||{});}catch(e){}
-const save=()=>{try{localStorage.setItem('topd-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
+$('home').hidden=!/^http/.test(location.protocol);W.ctl=Ctl.load(SIMK,CTLK,W.ctl); // the stick and pedal mapping is shared with the other sims
+const save=()=>{Ctl.save(CTLK,W.ctl);try{localStorage.setItem('topd-cfg1',JSON.stringify({cfg:LES?{...CFG,...LES.prev}:CFG,tune:TUNE,w:W}))}catch(e){}};
 function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>`<button role="radio" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
  const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}
