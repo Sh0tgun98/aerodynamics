@@ -1,0 +1,404 @@
+@@@ old
+#hud b{font-weight:900;font-size:19px;text-align:right}#hud span{opacity:.75;align-self:center;font-size:13px}
+@@@ new
+#hud b{font-weight:900;font-size:19px;text-align:right}#hud span{opacity:.75;align-self:center;font-size:13px}
+#hud #h-nav{grid-column:1/-1;grid-row:auto;background:rgba(255,210,74,.16);border:0;border-radius:8px;color:inherit;font:inherit;font-size:12.5px;font-weight:600;padding:5px 8px;pointer-events:auto;cursor:pointer;justify-content:flex-start;text-align:left}#hud #h-nav[hidden]{display:none}#hud #h-nav span{opacity:1;font-size:inherit}#hud #h-nav-a{font-style:normal;font-weight:900;font-size:17px;line-height:1;color:#ffd24a;display:inline-block;flex:none}#bmap{display:block;width:100%;max-width:400px;margin-inline:auto!important;border-radius:12px;margin:2px 0 8px;cursor:pointer;touch-action:manipulation}
+@@@ old
+ #cap,#spinw{left:50%}
+@@@ new
+ #cap,#spinw{left:50%}
+ .nav #top,.nav #cap,.nav #spinw{margin-top:34px}
+@@@ old
+ <div class="row2 c" style="justify-content:space-between"><span id="h-flap">flaps 0°</span><span id="h-eng">582</span></div>
+@@@ new
+ <div class="row2 c" style="justify-content:space-between"><span id="h-flap">flaps 0°</span><span id="h-eng">582</span></div>
+ <button id="h-nav" class="row2" aria-label="Next landing site. Press for another" hidden><i id="h-nav-a" aria-hidden="true">↑</i><span id="h-nav-t"></span></button>
+@@@ old
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#g-tws button{flex:1 1 42%}
+@@@ new
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#g-tws button{flex:1 1 42%}#g-site button{flex:1 1 30%}
+@@@ old
+  <p class="note" id="fieldnote"></p>
+@@@ new
+  <p class="note" id="fieldnote"></p>
+  <div id="bush" hidden><canvas id="bmap" role="img" aria-label="Map of the six backcountry landing sites"></canvas>
+  <div class="seg" id="g-site" role="radiogroup" aria-label="Landing site"></div>
+  <p class="note" id="sitenote"></p></div>
+@@@ old
+    <li><kbd>V</kbd> flaps down a notch · <kbd>Shift</kbd>+<kbd>V</kbd> flaps up · <kbd>K</kbd> kill or restart the engine · <kbd>H</kbd> hold to dump the Pawnee's hopper</li>
+@@@ new
+    <li><kbd>V</kbd> flaps down a notch · <kbd>Shift</kbd>+<kbd>V</kbd> flaps up · <kbd>K</kbd> kill or restart the engine · <kbd>H</kbd> hold to dump the Pawnee's hopper · <kbd>N</kbd> next backcountry site</li>
+@@@ old
+    <li>S-6: from the RANS S-6ES build manual and three-view: shape, wheel positions, seat, fuel and baggage arms, CG limits (62.5 to 73 in aft of the prop), flap notches (11, 30 and 43°), elevator stops, washout and the slack in the tailwheel steering springs. The engine's own arm, the empty weight split, the prop curves, the strength of wakes and thermals, and the breaking points beyond the published limits are estimates.</li>
+@@@ new
+    <li>S-6: from the RANS S-6ES build manual and three-view: shape, wheel positions, seat, fuel and baggage arms, CG limits (62.5 to 73 in aft of the prop), flap notches (11, 30 and 43°), elevator stops, washout and the slack in the tailwheel steering springs. The engine's own arm, the empty weight split, the prop curves, the strength of wakes and thermals, and the breaking points beyond the published limits are estimates.</li>
+    <li>Backcountry: the land is made up. Each surface has its own drag, grip, roughness and softness, and the painted ground comes from the same map the wheels use, so what looks rough is rough. Boulders, logs, stumps, bales, sheep, trees, fences and the power line are all solid. Those surface values are my estimates.</li>
+@@@ old
+const CFG={plane:'s6',field:'home',rwy:'02',temp:15,engine:'582',wing:'std',ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',vg:0,tws:'std',pilot:85,pax:0,fuel:40,bag:0,strip:'sealed',psi:100,atrim:1,bumps:1,fail:0,wet:0,slope:0,local:1,brk:1};
+@@@ new
+const CFG={plane:'s6',field:'home',rwy:'02',site:'bar',temp:15,engine:'582',wing:'std',ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',vg:0,tws:'std',pilot:85,pax:0,fuel:40,bag:0,strip:'sealed',psi:100,atrim:1,bumps:1,fail:0,wet:0,slope:0,local:1,brk:1};
+@@@ old
+  soft:[[-4,-665,9,34],[8,-728,8,24]]},
+@@@ new
+  soft:[[-4,-665,9,34],[8,-728,8,24]]},
+ // Backcountry: a braided river running down to a lake, with six places to land and plenty of places not to. All made up.
+ // A site is its threshold (x,z), landing heading, usable length and width, surface, takeoff direction (1 the same way, -1 back the way you came), and where short final starts (metres out, metres up)
+ bush:(()=>{
+  const xr=z=>-380+70*Math.sin((z+700)*0.0035),lv=z=>24+0.009*(320-Math.min(z,320)),LK=24;
+  const c1=z=>43+7*Math.sin(z*0.012),c2=z=>-46+6*Math.sin(z*0.015+2);
+  const lake=(x,z)=>{const e=(Math.hypot((x+380)/250,(z-560)/230)-1)*230,p=(x+215)*0.985+(z-560)*0.174,k=Math.max(0,1-Math.abs(e-p)/24);return Math.max(e,p)+k*k*6;}; // metres outside the shoreline
+  const ST=[['bar','River bar',-380,-700,346.2,260,12,'gravel',1,620,52],['paddock','Hay paddock',400,130,70,300,16,'grass',1,640,56],['old','Old airstrip',440,-850,15,350,15,'long',-1,600,58],
+   ['ridge','Ridge top',35,-950,354.3,220,12,'tussock',-1,600,50],['beach','Lake beach',-208,552,10,230,9,'firm',1,620,50],['road','Forest road',330,590,180,280,6,'road',-1,600,58]].map(([id,n,x,z,h,L,W,k,td,fd,fh])=>{
+    const a=h*D,s=Math.sin(a),c=Math.cos(a);return{id,n,h,a,s,c,L,W,k,td,fd,fh,x:x-s*L/2,z:z+c*L/2};});
+  const R=v=>v<0?92*(1-sm(-v/300)):v<220?92+0.09*v-0.14/440*v*v:(96.4-0.05*(v-220))*(1-0.6*sm((v-250)/260));
+  const F={name:'Backcountry',L:300,W:16,hill:1,wild:1,sites:ST,lake,xr,lv,LK,tower:[0,0,5],sock:[262,120],belts:[],sheds:[[590,150,6,8,5.5],[300,268,5,4,4.2]],soft:[],
+   loc(s,x,z){const p=x-s.x,q=z-s.z;return[p*s.c+q*s.s,p*s.s-q*s.c];},at(s,u,v){return[s.x+u*s.c+v*s.s,s.z+u*s.s-v*s.c];},
+   near(x,z){let b=ST[0],m=1e9;for(const s of ST){const [u,v]=F.loc(s,x,z),d=Math.hypot(Math.max(0,Math.abs(u)-s.W/2),Math.max(0,-v,v-s.L));if(d<m){m=d;b=s;}}return[b,m];},
+   water(x,z){if(z>300&&lake(x,z)<12)return LK;return z<345&&z>-1400&&Math.abs(x-xr(z))<76?lv(z):-1e9;},
+   h(x,z){
+    const n=roll(x,z),[ru,rv]=F.loc(ST[3],x,z),dx=x-xr(z),a=Math.abs(dx);
+    let b=lv(z)+3.2+0.05*n+22*sm((z-360)/420)*sm((x-60)/200);
+    b+=(118+0.6*n)*sm((-560-x)/170)+(48+0.5*n)*sm((x-660)/150)+(125+0.6*n)*sm((-1290-z)/150)*sm((a-70)/130);
+    const top=R(rv),w=1-sm((Math.abs(ru)-10)/150);if(top>0)b+=Math.max(0,top-(b-lv(z))*0.5+0.1*n*(1-w))*w;
+    if(z<420&&a<130){ // flood plain: two channels with gravel bars between them
+     const q=lv(z),ch=(o,hw,dp)=>dp*(1-sm((Math.abs(dx-o)-hw*0.35)/(hw*0.65))),bed=q+0.75+0.12*Math.sin(z*0.05)*Math.sin(dx*0.09)-Math.max(ch(c1(z),17,2.1),ch(c2(z),14,1.75));
+     b=bed+(b-bed)*sm((a-78)/18);}
+    if(z>240){const d=lake(x,z);if(d<70){const s=LK+Math.max(-5,0.045*d);b=d<0?Math.min(b,s):s+(b-s)*sm((d-24)/40);if(a<95&&d<40)b=Math.min(b,s+0.3);}}
+    return b;},
+   kind(x,z,y){for(const s of ST){const [u,v]=F.loc(s,x,z);if(Math.abs(u)<s.W/2&&v>-1&&v<s.L+1)return s.k;}
+    const w=F.water(x,z);if(w>y)return'water';if(z>240){const d=lake(x,z);if(d<11)return'firm';if(d<36)return'sand';}
+    if(z<330&&Math.abs(x-xr(z))<82)return'stones';
+    let q=F.loc(ST[1],x,z);if(Math.abs(q[0])<52&&q[1]>-18&&q[1]<318)return'grass';q=F.loc(ST[2],x,z);if(Math.abs(q[0])<15&&q[1]>-10&&q[1]<360)return'long';
+    q=F.loc(ST[5],x,z);if(Math.abs(q[0])<5&&q[1]>-140&&q[1]<330)return'verge';return y>75?'tussock':'rough';}};
+  // fences round the paddock, and the power line across its approach: x0,z0,x1,z1,height
+  const P=ST[1],c=[[-50,-16],[50,-16],[50,316],[-50,316]].map(([u,v])=>F.at(P,u,v));F.fences=c.map((p,i)=>[...p,...c[(i+1)%4],1.15,4]);
+  F.wires=[];for(let i=-2;i<2;i++)F.wires.push([...F.at(P,i*72,-62),...F.at(P,(i+1)*72,-62),8.6,1.1]);
+  {const o=ST[2],b=(u0,v0,u1,v1,H)=>F.belts.push([...F.at(o,u0,v0),...F.at(o,u1,v1),H]);b(-22,-5,-22,365,15);b(22,-5,22,365,15);b(-24,378,24,378,17);F.soft.push([...F.at(o,-2,120),6,16],[...F.at(P,3,40),5,14]);}
+  let sd=9001;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<9;i++)rn();
+  const clear=(x,z,g)=>ST.every(s=>{const [u,v]=F.loc(s,x,z);return Math.abs(u)>s.W/2+g||v<-45||v>s.L+30;});
+  const bl=F.blk=[],put=(x,z,ax,az,H,a,w)=>bl.push([x,z,ax,az,H,a,w]);
+  // boulders on the river flats: thick beside the bar and at its far end, scattered elsewhere
+  for(let i=0;bl.length<520&&i<12000;i++){const nr=rn()<0.8,z=nr?-530-rn()*340:260-rn()*1500,dx=(rn()-.5)*150,x=xr(z)+dx;if(Math.abs(dx-c1(z))<15||Math.abs(dx-c2(z))<12||!clear(x,z,2.6))continue;const r=0.38+rn()*rn()*1.15;put(x,z,r,r*(0.7+rn()*0.5),r*(1+rn()*0.5)+0.12,rn()*6.3,'boulder');}
+  {const s=ST[0];for(const [u,v,L,a] of[[-10.5,70,3,.3],[11,150,2.6,2.9],[-12,215,3.4,1.1],[1.5,276,3.6,1.5],[-4,-34,2.4,1.2]])put(...F.at(s,u,v),0.28,L,0.5,a,'log');}
+  {const s=ST[4];for(const [u,v,L,a] of[[9,30,2.6,.2],[12,62,3.2,.5],[8.5,118,2.2,-.3],[14,150,3.4,1],[10,196,2.8,.1],[4,278,3.4,1.4]])put(...F.at(s,u,v),0.26,L,0.45,a-s.a,'log');}
+  {const s=ST[2];for(const [u,v] of[[9.5,90],[-10,205],[10.5,280]])put(...F.at(s,u,v),0.4,0.4,0.6,rn(),'stump');put(...F.at(s,0,358),0.35,6.5,0.7,Math.PI/2-s.a,'fallen tree');}
+  {const s=ST[1];for(let i=0;i<13;i++)put(...F.at(s,(i%2?1:-1)*(15+rn()*27),20+i*22+rn()*8),0.62,0.75,1.4,rn()*3,'hay bale');for(let i=0;i<14;i++)put(...F.at(s,(rn()<.5?-1:1)*(12.5+rn()*30),30+rn()*270),0.28,0.6,0.95,rn()*6.3,'sheep');}
+  {const s=ST[3];for(let i=0;i<16;i++)put(...F.at(s,(i%2?1:-1)*(9.5+rn()*12),rn()*235),0.4+rn()*.6,0.5+rn()*.6,0.6+rn()*.8,rn()*6,'boulder');}
+  {const s=ST[5];for(const [u,v] of[[13.5,262],[-13.5,240],[13.5,225]])put(...F.at(s,u,v),2,3,2.3,-s.a,'log stack');}
+  // trees: [x, z, size]. Size 1 is 11 m tall and 3 m in radius
+  F.trees=[];const T=F.trees,tr=(x,z,s)=>T.push([x,z,s]);
+  {const s=ST[2];for(let v=-6;v<=430;v+=6.4)for(const k of[-1,1])for(let r=0;r<5;r++){const q=1.15+rn()*.4,u=k*(15.5+3*q+r*8.2+rn()*2.5);if(r>1&&rn()<.25)continue;tr(...F.at(s,u,v+rn()*4),q);}
+   for(let v=372;v<430;v+=7)for(let u=-15;u<=15;u+=7.5)tr(...F.at(s,u+rn()*2,v+rn()*3),1.3+rn()*.3);}
+  {const s=ST[5];for(let v=-12;v<=325;v+=6.2)for(const k of[-1,1])for(let r=0;r<5;r++){const q=0.66+rn()*.12;if(v>205&&v<285&&r<2)continue;tr(...F.at(s,k*(10.6+3*q+r*6.4),v+rn()),q);}}
+  for(let i=0;i<9;i++)tr(...F.at(P,-70-rn()*18,40+i*26),0.9+rn()*.5);
+  for(let i=0;T.length<2150&&i<16000;i++){const x=(rn()-.5)*1740,z=-1600+rn()*2540,y=F.h(x,z),a=Math.abs(x-xr(z)),st=Math.hypot(F.h(x+8,z)-F.h(x-8,z),F.h(x,z+8)-F.h(x,z-8))/16;
+   if(z<340&&a<100||lake(x,z)<34||F.sheds.some(b=>Math.hypot(x-b[0],z-b[1])<16))continue;
+   if(ST.some(s=>{const [u,v]=F.loc(s,x,z),o=v<0?-v:Math.max(0,v-s.L);return Math.abs(u)<(s.id==='paddock'?66:s.id==='ridge'?46:30)+o*0.12&&v>-430&&v<s.L+260;}))continue;
+   if(st<0.13?rn()<0.9:rn()<0.35)continue;tr(x,z,0.6+rn()*0.9);}
+  return F;})(),
+@@@ old
+function setField(){const id=FIELDS[CFG.field]?CFG.field:'home';if(id===fldId)return FLD;fldId=id;FLD=FIELDS[id];GRID=FLD.hill?gridOf(id):null;ENV.belts=FLD.belts;ENV.sheds=FLD.far&&createSim.nztn?FLD.sheds.concat(createSim.nztn.sheds):FLD.sheds;ENV.soft=FLD.soft;ENV.blocks=blocksOf(id);FAR=FLD.far?farOf():null;ENV.mtns=FAR?FAR.mtns:MT0;if(FAR)ENV.trees=farTrees();else{ENV.trees=TR0;TR0.clear();}return FLD;}
+@@@ new
+function setField(){const id=FIELDS[CFG.field]?CFG.field:'home';if(id===fldId)return FLD;fldId=id;FLD=FIELDS[id];GRID=FLD.hill?gridOf(id):null;ENV.belts=FLD.belts;ENV.sheds=FLD.far&&createSim.nztn?FLD.sheds.concat(createSim.nztn.sheds):FLD.sheds;ENV.soft=FLD.soft;ENV.blocks=blocksOf(id);FAR=FLD.far?farOf():null;ENV.mtns=FAR?FAR.mtns:MT0;if(FAR)ENV.trees=farTrees();else{ENV.trees=TR0;TR0.clear();if(FLD.trees)for(const [x,z,q] of FLD.trees)tree(x,z,q,relief(x,z));}return FLD;}
+// file a tree under every 20 m square its crown reaches
+function tree(x,z,s,y){const e=[x,z,11*s,3*s,y],r=3*s;for(let a=Math.floor((x-r)/20);a<=Math.floor((x+r)/20);a++)for(let b=Math.floor((z-r)/20);b<=Math.floor((z+r)/20);b++){const k=a+','+b;let l=TR0.get(k);if(!l)TR0.set(k,l=[]);l.push(e);}}
+const site=()=>FLD.sites&&(FLD.sites.find(q=>q.id===CFG.site)||FLD.sites[0]);
+@@@ old
+const onRW=(x,z)=>Math.abs(x)<FLD.W/2&&z<(FLD.z0||0)+1&&z>-FLD.L-1;
+@@@ new
+const onRW=(x,z)=>FLD.wild?FLD.near(x,z)[1]===0:Math.abs(x)<FLD.W/2&&z<(FLD.z0||0)+1&&z>-FLD.L-1;
+@@@ old
+const airSig=y=>{if(createSim.std||CFG.std)return 1;const h=Math.max(0,(FLD.el||0)+y),t=273.15+(CFG.temp??15)-0.0065*y;return Math.pow(1-2.25577e-5*h,5.2559)*288.15/t;};
+@@@ new
+const airSig=y=>{if(createSim.std||CFG.std)return 1;const h=Math.max(0,(FLD.el||0)+y),t=273.15+(CFG.temp??15)-0.0065*y;return Math.pow(1-2.25577e-5*h,5.2559)*288.15/t;};
+// what the wheels meet away from a runway: rolling resistance, grip, how much brake it will take, height of the bumps and how soft it is
+const KIND={gravel:[0.075,0.5,0.17,0.022,0],stones:[0.18,0.42,0.13,0.13,0.15],firm:[0.055,0.55,0.18,0.008,0],sand:[0.13,0.45,0.16,0.02,0.75],grass:[0.095,0.62,0.14,0.018,0],long:[0.14,0.62,0.12,0.03,0],tussock:[0.12,0.58,0.13,0.04,0],road:[0.035,0.6,0.22,0.010,0],verge:[0.1,0.55,0.14,0.04,0.1],rough:[0.15,0.58,0.12,0.06,0.1],water:[0.2,0.3,0.05,0.03,0.4]};
+function wildGround(x,z,bf){
+ const y=relief(x,z)+hill(x,z),k=FLD.kind(x,z,y),K=KIND[k],wet=CFG.wet,dry=k==='gravel'||k==='stones'||k==='firm'||k==='sand'||k==='water';let h=y,rr=K[0],soft=K[4];
+ if(CFG.bumps){const s=k==='stones'||k==='gravel'?1.7:1;h+=K[3]*bf*(Math.sin(x*0.83*s+1.1)*Math.sin(z*0.71*s)+0.6*Math.sin(z*1.9*s+x*0.57)+0.4*Math.sin(x*2.7*s-z*1.3));}
+ if(k==='water'){const d=FLD.water(x,z)-y;rr=Math.min(1.1,0.2+1.3*d);soft=Math.min(1,0.4+d);}
+ if(wet&&!dry)for(const [sx,sz,rx,rz] of ENV.soft){const d=((x-sx)/rx)**2+((z-sz)/rz)**2;if(d<1)soft=Math.max(soft,Math.min(1,(1-d)*3));}
+ return{h,sealed:false,rw:onRW(x,z),soft,long:k==='long'||k==='rough'||k==='tussock',kind:k,mu:K[1]*(wet&&!dry?0.6:1)*TUNE.grip,rr:rr+(wet&&!dry?0.02:0)+soft*0.14,brk:K[2]*(wet&&!dry?0.3:1)};
+}
+@@@ old
+function ground(x,z,bf=1){
+@@@ new
+function ground(x,z,bf=1){
+ if(FLD.wild)return wildGround(x,z,bf);
+@@@ old
+  if(p.y<(FAR?60:22)){const T0=ENV.trees.get(Math.floor(p.x/20)+','+Math.floor(p.z/20));if(T0)for(const [tx,tz,th,tr,tb] of T0){
+@@@ new
+  if(p.y<(FAR?60:22)+(FLD.wild?relief(p.x,p.z):0)){const T0=ENV.trees.get(Math.floor(p.x/20)+','+Math.floor(p.z/20));if(T0)for(const [tx,tz,th,tr,tb] of T0){
+@@@ old
+   const n=new V3(-v.x,0,-v.z),vh=n.length();n.multiplyScalar(1/vh);hit(n,Math.min(mEff(n)*vh*0.7,1900));S.fb.push([x,z,S.t]);if(!wk&&!S.crashed)S.crashed='Hit the fence';
+  }
+ }
+ if(W)S.w.copy(W.applyQuaternion(qi));
+@@@ new
+   const n=new V3(-v.x,0,-v.z),vh=n.length();n.multiplyScalar(1/vh);hit(n,Math.min(mEff(n)*vh*0.7,1900));S.fb.push([x,z,S.t]);if(!wk&&!S.crashed)S.crashed='Hit the fence';
+  }
+ }
+ if(W)S.w.copy(W.applyQuaternion(qi));
+}
+// Overhead wires: a line between two poles, with sag. Catching one costs most of your speed and pitches you at the ground
+function wires(dt){
+ if(S.crashed||S.pos.y-relief(S.pos.x,S.pos.z)>20)return;const qi=S.q.clone().invert(),c=AC.cg,b2=AC.span/2,v=new V3();
+ for(const [x0,z0,x1,z1,H,sag] of FLD.wires){const L=Math.hypot(x1-x0,z1-z0),ex=(x1-x0)/L,ez=(z1-z0)/L,X=S.pos.x-x0,Z=S.pos.z-z0,al=X*ex+Z*ez;if(Math.abs(X*-ez+Z*ex)>7||al<-7||al>L+7)continue;
+  const y0=relief(x0,z0)+H,y1=relief(x1,z1)+H;for(let t=Math.max(0,al-6.5);t<=Math.min(L,al+6.5);t+=0.3){const q=t/L;v.set(x0+ex*t,y0+(y1-y0)*q-sag*4*q*(1-q),z0+ez*t).sub(S.pos).applyQuaternion(qi).add(c);const ax=Math.abs(v.x);
+   if(ax<0.45&&v.y>P.gear[1]&&v.y<P.wy+0.12&&v.z>P.nose[1]&&v.z<3||ax<b2&&Math.abs(v.y-P.wy)<0.2&&v.z>P.LE-0.05&&v.z<P.LE+1.5||ax<P.gear[0]+0.15&&ax>P.gear[0]-0.25&&v.y>P.gear[1]&&v.y<P.gear[1]+P.tyre.d&&Math.abs(v.z-P.gear[2])<P.tyre.d/2){S.crashed='Hit the power line';S.vel.multiplyScalar(0.45);S.w.x-=1.6;S.w.z+=(v.x>0?-1:1)*Math.min(1,ax)*0.8;return;}}}
+@@@ old
+  if(p.y<(FAR?60:22)){const T0=ENV.trees.get(Math.floor(p.x/20)+','+Math.floor(p.z/20));if(T0)for(const [tx,tz,th,tr,tb] of T0){const h=p.y-tb;if(h<th&&Math.hypot(p.x-tx,p.z-tz)<tr*Math.max(0.12,1-Math.max(0,h-th*0.2)/(th*0.8)))S.crashed='Hit the trees';}
+@@@ new
+  if(p.y<(FAR?60:22)+(FLD.wild?relief(p.x,p.z):0)){const T0=ENV.trees.get(Math.floor(p.x/20)+','+Math.floor(p.z/20));if(T0)for(const [tx,tz,th,tr,tb] of T0){const h=p.y-tb;if(h<th&&Math.hypot(p.x-tx,p.z-tz)<tr*Math.max(0.12,1-Math.max(0,h-th*0.2)/(th*0.8)))S.crashed='Hit the trees';}
+@@@ old
+ if(FLD.fences)fence(dt,wk);if(ENV.blocks.length)block(dt,wk);
+@@@ new
+ if(FLD.wild&&!wk&&!S.crashed){const w=FLD.water(S.pos.x,S.pos.z);if(w-relief(S.pos.x,S.pos.z)>0.75&&S.pos.y<w+AC.h0-0.55)S.crashed=w===FLD.LK?'Went into the lake':'Went into the river';}
+ if(FLD.wires)wires(dt);if(FLD.fences)fence(dt,wk);if(ENV.blocks.length)block(dt,wk);
+@@@ old
+ if(scn==='final'){
+@@@ new
+ const st=site();
+ if(st&&scn!=='spin'){ // off-airport sites: any heading, any slope
+  const fin=scn==='final',[x,z]=fin?FLD.at(st,0,-st.fd):FLD.at(st,0,st.td>0?5:st.L-5),yaw=-st.a+(fin||st.td>0?0:Math.PI),f=new V3(-Math.sin(yaw),0,-Math.cos(yaw)),up=new V3(0,1,0);
+  if(fin){S.flap=1;S.flapPos=FLAPS[1]*D;const v=Math.sqrt(AC.mass/430*14.42/AC.W.S/airSig(46))*P.vref;S.pos.set(x,st.fh+relief(st.x,st.z),z);
+   const w=windAt(S.pos,0),cw=w.x*Math.cos(yaw)-w.z*Math.sin(yaw),cr=Math.asin(cl(-cw/v,-0.6,0.6));S.q.setFromAxisAngle(new V3(1,0,0),-3*D).premultiply(new Q().setFromAxisAngle(up,yaw-cr));
+   const a=yaw-cr;S.vel.set(-Math.sin(a)*v+w.x,-1.5,-Math.cos(a)*v+w.z);S.thr=S.thrEff=cl(0.3*64/AC.E.hp*(P.eng?AC.mass/450:1),0.15,0.4);S.rpm=AC.E.rpm*0.62;}
+  else{S.flap=opt.flap??0;S.flapPos=FLAPS[S.flap]*D;const gr=(relief(x+f.x*2.5,z+f.z*2.5)-relief(x-f.x*2.5,z-f.z*2.5))/5,rx=Math.cos(yaw),rz=-Math.sin(yaw),rl=(relief(x+rx,z+rz)-relief(x-rx,z-rz))/2;
+   S.q.setFromAxisAngle(new V3(0,0,1),Math.atan(rl)).premultiply(new Q().setFromAxisAngle(new V3(1,0,0),AC.pitch3+Math.atan(gr))).premultiply(new Q().setFromAxisAngle(up,yaw));S.pos.set(x,0,z);S.vel.set(0,0,0);S.thr=S.thrEff=0;S.rpm=AC.E.idle;
+   S.pos.y=-1e9;for(const G of GEAR){const r=G.r.clone().applyQuaternion(S.q);S.pos.y=Math.max(S.pos.y,relief(r.x+x,r.z+z)-r.y-0.04);}}
+ }else if(scn==='final'){
+@@@ old
+return{far:()=>FAR,rev,airSig,setField,FIELDS,GRID:{GX,GZ0,GZ1,GS,NX,NZ},fld:()=>FLD,surf,PS,S,step,hopper,feel,autoTrim,trimFor,wreck,place,windAt,ground,relief,hill,ENV,cellsNear,ZI,build,AC,CFG,TUNE};
+@@@ new
+return{far:()=>FAR,rev,site,airSig,setField,FIELDS,GRID:{GX,GZ0,GZ1,GS,NX,NZ},fld:()=>FLD,surf,PS,S,step,hopper,feel,autoTrim,trimFor,wreck,place,windAt,ground,relief,hill,ENV,cellsNear,ZI,build,AC,CFG,TUNE};
+@@@ old
+const ti=new THREE.InstancedMesh(tg,mat.tree,N),ki=new THREE.InstancedMesh(kg,mat.trunk,N);ti.castShadow=true;
+@@@ new
+const ti=new THREE.InstancedMesh(tg,mat.tree,Math.max(N,2200)),ki=new THREE.InstancedMesh(kg,mat.trunk,Math.max(N,2200));ti.castShadow=true;
+@@@ old
+function treesFor(id){if(TREES[id])return TREES[id];const F=sim.fld(),L=[],thr=relief(0,0),bush=id==='oneway';seed=id==='oneway'?4211:977;
+@@@ new
+function treesFor(id){if(TREES[id])return TREES[id];const F=sim.fld(),L=[],thr=relief(0,0),bush=id==='oneway';if(F.trees)return TREES[id]=F.trees.map(([x,z,s])=>[x,z,s,rnd()*6]);seed=id==='oneway'?4211:977;
+@@@ old
+function turangiScene(){
+ const A=sim.far(),F=sim.fld(),g=new THREE.Group(),lv=A.lv;scene.add(g);seed=1931;
+ // close up, a photo at a metre per pixel is a smear, so grass texture fades in under the wheels
+@@@ new
+function groundDetail(){
+@@@ old
+  {float a=texture2D(det,vGp.xz*vec2(.31,.17)).r+texture2D(det,vGp.zx*vec2(.021,.037)).r-1.;float n=1.-smoothstep(25.,320.,vGd);diffuseColor.rgb*=1.+a*${s}*n-.13*n;diffuseColor.rgb+=vec3(.10,.05,-.03)*max(0.,a)*${s}*n;}`);};return m;};
+@@@ new
+  {float a=texture2D(det,vGp.xz*vec2(.31,.17)).r+texture2D(det,vGp.zx*vec2(.021,.037)).r-1.;float n=1.-smoothstep(25.,320.,vGd);diffuseColor.rgb*=1.+a*${s}*n-.13*n;diffuseColor.rgb+=vec3(.10,.05,-.03)*max(0.,a)*${s}*n;}`);};return m;};
+ return rough;}
+function turangiScene(){
+ const A=sim.far(),F=sim.fld(),g=new THREE.Group(),lv=A.lv;scene.add(g);seed=1931;
+ // close up, a photo at a metre per pixel is a smear, so grass texture fades in under the wheels
+ const rough=groundDetail();
+@@@ old
+ return g;}
+
+@@@ new
+ return g;}
+
+// ---------- Backcountry: painted ground, water, rocks, wires and long grass. The land itself is F.h in the physics ----------
+const BNOTE={bar:'260 m of flat gravel between two channels. The pale strip is clear. The dark stuff is boulders, and there is a log past the far end.',
+ paddock:'300 m of grazed grass. A power line crosses the approach, then a fence, then hay bales and sheep either side of a clear lane.',
+ old:'350 m of long grass with tall pines close on both sides. Come in over the gap at the south end and leave the same way. Stumps hide near the edges, and a tree is down at the far end.',
+ ridge:'220 m along a crowned ridge. It climbs, then drops away, so you will not see the far end until you are on it. Boulders wait off both sides. Take off back the way you came.',
+ beach:'230 m of firm wet sand, 9 m wide. Drift right and the dry sand grabs. Drift left and you are in the lake.',
+ road:'280 m of gravel, 6 m wide and climbing 5 to 8%, with pines not far off each wingtip. Keep some power on after touchdown. Take off downhill.'};
+let bMap=null;
+function bushScene(){
+ const F=sim.fld(),g=new THREE.Group(),HG=sim.GRID,W0=HG.GX*2,H0=HG.GZ1-HG.GZ0,Y=(x,z)=>relief(x,z);scene.add(g);seed=5077;
+ const rough=groundDetail();
+ // paint the ground from the same surface map the wheels use, coarse first, then details on top
+ const cw=600,ch=Math.round(cw*H0/W0),px=W0/cw,c1=document.createElement('canvas'),c0=document.createElement('canvas');c1.width=c0.width=cw;c1.height=c0.height=ch;
+ {const C={gravel:[203,199,188],stones:[139,138,131],firm:[133,122,103],sand:[201,187,154],grass:[124,163,78],long:[158,164,88],tussock:[181,162,103],road:[186,171,142],verge:[117,143,76],rough:[103,140,71],water:[86,100,92]};
+  const x1=c1.getContext('2d'),x0=c0.getContext('2d'),A=x1.createImageData(cw,ch),B=x0.createImageData(cw,ch),hs=new Float32Array(cw*ch);
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)hs[j*cw+i]=relief(-HG.GX+(i+.5)*px,HG.GZ0+(j+.5)*px);
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const k=j*cw+i,x=-HG.GX+(i+.5)*px,z=HG.GZ0+(j+.5)*px,y=hs[k],dx=(hs[k+(i<cw-1?1:0)]-hs[k-(i?1:0)])/(2*px),dz=(hs[k+(j<ch-1?cw:0)]-hs[k-(j?cw:0)])/(2*px),st=Math.hypot(dx,dz),t=F.kind(x,z,y),c=C[t],n=(rnd()-.5)*(t==='stones'?44:t==='gravel'?9:14);
+   let r=c[0]+n,q=c[1]+n,b=c[2]+n*.8;if(t==='rough'||t==='tussock'){const s=clamp((st-.14)*2.2,0,1);r+=(78-r)*s*.75;q+=(104-q)*s*.75;b+=(58-b)*s*.75;if(st>.62){const e=clamp((st-.62)*4,0,.7);r+=(128-r)*e;q+=(122-q)*e;b+=(110-b)*e;}}
+   const o=k*4;A.data[o]=r;A.data[o+1]=q;A.data[o+2]=b;A.data[o+3]=B.data[o+3]=255;
+   const sh=clamp(1+(dx-dz)*.9,.55,1.35),w=t==='water';B.data[o]=(w?70:r)*sh;B.data[o+1]=(w?132:q)*sh;B.data[o+2]=(w?158:b)*sh;}
+  x1.putImageData(A,0,0);x0.putImageData(B,0,0);}
+ const K=2.5,cv=document.createElement('canvas');cv.width=cw*K;cv.height=Math.round(ch*K);const q=cv.getContext('2d'),U=x=>(x+HG.GX)/px*K,V=z=>(z-HG.GZ0)/px*K,m=K/px;q.imageSmoothingEnabled=true;q.drawImage(c1,0,0,cv.width,cv.height);
+ const q0=c0.getContext('2d');for(const [x,z,s] of F.trees){q.fillStyle='rgba(44,66,34,.5)';q.beginPath();q.arc(U(x),V(z),3.4*s*m,0,7);q.fill();q0.fillStyle='rgba(34,62,34,.85)';q0.beginPath();q0.arc((x+HG.GX)/px,(z-HG.GZ0)/px,Math.max(.8,2.6*s/px),0,7);q0.fill();}
+ const inLane=(s,f)=>{q.save();q.translate(U(s.x),V(s.z));q.rotate(s.a);q.scale(m,m);f(s);q.restore();}; // draws in metres, up the lane is -y
+ inLane(F.sites[0],s=>{const l=q.createLinearGradient(-9,0,9,0);l.addColorStop(0,'rgba(212,208,198,0)');l.addColorStop(.25,'rgba(216,212,202,.95)');l.addColorStop(.75,'rgba(216,212,202,.95)');l.addColorStop(1,'rgba(212,208,198,0)');q.fillStyle=l;q.fillRect(-9,-s.L-4,18,s.L+10);});
+ inLane(F.sites[1],s=>{q.fillStyle='rgba(158,190,98,.75)';q.fillRect(-8,-s.L,16,s.L);q.fillStyle='rgba(122,104,70,.5)';q.fillRect(-49,-6,90,2.2);});
+ inLane(F.sites[2],s=>{q.fillStyle='rgba(118,128,62,.35)';for(let i=0;i<160;i++)q.fillRect(-14+rnd()*28,-rnd()*365,.5+rnd()*1.6,3+rnd()*9);});
+ inLane(F.sites[3],s=>{q.fillStyle='rgba(196,180,124,.6)';q.fillRect(-5.5,-s.L,11,s.L);q.fillStyle='rgba(140,122,82,.5)';q.fillRect(-1.6,-s.L-60,.7,s.L+120);q.fillRect(1,-s.L-60,.7,s.L+120);});
+ inLane(F.sites[4],s=>{q.fillStyle='rgba(98,90,78,.45)';q.fillRect(-5,-s.L-20,4,s.L+40);});
+ inLane(F.sites[5],s=>{q.fillStyle='rgb(184,170,143)';q.fillRect(-3.1,-s.L-55,6.2,s.L+200);q.fillStyle='rgba(150,136,110,.6)';for(const x of[-1.5,.7])q.fillRect(x,-s.L-55,.8,s.L+200);q.fillStyle='rgba(168,152,124,.8)';q.fillRect(-15,-285,30,62);});
+ const tx=new THREE.CanvasTexture(cv);tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());tx.generateMipmaps=true;
+ g.land=rough(new THREE.MeshLambertMaterial({map:tx}),'.95');
+ // crisp surfaces close up, where a painted metre per pixel would smear
+ const lane=(s,w,v0,v1,col,off,st)=>{const G=new THREE.PlaneGeometry(w,v1-v0,Math.max(2,Math.round(w/2)),Math.round((v1-v0)/2.5)).rotateX(-Math.PI/2).translate(0,0,-(v0+v1)/2).rotateY(-s.a).translate(s.x,0,s.z),o=new THREE.Mesh(drape(G,off),rough(new THREE.MeshLambertMaterial({color:col,transparent:st<1,opacity:st}),'.8'));o.receiveShadow=true;g.add(o);return o;};
+ lane(F.sites[5],5.4,-140,330,0xb8aa8c,.05,1);lane(F.sites[1],13,2,298,0x9fc464,.05,.75);lane(F.sites[0],10,0,260,0xd6d2c6,.05,.8);
+ g.rwm={color:{set(){}}};g.mud=new THREE.Group();g.add(g.mud);for(const [x,z,rx,rz] of F.soft)g.mud.add(new THREE.Mesh(drape(new THREE.RingGeometry(.02,1,20,8).rotateX(-Math.PI/2).scale(rx,1,rz).translate(x,0,z),.09),new THREE.MeshLambertMaterial({color:0x5a5636,transparent:true,opacity:.75})));
+ // water
+ const wc=document.createElement('canvas');wc.width=wc.height=128;{const c=wc.getContext('2d');c.fillStyle='#d8e6e4';c.fillRect(0,0,128,128);for(let i=0;i<240;i++){c.fillStyle=`rgba(${rnd()<.5?'255,255,255':'120,170,175'},${.1+rnd()*.25})`;const w=2+rnd()*5,h=10+rnd()*34,x=rnd()*128,y=rnd()*128;for(const a of[0,-128])for(const b of[0,-128])c.fillRect(x+a,y+b,w,h);}}
+ const wt=k=>{const t=new THREE.CanvasTexture(wc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;},rt=wt(),lt=wt(),wm=(t,c,o)=>new THREE.MeshPhongMaterial({color:c,map:t,transparent:true,opacity:o,shininess:90,specular:0x8fb0b8,depthWrite:false});
+ {const P=[],Q=[],I=[],n=8;let k=0;for(let z=324;z>=-1396;z-=10,k++)for(let i=0;i<=n;i++){const d=-76+152*i/n;P.push(F.xr(z)+d,F.lv(z),z);Q.push(d/14,z/26);if(k&&i){const a=k*(n+1)+i;I.push(a-1,a-n-2,a,a,a-n-2,a-n-1);}}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(Q,2));b.setIndex(I);b.computeVertexNormals();const o=new THREE.Mesh(b,wm(rt,0x5f9ea6,.8));o.material.side=THREE.DoubleSide;o.receiveShadow=true;g.add(o);}
+ {const P=[-380,F.LK,560],Q=[-380/22,560/22],I=[],n=72;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;let r=20;while(F.lake(-380+Math.cos(a)*r,560+Math.sin(a)*r)<9&&r<330)r+=2;const x=-380+Math.cos(a)*r,z=560+Math.sin(a)*r;P.push(x,F.LK,z);Q.push(x/22,z/22);if(i)I.push(0,i+1,i);}
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(Q,2));b.setIndex(I);b.computeVertexNormals();const o=new THREE.Mesh(b,wm(lt,0x4a8599,.88));o.material.side=THREE.DoubleSide;g.add(o);}
+ g.tick=dt=>{rt.offset.y=(rt.offset.y+dt*.055)%1;lt.offset.x=(lt.offset.x+dt*.006)%1;};
+ // everything solid
+ const by={};for(const b of ENV.blocks)(by[b[6]]=by[b[6]]||[]).push(b);const tint=new THREE.Color(),inst=(G,mt,L,f,sh=true)=>{if(!L||!L.length)return;const o=new THREE.InstancedMesh(G,mt,L.length);L.forEach((b,i)=>{f(b,i);o.setMatrixAt(i,mx);o.setColorAt(i,tint);});o.frustumCulled=false;o.castShadow=sh;o.receiveShadow=true;g.add(o);return o;};
+ const wh=M(0xffffff),rock=new THREE.DodecahedronGeometry(1,0),bark=v=>tint.setRGB(.42+v*.16,.36+v*.13,.28+v*.1);
+ inst(rock,wh,by.boulder,([x,z,ax,az,H,a])=>{qq.setFromAxisAngle(UP,a);mx.compose(pv.set(x,Y(x,z)+H*.36,z),qq,sc.set(ax*1.18,H*.68,az*1.18));const v=.44+rnd()*.2;tint.setRGB(v,v*.98,v*.93);});
+ const cylz=new THREE.CylinderGeometry(1,.85,2,7).rotateX(Math.PI/2);
+ inst(cylz,wh,by.log,([x,z,ax,az,H,a])=>{qq.setFromAxisAngle(UP,a);mx.compose(pv.set(x,Y(x,z)+H*.45,z),qq,sc.set(ax,H*.52,az));const v=rnd();tint.setRGB(.66+v*.1,.6+v*.1,.52+v*.1);});
+ inst(cylz,wh,by['fallen tree'],([x,z,ax,az,H,a])=>{qq.setFromAxisAngle(UP,a);mx.compose(pv.set(x,Y(x,z)+H*.45,z),qq,sc.set(ax,H*.55,az));bark(.3);});
+ inst(new THREE.CylinderGeometry(.42,.5,.75,8),wh,by.stump,([x,z,,,H])=>{qq.identity();mx.compose(pv.set(x,Y(x,z)+H*.4,z),qq,sc.set(1,1,1));bark(.9);});
+ inst(new THREE.CylinderGeometry(.72,.72,1.2,12).rotateZ(Math.PI/2),wh,by['hay bale'],([x,z,,,,a])=>{qq.setFromAxisAngle(UP,a);mx.compose(pv.set(x,Y(x,z)+.7,z),qq,sc.set(1,1,1));tint.setRGB(.8,.7,.42);});
+ sheepOn(g,by.sheep||[]);
+ {const L=[];for(const [x,z,ax,az,H,a] of by['log stack']||[])for(let r=0;r<4;r++)for(let i=0;i<7-r;i++){const u=(i-(6-r)/2)*.58;L.push([x+u*Math.cos(a),z-u*Math.sin(a),.29,az,Y(x,z)+.28+r*.5,a]);}inst(cylz,wh,L,([x,z,ax,az,y,a])=>{qq.setFromAxisAngle(UP,a);mx.compose(pv.set(x,y,z),qq,sc.set(ax,ax,az));bark(rnd());});}
+ // small stones, long grass and tussock
+ {const L=[];for(let i=0;L.length<1500&&i<9000;i++){const z=rnd()<.75?-480-rnd()*460:300-rnd()*1500,x=F.xr(z)+(rnd()-.5)*158;if(F.kind(x,z,Y(x,z))==='stones')L.push([x,z,.1+rnd()*rnd()*.3]);}inst(rock,wh,L,([x,z,r])=>{qq.setFromAxisAngle(UP,rnd()*6);mx.compose(pv.set(x,Y(x,z)+r*.25,z),qq,sc.set(r*1.2,r*.7,r));const v=.46+rnd()*.24;tint.setRGB(v,v*.98,v*.93);},false);}
+ const tuft=(()=>{const P=[];for(let i=0;i<5;i++){const a=i*1.257,c=Math.cos(a),s=Math.sin(a);P.push(-s*.1,0,c*.1,s*.1,0,-c*.1,c*.34,1,s*.34);}const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.computeVertexNormals();return b;})(),tm=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+ {const s=F.sites[2],L=[];for(let i=0;i<3000;i++)L.push(F.at(s,-15+rnd()*30,-12+rnd()*380));inst(tuft,tm,L,([x,z])=>{qq.setFromAxisAngle(UP,rnd()*6);const h=.38+rnd()*.32;mx.compose(pv.set(x,Y(x,z)-.03,z),qq,sc.set(1.1,h,1.1));const v=rnd();tint.setRGB(.58+v*.14,.62+v*.08,.3+v*.08);},false);}
+ {const s=F.sites[3],L=[];for(let i=0;i<1100;i++){const u=(rnd()-.5)*70,v=-70+rnd()*380;if(Math.abs(u)>5||rnd()<.12)L.push(F.at(s,u,v));}inst(tuft,tm,L,([x,z])=>{qq.setFromAxisAngle(UP,rnd()*6);const h=.35+rnd()*.35;mx.compose(pv.set(x,Y(x,z)-.03,z),qq,sc.set(1.8,h,1.8));const v=rnd();tint.setRGB(.74+v*.12,.62+v*.1,.34+v*.08);},false);}
+ // fence, and what is left of it after you
+ {const post=[],wire=[];for(const [x0,z0,x1,z1,,st] of F.fences){const k=Math.round(Math.hypot(x1-x0,z1-z0)/st);for(let i=0;i<=k;i++)post.push([x0+(x1-x0)*i/k,z0+(z1-z0)*i/k,i%4?.06:.14,i%4?1.05:1.3]);for(let i=0;i<k;i++)for(const y of[.4,.75,1.05])for(const e of[i,i+1]){const x=x0+(x1-x0)*e/k,z=z0+(z1-z0)*e/k;wire.push(x,Y(x,z)+y,z);}}
+  const pw=mat.post||(mat.post=M(0x5b5148)),PI=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),pw,post.length),b=new THREE.BufferGeometry(),W1=wire.slice(),lie=new THREE.Quaternion();PI.frustumCulled=false;PI.castShadow=true;b.setAttribute('position',new THREE.Float32BufferAttribute(wire,3));g.add(PI,new THREE.LineSegments(b,new THREE.LineBasicMaterial({color:0x7d8488})));let shown=-1;
+  g.fenceAt=t=>{const B=(S.fb||[]).filter(f=>f[2]<=t+.001);if(B.length===shown)return;shown=B.length;const near=(x,z)=>B.some(f=>Math.hypot(f[0]-x,f[1]-z)<4.2);
+   post.forEach(([x,z,w,h],i)=>{if(near(x,z)){lie.setFromEuler(new THREE.Euler(1.45,i*1.7,0));mx.compose(pv.set(x,Y(x,z)+.09,z),lie,sc.set(w,h,w));}else{qq.identity();mx.compose(pv.set(x,Y(x,z)+h/2-.05,z),qq,sc.set(w,h,w));}PI.setMatrixAt(i,mx);});PI.instanceMatrix.needsUpdate=true;const p=b.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,near(W1[i*3],W1[i*3+2])?Y(W1[i*3],W1[i*3+2])+.05:W1[i*3+1]);p.needsUpdate=true;};g.fenceAt(-1);
+  // the power line
+  const L=[],pole=new THREE.CylinderGeometry(.11,.17,10,6),seen={};for(const [x0,z0,x1,z1,H,sag] of F.wires){const nx=(z1-z0)/72,nz=-(x1-x0)/72;for(const [x,z] of[[x0,z0],[x1,z1]]){const k=x.toFixed(0)+z.toFixed(0);if(seen[k])continue;seen[k]=1;const o=new THREE.Mesh(pole,pw);o.position.set(x,Y(x,z)+4.2,z);o.castShadow=true;g.add(o);box(.12,.12,1.7,pw,x,Y(x,z)+H+.02,z,g).rotation.y=Math.atan2(nx,nz);}
+   for(const o of[-.7,0,.7])for(let i=0;i<14;i++)for(const e of[i/14,(i+1)/14]){L.push(x0+(x1-x0)*e+nx*o,(Y(x0,z0)+H)*(1-e)+(Y(x1,z1)+H)*e-sag*4*e*(1-e),z0+(z1-z0)*e+nz*o);}}
+  const w=new THREE.BufferGeometry();w.setAttribute('position',new THREE.Float32BufferAttribute(L,3));const o=new THREE.LineSegments(w,new THREE.LineBasicMaterial({color:0x2d3338}));o.frustumCulled=false;g.add(o);}
+ // farm sheds, a ute, and old tyres marking the abandoned strip
+ for(const [i,rm] of[[0,mat.roof],[1,mat.roof2]]){const [x,z,hx,hz,H]=F.sheds[i],b=hangar(x,z,hz*2,hx*2,H*.8,rm);onLand.pop();b.position.y=Y(x,z);g.add(b);}
+ {const s=F.sites[1],[x,z]=F.at(s,-22,26),c=new THREE.Group();c.position.set(x,Y(x,z),z);c.rotation.y=.8;g.add(c);for(const [w,h,d,m,X,y,Z] of[[1.8,.7,4.8,mat.roof2,0,.85,0],[1.65,.75,1.7,mat.glass,0,1.55,-.5],[1.8,.45,1.9,mat.dark,0,1.25,1.4]])box(w,h,d,m,X,y,Z,c).castShadow=true;for(const X of[-.85,.85])for(const Z of[-1.5,1.5]){const o=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.25,12),mat.tyre);o.rotation.z=Math.PI/2;o.position.set(X,.38,Z);c.add(o);}}
+ for(const v of[0,350])for(const u of[-11,-8,8,11]){const [x,z]=F.at(F.sites[2],u,v),o=new THREE.Mesh(new THREE.TorusGeometry(.42,.17,6,12).rotateX(Math.PI/2),mat.white);o.position.set(x,Y(x,z)+.15,z);g.add(o);}
+ bMap=c0;return g;}
+// the map in the menu: tap a number to start there
+const MZ=[-1330,830];
+function bushMap(){const el=$('bmap');if(CFG.field!=='bush'||!bMap){$('bush').hidden=true;return;}$('bush').hidden=false;const F=sim.fld(),HG=sim.GRID,w=el.clientWidth||320,k=Math.min(2,devicePixelRatio||1),h=w*(MZ[1]-MZ[0])/(HG.GX*2);el.width=w*k;el.height=h*k;el.style.height=h+'px';const c=el.getContext('2d'),s=bMap.width/(HG.GX*2);c.scale(k,k);c.imageSmoothingQuality='high';c.drawImage(bMap,0,(MZ[0]-HG.GZ0)*s,bMap.width,(MZ[1]-MZ[0])*s,0,0,w,h);
+ const q=w/(HG.GX*2),X=x=>(x+HG.GX)*q,Z=z=>(z-MZ[0])*q;c.lineCap='round';
+ F.sites.forEach((p,i)=>{const on=p.id===sim.site().id,a=F.at(p,0,0),b=F.at(p,0,p.L),m=F.at(p,0,p.L/2),side=p.id==='beach'||p.id==='ridge'?1:-1,n=[X(m[0])+side*20*p.c,Z(m[1])+side*20*p.s];c.lineWidth=6;c.strokeStyle='#0b1a2b';c.beginPath();c.moveTo(X(a[0]),Z(a[1]));c.lineTo(X(b[0]),Z(b[1]));c.stroke();c.lineWidth=3;c.strokeStyle=on?'#ffd24a':'#fff';c.stroke();
+  c.beginPath();c.arc(...n,11,0,7);c.fillStyle=on?'#ffd24a':W.bush[p.id]?'#7be08a':'#fff';c.fill();c.lineWidth=2;c.strokeStyle='#0b1a2b';c.stroke();c.fillStyle='#0b1a2b';c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,n[0],n[1]+.5);p.pin=n;});
+ c.fillStyle='rgba(11,26,43,.75)';c.beginPath();c.moveTo(w-18,10);c.lineTo(w-12,28);c.lineTo(w-18,24);c.lineTo(w-24,28);c.fill();c.font='700 11px system-ui,sans-serif';c.fillText('N',w-18,36);}
+$('bmap').addEventListener('click',e=>{const r=$('bmap').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,m=44;for(const p of sim.fld().sites||[]){const d=Math.hypot(p.pin[0]-x,p.pin[1]-y);if(d<m){m=d;b=p;}}if(b)document.querySelector(`#g-site [data-v=${b.id}]`).click();});
+// which way to the next one
+let navI=-1;const navNext=()=>{const L=sim.fld().sites;if(!L)return;const i0=L.findIndex(p=>p.id===CFG.site);navI=i0;for(let k=1;k<=L.length;k++){const j=(i0+k)%L.length;if(!W.bush[L[j].id]&&j!==i0){navI=j;return;}}navI=(i0+1)%L.length;};
+const navCycle=()=>{const L=sim.fld().sites;if(L)navI=(navI+1)%L.length;navUI();};
+function navUI(){const F=sim.fld(),el=$('h-nav');if(el.hidden===!!F.sites){el.hidden=!F.sites;document.body.classList.toggle('nav',!!F.sites);}if(!F.sites)return;if(navI<0||navI>=F.sites.length)navNext();const p=F.sites[navI],m=F.at(p,0,p.L/2),dx=m[0]-S.pos.x,dz=m[1]-S.pos.z,d=Math.hypot(dx,dz),b=ang180(Math.atan2(dx,-dz)/D-(S.tel.hdg||0)),ck=(Math.round(((b+360)%360)/30)+11)%12+1;$('h-nav-t').textContent=`${navI+1} ${p.n} · ${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'} · ${ck} o'clock`;$('h-nav-a').style.transform=`rotate(${b}deg)`;}
+$('h-nav').addEventListener('click',navCycle);
+
+function sheepOn(g,L){
+ const n=L.length,B=new THREE.InstancedMesh(new THREE.BoxGeometry(0.55,0.6,1.1),mat.wool,n),H=new THREE.InstancedMesh(new THREE.BoxGeometry(0.28,0.32,0.36),mat.dark,n),LG=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.4,0.8),mat.dark,n);B.castShadow=true;
+ L.forEach(([x,z,,,,a],i)=>{const y=relief(x,z);qq.setFromAxisAngle(UP,a);sc.set(1,1,1);mx.compose(pv.set(x,y+0.65,z),qq,sc);B.setMatrixAt(i,mx);mx.compose(pv.set(x,y+0.18,z),qq,sc);LG.setMatrixAt(i,mx);mx.compose(pv.set(x-Math.sin(a)*0.7,y+0.85,z-Math.cos(a)*0.7),qq,sc);H.setMatrixAt(i,mx);});g.add(LG);LG.frustumCulled=false;
+ g.add(B,H);B.frustumCulled=H.frustumCulled=false;}
+@@@ old
+ if(FG[id])return FG[id];if(id==='turangi')return FG[id]=turangiScene();const F=sim.fld(),g=new THREE.Group(),at=(o,x,z)=>{o.position.set(x,relief(x,z),z);g.add(o);return o;};scene.add(g);seed=id==='oneway'?51:77;
+@@@ new
+ if(FG[id])return FG[id];if(id==='turangi')return FG[id]=turangiScene();if(id==='bush')return FG[id]=bushScene();const F=sim.fld(),g=new THREE.Group(),at=(o,x,z)=>{o.position.set(x,relief(x,z),z);g.add(o);return o;};scene.add(g);seed=id==='oneway'?51:77;
+@@@ old
+ const n=ENV.blocks.length,B=new THREE.InstancedMesh(new THREE.BoxGeometry(0.55,0.6,1.1),mat.wool,n),H=new THREE.InstancedMesh(new THREE.BoxGeometry(0.28,0.32,0.36),mat.dark,n),LG=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.4,0.8),mat.dark,n);B.castShadow=true;
+ ENV.blocks.forEach(([x,z,,,,a],i)=>{const y=relief(x,z);qq.setFromAxisAngle(UP,a);sc.set(1,1,1);mx.compose(pv.set(x,y+0.65,z),qq,sc);B.setMatrixAt(i,mx);mx.compose(pv.set(x,y+0.18,z),qq,sc);LG.setMatrixAt(i,mx);mx.compose(pv.set(x-Math.sin(a)*0.7,y+0.85,z-Math.cos(a)*0.7),qq,sc);H.setMatrixAt(i,mx);});g.add(LG);LG.frustumCulled=false;
+ g.add(B,H);B.frustumCulled=H.frustumCulled=false;return FG[id]=g;}
+@@@ new
+ sheepOn(g,ENV.blocks);return FG[id]=g;}
+@@@ old
+ if(fr){fieldG=fieldScene(id);fieldG.visible=true;}else if(hl){const P=hillLand.geometry.attributes.position,C=hillLand.geometry.attributes.color,a=new THREE.Color(0x6e9f4a),b=new THREE.Color(0x4c713a),d=new THREE.Color(0xa59c5f),c=new THREE.Color();
+@@@ new
+ if(fr){fieldG=fieldScene(id);fieldG.visible=true;}else if(F.wild){const P=hillLand.geometry.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,relief(P.getX(i),P.getZ(i)));P.needsUpdate=true;hillLand.geometry.computeVertexNormals();fieldG=fieldScene(id);fieldG.visible=true;hillLand.material=fieldG.land;}else if(hl){hillLand.material=hillMat;const P=hillLand.geometry.attributes.position,C=hillLand.geometry.attributes.color,a=new THREE.Color(0x6e9f4a),b=new THREE.Color(0x4c713a),d=new THREE.Color(0xa59c5f),c=new THREE.Color();
+@@@ old
+ if(e.code==='KeyC')cycleCam();if(e.code==='KeyM')snd.mute();if(e.code==='KeyP')togglePause();if(e.code==='Digit1')start('takeoff');if(e.code==='Digit2')start('final');if(e.code==='Digit3')start('spin');
+@@@ new
+ if(e.code==='KeyC')cycleCam();if(e.code==='KeyN')navCycle();if(e.code==='KeyM')snd.mute();if(e.code==='KeyP')togglePause();if(e.code==='Digit1')start('takeoff');if(e.code==='Digit2')start('final');if(e.code==='Digit3')start('spin');
+@@@ old
+const FN={home:'700 m and flat. Land and take off either way. Surface and slope are under Weather.',oneway:'420 m of grass on a valley floor, climbing 1 to 8%. Land uphill, take off back down. The head wall climbs faster than most of these engines can, so decide early.',topdress:'300 m up a spur, 7 to 16%, with a flat loading pad and fertiliser bin at the top. Land uphill and keep power on to reach the pad, or it rolls back.',turangi:'1,220 ft up at the foot of Lake Taupō, so everything takes a bit more runway. Real ground, trees and roofs from LiDAR, falling 5 m toward the lake. The fences and marker boards are solid.'};
+const fNote=()=>$('fieldnote').textContent=FN[CFG.field];
+seg('g-field',[['home','Home strip','700 m'],['oneway','One-way valley','420 m'],['topdress','Topdressing','300 m, steep'],['turangi','Turangi','NZTN, 860 m grass']],()=>CFG.field,v=>{CFG.field=v;applyField();fNote();oTmp();sim.place('takeoff');snap=true;save();});fNote();
+@@@ new
+const S_SITES=sim.FIELDS.bush.sites;
+const FN={home:'700 m and flat. Land and take off either way. Surface and slope are under Weather.',oneway:'420 m of grass on a valley floor, climbing 1 to 8%. Land uphill, take off back down. The head wall climbs faster than most of these engines can, so decide early.',topdress:'300 m up a spur, 7 to 16%, with a flat loading pad and fertiliser bin at the top. Land uphill and keep power on to reach the pad, or it rolls back.',turangi:'1,220 ft up at the foot of Lake Taupō, so everything takes a bit more runway. Real ground, trees and roofs from LiDAR, falling 5 m toward the lake. The fences and marker boards are solid.',bush:'No runways. Six places a bush aircraft can get into, and plenty that will bend it. Start anywhere, fly to the next one, and look it over before you commit.'};
+const fNote=()=>{$('fieldnote').textContent=FN[CFG.field];$('sitenote').textContent=BNOTE[CFG.site]||'';bushMap();};W.bush=W.bush||{};
+seg('g-field',[['home','Home strip','700 m'],['oneway','One-way valley','420 m'],['topdress','Topdressing','300 m, steep'],['turangi','Turangi','NZTN, 860 m grass'],['bush','Backcountry','6 rough places']],()=>CFG.field,v=>{CFG.field=v;applyField();fNote();oTmp();sim.place('takeoff');snap=true;save();});fNote();
+const siteUI=seg('g-site',S_SITES.map((p,i)=>[p.id,(i+1)+' '+p.n,p.L+' m '+{gravel:'gravel',grass:'grass',long:'long grass',tussock:'tussock',firm:'wet sand',road:'gravel road'}[p.k]]),()=>CFG.site,v=>{CFG.site=v;navI=-1;navNext();fNote();sim.place('takeoff');snap=true;save();});
+@@@ old
+ closeMenu();snap=true;const M0={spin:['Idle, stick right back.','Full rudder as it breaks. Out: opposite rudder, stick forward, ease the pull.'],final:['Short final.','Throttle back over the fence, hold it off, three-point it.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().far&&s==='final')M0[0]='Short final, runway '+CFG.rwy+'.';if(sim.fld().hill&&s!=='spin'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
+@@@ new
+ closeMenu();snap=true;const M0={spin:['Idle, stick right back.','Full rudder as it breaks. Out: opposite rudder, stick forward, ease the pull.'],final:['Short final.','Throttle back over the fence, hold it off, three-point it.'],takeoff:['Full power, feet busy.','Right rudder as it accelerates. Ease the tail up, let it fly.']}[s];if(sim.fld().far&&s==='final')M0[0]='Short final, runway '+CFG.rwy+'.';const ws=sim.site();if(ws){navI=-1;navNext();if(s!=='spin'){M0[0]=ws.n+'.';M0[1]=s==='final'?BNOTE[ws.id]:ws.td<0?'You leave the way you came in. '+(ws.id==='old'?'Hold it down for speed, then climb out through the gap.':'It falls away downhill, so keep it straight and let it fly.'):'Soft or rough going, so stick back to start with and keep it moving. Follow the arrow to the next site.';}}
+ else if(sim.fld().hill&&s!=='spin'){M0[0]=s==='final'?'Land uphill. One go at it.':'Downhill, no turning back.';M0[1]=s==='final'?(CFG.field==='topdress'?'Aim just past the bottom end, raise the nose to match the slope, keep power on to the pad.':'The valley closes at the far end. Go around before the threshold or not at all.'):'It gathers speed fast. Keep it straight and fly it off, then the ground falls away.';}
+@@@ old
+for(const k of TABS)$('t-'+k).onclick=()=>tab(k);
+@@@ new
+for(const k of TABS)$('t-'+k).onclick=()=>{tab(k);if(k==='fly')bushMap();};addEventListener('resize',()=>setTimeout(bushMap,60));
+@@@ old
+function wxUI(){const home=CFG.field==='home',b=v=>document.querySelector(`#g-strip [data-v=${v}]`);$('slope').hidden=!home;b('sealed').hidden=!home;for(const v of['sealed','grass','long'])b(v).setAttribute('aria-checked',(!home&&CFG.strip==='sealed'?'grass':CFG.strip)===v);}
+function openMenu(t){$('cap').classList.remove('on');capT=0;closeDeb();lesUI();canRes=S.t>.3&&!S.crashed;resUI();wxUI();tab(typeof t==='string'?t:LES?'les':W.tab||'fly');$('menu').hidden=false;paused=true;$('b-pause').textContent='Resume';}
+@@@ new
+function wxUI(){const home=CFG.field==='home',b=v=>document.querySelector(`#g-strip [data-v=${v}]`);$('slope').hidden=!home;$('g-strip').hidden=!!sim.fld().wild;b('sealed').hidden=!home;for(const v of['sealed','grass','long'])b(v).setAttribute('aria-checked',(!home&&CFG.strip==='sealed'?'grass':CFG.strip)===v);}
+function openMenu(t){setTimeout(bushMap);$('cap').classList.remove('on');capT=0;closeDeb();lesUI();canRes=S.t>.3&&!S.crashed;resUI();wxUI();tab(typeof t==='string'?t:LES?'les':W.tab||'fly');$('menu').hidden=false;paused=true;$('b-pause').textContent='Resume';}
+@@@ old
+for(const ev of['click','input','change'])$('menu').addEventListener(ev,e=>{const q=e.target.closest('#p-fly .seg button,#p-fly input,#p-wx .seg button,#p-wx input,#opts input');if(!q)return;if(LES){canRes=false;endLesson();}if(q.closest('#g-plane,#g-field,#g-rwy,#g-eng,#g-wing,#g-ctyre,#g-cgear,#g-ceng,#g-styre,#g-btyre,#g-vg,#g-tws'))canRes=false;resUI();setTimeout(wxUI);},true);
+@@@ new
+for(const ev of['click','input','change'])$('menu').addEventListener(ev,e=>{const q=e.target.closest('#p-fly .seg button,#p-fly input,#p-wx .seg button,#p-wx input,#opts input');if(!q)return;if(LES){canRes=false;endLesson();}if(q.closest('#g-plane,#g-field,#g-rwy,#g-site,#g-eng,#g-wing,#g-ctyre,#g-cgear,#g-ceng,#g-styre,#g-btyre,#g-vg,#g-tws'))canRes=false;resUI();setTimeout(wxUI);},true);
+@@@ old
+ const F=sim.fld(),sg=Math.cos(S.tel.hdg*D)<0?-1:1,past=Math.round(sg<0&&F.t20?S.pos.z-F.t20:-S.pos.z),vs=-td.vs,off=S.pos.x*sg,lr=off>0?'right':'left';
+@@@ new
+ const wild=sim.fld().wild; const F=sim.fld(),sg=Math.cos(S.tel.hdg*D)<0?-1:1,past=Math.round(sg<0&&F.t20?S.pos.z-F.t20:-S.pos.z),vs=-td.vs,off=S.pos.x*sg,lr=off>0?'right':'left';
+@@@ old
+ const fpm=Math.round(vs*196.85);
+@@@ new
+ const fpm=Math.round(vs*196.85);
+ if(wild){const F=sim.fld(),[p,d]=F.near(S.pos.x,S.pos.z),[u,v]=F.loc(p,S.pos.x,S.pos.z);say(`${d>1?'':grade+' '}<em>${fpm} fpm</em>, ${kind}<small>${d>60?'nowhere near a landing site':d>1?'off the edge of the '+p.n.toLowerCase():`${p.n} · ${Math.abs(u).toFixed(1)} m ${u*Math.cos((S.tel.hdg-p.h)*D)>0?'right':'left'} of the middle · ${Math.round(Math.cos((S.tel.hdg-p.h)*D)<0?v:p.L-v)} m left to use`} · ${Math.round(S.tel.ias*1.944)} kt</small>`,5);return;}
+@@@ old
+  const s=DB?DB.A.sg:1,ax=p.x-Math.cos(look.yaw)*15*s,az=p.z+Math.sin(look.yaw)*15-3*s;cam.position.set(ax,Math.max(p.y+1.3+look.pitch*12,relief(ax,az)+0.7),az);cam.lookAt(p.x,p.y+0.2,p.z);cam.fov=cam.aspect<0.8?72:40;
+@@@ new
+  const s=DB?DB.A.sg:1,wp=DB&&DB.A.wp,ou=-Math.cos(look.yaw)*15*s,oz=Math.sin(look.yaw)*15-3*s,ax=p.x+(wp?ou*wp.c-oz*wp.s:ou),az=p.z+(wp?ou*wp.s+oz*wp.c:oz);cam.position.set(ax,Math.max(p.y+1.3+look.pitch*12,relief(ax,az)+0.7),az);cam.lookAt(p.x,p.y+0.2,p.z);cam.fov=cam.aspect<0.8?72:40;
+@@@ old
+  const tw=sim.fld().tower;cam.position.set(tw[0],tw[2]+relief(tw[0],tw[1]),tw[1]);cam.lookAt(p.x,p.y+0.6,p.z);
+@@@ new
+  let tw=sim.fld().tower;if(sim.fld().wild){const F=sim.fld(),p0=F.near(p.x,p.z)[0],q=F.at(p0,(p0.id==='road'?7.6:p0.W/2+7)*(p0.id==='beach'?1:-1),p0.L*.4);tw=[...q,p0.id==='old'?3.2:4.2];}cam.position.set(tw[0],tw[2]+relief(tw[0],tw[1]),tw[1]);cam.lookAt(p.x,p.y+0.6,p.z);
+@@@ old
+function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
+@@@ new
+function hud(){navUI();const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
+@@@ old
+function analyse(F,tT,wx,crash){
+@@@ new
+function analyse(F,tT,wx,crash){
+ const wp=sim.fld().wild&&F.length?(()=>{let k=tT===null?F.length-1:F.findIndex(f=>f[0]>=tT);if(k<0)k=F.length-1;return sim.fld().near(F[k][1],F[k][3])[0];})():null;
+ if(wp){const Q=sim.fld();F=F.map(f=>{const g=f.slice(),[u,v]=Q.loc(wp,f[1],f[3]);g[1]=u;g[3]=-v;g[8]=f[8]*wp.c+f[10]*wp.s;g[10]=f[10]*wp.c-f[8]*wp.s;g[13]=((f[13]-wp.h)%360+360)%360;return g;});} // off-airport: work in the site's own axes
+@@@ old
+ let i=tT===null?F.length-1:F.findIndex(f=>f[0]>=tT);if(i<0)i=F.length-1;const n=F.length,T=F[i],sg=Math.cos(T[13]*D)>=0?1:-1,rh=sg>0?0:180,e=f=>ang180(f[13]-rh),A={crash,crT:crash?crT:null,landed:tT!==null,sg,rh,i,t:T[0]};
+@@@ new
+ let i=tT===null?F.length-1:F.findIndex(f=>f[0]>=tT);if(i<0)i=F.length-1;const n=F.length,T=F[i],sg=Math.cos(T[13]*D)>=0?1:-1,rh=sg>0?0:180,e=f=>ang180(f[13]-rh),A={crash,crT:crash?crT:null,landed:tT!==null,sg,rh,i,t:T[0],wp,G:wp?all:null};
+@@@ old
+ A.kt=T[11]*KT;A.drift=T[8]*sg*KT;A.crab=e(T);A.bank=-T[40]/D;A.off=T[1]*sg;A.along=sg<0&&sim.fld().t20?T[3]-sim.fld().t20:-T[3];A.hw=sim.fld().mow?14:9;A.xw=-wx*sg*KT; // xw + = from the right
+@@@ new
+ A.kt=T[11]*KT;A.drift=T[8]*sg*KT;A.crab=e(T);A.bank=-T[40]/D;A.off=T[1]*sg;A.along=sg<0&&sim.fld().t20?T[3]-sim.fld().t20:-T[3];A.hw=wp?wp.W/2+2:sim.fld().mow?14:9;A.xw=-wx*sg*KT; // xw + = from the right
+@@@ old
+  if(!A.landed&&!/fence|sheep|marker/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
+  else if(/sheep|marker/i.test(w))o.push(/sheep/.test(w)?'The sheep did not move. They graze close to the strip, so keep it straight and look before you pull off to the side.':'A wheel caught a marker board. They sit just outside the runway edge, so a swing at touchdown will find them.');else if(/fence/i.test(w))o.push(A.landed?'It found the fence on the ground roll. Keep it straight with small, early rudder.':'It caught the fence. Keep a touch of power on until you are past it.');else if(/Nose|Prop/.test(w))o.push(A.stick<.5?'It went over on its nose. Get the stick right back once the tail is down, and go easy on the brakes.':'It tipped onto the prop. Hard brakes, or a hard arrival with the tail high, will do that.');
+  else if(/wingtip/i.test(w))o.push(Math.abs(A.swing)>25?'The swing got away and dropped a wing.':'A wing got low. Keep the ailerons working all the way to a stop.');else o.push(`${w}.`);}
+@@@ new
+  if(!A.landed&&!/fence|sheep|marker|boulder|log|stump|tree|bale|power|river|lake/i.test(w))o.push(`It ended before the wheels were down: ${w.toLowerCase()}. Replay the last few seconds and watch speed and bank.`);
+  else if(/sheep|marker/i.test(w))o.push(/sheep/.test(w)?'The sheep did not move. They graze close to the strip, so keep it straight and look before you pull off to the side.':'A wheel caught a marker board. They sit just outside the runway edge, so a swing at touchdown will find them.');else if(/fence/i.test(w))o.push(A.landed?'It found the fence on the ground roll. Keep it straight with small, early rudder.':'It caught the fence. Keep a touch of power on until you are past it.');else if(/Nose|Prop(?! hit)/.test(w))o.push(A.stick<.5?'It went over on its nose. Get the stick right back once the tail is down, and go easy on the brakes.':'It tipped onto the prop. Hard brakes, or a hard arrival with the tail high, will do that.');
+  else if(/boulder|log|stump|tree|bale/i.test(w))o.push('It found something solid beside the clear ground. Pick your line before you commit, and keep it straight all the way to a stop.');else if(/power line/.test(w))o.push('Wires are hard to see. Look for the poles, cross above them, then steepen up.');else if(/river|lake/.test(w))o.push('Off the edge and into the water. Pick a line down the middle and keep it there.');else if(/wingtip/i.test(w))o.push(Math.abs(A.swing)>25?'The swing got away and dropped a wing.':'A wing got low. Keep the ailerons working all the way to a stop.');else o.push(`${w}.`);}
+@@@ old
+ stopT=S.onGround&&Math.hypot(S.vel.x,S.vel.z)<1.2?stopT+dt:0;if(stopT>.5&&S.t>LD.t+1.5){LD.end=S.t;LD.go=.4;}}
+function touched(){stopT=0;if(!LD||LD.end){const v=sim.windAt(S.pos,S.t);LD={t:S.t-1/60,vs:Math.max(0,S.sink||0),wx:v.x};}}
+@@@ new
+ stopT=S.onGround&&Math.hypot(S.vel.x,S.vel.z)<1.2?stopT+dt:0;if(stopT>.5&&S.t>LD.t+1.5){LD.end=S.t;LD.go=.4;if(sim.fld().wild&&!S.crashed&&!S.saved){const [p,d]=sim.fld().near(S.pos.x,S.pos.z);if(d<1.5){W.bush[p.id]=1;LD.at=p;navI=-1;CFG.site=p.id;siteUI();$('sitenote').textContent=BNOTE[p.id];navNext();save();}}}}
+function touched(){stopT=0;if(!LD||LD.end){const v=sim.windAt(S.pos,S.t);LD={t:S.t-1/60,vs:Math.max(0,S.sink||0),wx:v.x};if(sim.fld().wild){const p=sim.fld().near(S.pos.x,S.pos.z)[0];LD.wx=v.x*p.c+v.z*p.s;}}}
+@@@ old
+ $('d-t').textContent=L?(pass?`Passed: ${L.n}`:`${L.n}: not yet`):gr;$('d-s').textContent=A.landed?`${A.kind}${A.crash?'':` · score ${A.score}`}${L&&!pass&&!A.crash?` · ${goals.filter(g=>g.ok).length} of ${goals.length} goals`:''}`:'Never reached the ground on its wheels';
+@@@ new
+ $('d-t').textContent=L?(pass?`Passed: ${L.n}`:`${L.n}: not yet`):gr;$('d-s').textContent=A.landed?`${A.wp?(LD&&LD.at?A.wp.n+' · '+Object.keys(W.bush).length+' of 6 done':'Not on a landing site')+' · ':''}${A.kind}${A.crash?'':` · score ${A.score}`}${L&&!pass&&!A.crash?` · ${goals.filter(g=>g.ok).length} of ${goals.length} goals`:''}`:'Never reached the ground on its wheels';
+@@@ old
+function drawTr(){if(!DB)return;const el=$('d-svg'),w=DB.w=Math.max(200,el.clientWidth),{F,A,t0,t1}=DB,X=t=>(t-t0)/(t1-t0)*w,fs=F.filter((f,i)=>f[0]>=t0&&i%3===0),H=44,mx=(g,lo)=>Math.max(lo,...fs.map(f=>Math.abs(g(f))));
+@@@ new
+function drawTr(){if(!DB)return;const el=$('d-svg'),w=DB.w=Math.max(200,el.clientWidth),{A,t0,t1}=DB,F=A.G||DB.F,X=t=>(t-t0)/(t1-t0)*w,fs=F.filter((f,i)=>f[0]>=t0&&i%3===0),H=44,mx=(g,lo)=>Math.max(lo,...fs.map(f=>Math.abs(g(f))));
+@@@ old
+  haptics(dtf);if(S.crashed)wreckFx(dtf);if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(S.t);
+@@@ new
+  haptics(dtf);if(S.crashed)wreckFx(dtf);if(fieldG&&fieldG.fenceAt)fieldG.fenceAt(S.t);if(fieldG&&fieldG.tick)fieldG.tick(dtf);
+@@@ end
