@@ -22,8 +22,8 @@ function mkAir(C){ // C: {S,CFG,relief,far}
  const sigW=(y,U,gs)=>.29*gs*U*Math.exp(-Math.max(0,y-300)/400); // gust slider at 35%: a tenth of the wind, the standard's figure
  // ---- thermals. One possible source in each 650 m square, at its warmest likely spot
  const CELL=650,ZI=1300,src=new Map();let fld=null;
- function warm(x,z){const F=C.far(),r=C.relief,h=r(x,z);if(F&&h<F.lk+.3)return 0;const e=120,b=260;
-  return cl(1+cl(1.6*(r(x,z+e)-r(x,z-e))/(2*e),-.35,.4)+cl((h-(r(x+b,z)+r(x-b,z)+r(x,z+b)+r(x,z-b))/4)/60,-.15,.4),.3,1.7);} // slopes facing the northern sun, and tops and spurs where warm air lets go
+ function warm(x,z){const F=C.far(),r=C.relief,h=r(x,z);if(F&&(F.wet?F.wet(x,z,.3):h<F.lk+.3))return 0;const e=120,b=260,nx=F&&F.nx||0,nz=F&&F.nx!==undefined?F.nz:-1;
+  return cl(1+cl(1.6*(r(x-nx*e,z-nz*e)-r(x+nx*e,z+nz*e))/(2*e),-.35,.4)+cl((h-(r(x+b,z)+r(x-b,z)+r(x,z+b)+r(x,z-b))/4)/60,-.15,.4),.3,1.7);} // slopes facing the northern sun, and tops and spurs where warm air lets go
  function site(i,j){const f=C.CFG.field;if(f!==fld||src.size>6000){fld=f;src.clear();}const k=i+','+j;let s=src.get(k);if(!s){for(let n=0;n<4;n++){const x=(i+.1+.8*hash(i,j,1+n*2.3))*CELL,z=(j+.1+.8*hash(i,j,2+n*2.3))*CELL,w=warm(x,z);if(!s||w>s.w*1.04)s={x,z,w};}src.set(k,s);}return s;}
  const rise=()=>1+.6*(C.S.wind.therm||0),lean=()=>Math.min(1,C.S.wind.spd*1.2/(rise()*1.3));
  function cell(i,j,t,y){const o=site(i,j),th=C.S.wind,v=rise(),top=ZI/v,P=1100+top,q=t/P+hash(i,j,11),n=Math.floor(q),a=(q-n)*P,L=600+300*hash(i+n*17,j,12),d=(th.dir-10)*D,so=C.CFG.soar;

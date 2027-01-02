@@ -1,4 +1,4 @@
-// One whole job by the scripted pilot: tow, release, descend at 2300 rpm or so, land with the rope on. node fulltow.js
+// One whole job by the scripted pilot: tow, release, descend at 2300 rpm or so, land with the rope on. node fulltow.js [turangi|nzcg|lakestn]
 const {make,pilot,cl,ang,D}=require('./towbot.js');const dt=1/240;
 // returns after each step; state in c. Used in the page test as well
 function job(S,t,c,relief){const st=t.st,P=S.pos,T=S.tel,V=(T.ias||0)*1.944;S.ctl.brL=S.ctl.brR=0;
@@ -15,7 +15,7 @@ function job(S,t,c,relief){const st=t.st,P=S.pos,T=S.tel,V=(T.ias||0)*1.944;S.ct
  if(S.onGround&&c.fl)c.dn=1;if(c.dn){S.thr=0;S.ctl.p=V<36?1:cl(c.pi+(9-T.pitch)*.08-S.w.x*1.0,-.3,.9);{const rl=Math.asin(cl(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1))*D;S.ctl.r=cl(rl*.08+S.w.z*.9,-1,1);}const hd=ang(T.hdg||0);S.ctl.y=cl(-(hd*.08+P.x*.05+S.vel.x*.1)+S.w.y*1.4,-1,1);if(S.vel.length()<9)S.ctl.brL=S.ctl.brR=.2;return S.vel.length()<.6?'done':'roll';}
  pilot(S,c,{});return c.fin?'final':'down';}
 module.exports=job;
-if(require.main===module){const W=[{spd:0},{spd:3,dir:10,gust:.1,therm:3},{spd:3.1,dir:10,gust:.15,therm:3},{spd:4,dir:330,gust:.15,therm:2},{spd:3.1,dir:30,gust:.15,therm:3}];const one=process.argv[2];
- if(one===undefined){const {spawn}=require('child_process');let bad=0;Promise.all(W.map((w,i)=>new Promise(r=>{let o='';const c=spawn(process.execPath,[__filename,i]);c.stdout.on('data',d=>o+=d);c.stderr.on('data',d=>o+=d);c.on('close',k=>{if(k)bad=1;console.log(o.trim());r();});}))).then(()=>process.exitCode=bad);}
- else{const {S,t,s}=make({wind:W[one],tow:{pilot:'club'}});const c={},ev=[];let p='',q='',mc=0,L='';for(let i=0;i<240*900;i++){q=job(S,t,c,s.relief);if(q!==p){L+=` ${q}@${S.t.toFixed(0)}(${S.pos.x|0},${S.pos.z|0},${S.tel.agl|0} m,${S.cht|0}C)`;p=q;}t.step(dt);s.step(dt);mc=Math.min(mc,t.st.rel?t.st.dT:0);ev.push(...t.st.ev.splice(0));if(S.crashed||q==='done')break;}
-  const bad=S.crashed||q!=='done'||t.st.wear>.6||ev.some(e=>/fence|link|crash/.test(e[0]));console.log(bad?'FAIL':'ok','full tow, wind',JSON.stringify(W[one]),L,'| cooling',mc.toFixed(0),'| rope on',t.st.tug,'|',ev.map(e=>e[0]).join(' '),S.crashed||'');process.exitCode=bad?1:0;}}
+if(require.main===module){const W=[{spd:0},{spd:3,dir:10,gust:.1,therm:3},{spd:3.1,dir:10,gust:.15,therm:3},{spd:4,dir:330,gust:.15,therm:2},{spd:3.1,dir:30,gust:.15,therm:3}];const one=process.argv[2],field=process.argv[3]||'turangi';
+ if(one===undefined||isNaN(one)){const fd=one||'turangi';const {spawn}=require('child_process');let bad=0;Promise.all(W.map((w,i)=>new Promise(r=>{let o='';const c=spawn(process.execPath,[__filename,i,fd]);c.stdout.on('data',d=>o+=d);c.stderr.on('data',d=>o+=d);c.on('close',k=>{if(k)bad=1;console.log(o.trim());r();});}))).then(()=>process.exitCode=bad);}
+ else{const {S,t,s}=make({cfg:{field},wind:W[one],tow:{pilot:'club'}});const c={},ev=[];let p='',q='',mc=0,L='';for(let i=0;i<240*900;i++){q=job(S,t,c,s.relief);if(q!==p){L+=` ${q}@${S.t.toFixed(0)}(${S.pos.x|0},${S.pos.z|0},${S.tel.agl|0} m,${S.cht|0}C)`;p=q;}t.step(dt);s.step(dt);mc=Math.min(mc,t.st.rel?t.st.dT:0);ev.push(...t.st.ev.splice(0));if(S.crashed||q==='done')break;}
+  const bad=S.crashed||q!=='done'||t.st.wear>.6||ev.some(e=>/fence|link|crash/.test(e[0]));console.log(bad?'FAIL':'ok','full tow,',field,'wind',JSON.stringify(W[one]),L,'| cooling',mc.toFixed(0),'| rope on',t.st.tug,'|',ev.map(e=>e[0]).join(' '),S.crashed||'');process.exitCode=bad?1:0;}}

@@ -1,7 +1,7 @@
 // A scripted tug pilot. fly(opts) runs a launch in Node and returns a log. Used by towval.js
 const T=require('three'),mk=require('./phys2.js'),mkT=require('./tow.js');const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),D=57.2958,ang=h=>((h+180)%360+360)%360-180;
 function make(o={}){const s=mk(T);Object.assign(s.CFG,{plane:'paw',field:'turangi',rwy:'02',strip:'grass',fuel:70,bag:0,pilot:85,pax:0,atrim:0,bumps:1,ridge:1,soar:1},o.cfg||{});s.S.wind={spd:0,dir:0,gust:0,therm:0,...(o.wind||{})};s.place('takeoff',{trim:.25});const S=s.S,t=mkT(T,s);
- S.pos.z=(o.z??18);S.pos.y+=s.relief(0,S.pos.z)-s.relief(0,77);Object.assign(t.O,{seed:.42,...(o.tow||{})});S.cht=0;t.place(o.gap);return{s,S,t};}
+ const z0=S.pos.z;S.pos.z=(o.z??18);S.pos.y+=s.relief(0,S.pos.z)-s.relief(0,z0);Object.assign(t.O,{seed:.42,...(o.tow||{})});S.cht=0;t.place(o.gap);return{s,S,t};}
 // hold heading and speed with a gentle turn; kt is the tow speed
 function pilot(S,c,o){const dt=1/240,t=S.tel,V=(t.ias||0)*1.944,rl=Math.asin(cl(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1))*D,pit=t.pitch||0,gnd=S.onGround||(t.agl<.7&&V<(o.vr||56)&&!c.fl);
  const hd=ang((t.hdg||0)-(c.hdg||0));

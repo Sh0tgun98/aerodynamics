@@ -7,7 +7,7 @@ const O={max:5,on:1,hand:45,stay:[900,2100]}; // most in the air, handover s aft
 const L=[],ev=[],near={d:1e9,e:null},IDS=['Lima Kilo','Victor Papa','Hotel Mike','Romeo Tango','Golf November','Uniform Sierra','Papa Bravo','X-ray India'];let nid=0,al=null,alT=0;const st={hold:0,min:1e9};
 const say=(k,e)=>ev.push([k,e,S.t]),up=e=>e.st!=='parked'&&e.st!=='fall',rnd=Math.random;
 // where they land: a line beside the strip, clear of a tug on the centreline
-function line(){const F=sim.fld(),sg=sim.rev()?1:-1,x=F.far?-21:28,z0=sg<0?0:-F.L;return{x,sx:Math.sign(x),sg,h0:sg<0?0:Math.PI,zt:z0+sg*115,mid:-F.L/2};}
+function line(){const F=sim.fld(),sg=sim.rev()?1:-1,x=F.gx??(F.far?-21:28),z0=sg<0?0:-F.L;return{x,sx:Math.sign(x),sg,h0:sg<0?0:Math.PI,zt:z0+sg*115,mid:-F.L/2};}
 function adopt(g,o={}){const sig=Math.sqrt(S.sig||1),e={id:IDS[nid++%IDS.length],pos:g.pos.clone(),vel:g.vel.clone(),q:g.q.clone(),m:g.m,V:Math.max(19,(g.ias||24)/sig),hdg:g.hdg||0,bank:g.bank||0,pitch:g.pitch||0,phi:g.bank||0,Vd:0,Vt:24,br:0,brT:0,st:'soar',leg:0,t:0,left:o.left??O.stay[0]+rnd()*(O.stay[1]-O.stay[0]),k:0,srch:0,cell:null,agl:g.agl||0,w:new V3(),far:0};
  L.push(e);const f=L.filter(up);if(f.length>O.max)f[0].left=0;return e;}
 function clear(){L.length=0;ev.length=0;st.hold=0;st.min=1e9;tow.st.ent=null;}

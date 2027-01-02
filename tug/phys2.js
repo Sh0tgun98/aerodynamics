@@ -165,6 +165,16 @@ belts:[[-104,-157,-38,-157,33],[118,-476,206,-160,28],[190,-322,372,-366,26],[-1
   sheds:[[118.5,48.5,8.6,6.6,5.3],[135.5,57,4.5,4.5,3.7],[-83.5,-166.5,7.3,7.3,4.4],[-54,-84,3,6.5,3]],
   fences:[[29,-768,29,28,1.15,3],[29,28,104,28,1.15,3],[-32,-768,-32,-70,1.15,3],[-49,-60,-49,86,1.15,4],[-49,86,98,96,1.15,4],[100,78,124,88,1.25,4,'rail']], // x0,z0,x1,z1,height,post spacing
   soft:[[-4,-665,9,34],[8,-728,8,24]]},
+ // Centennial Park (NZCG), Taupo Gliding Club. Strip line, club sheds and racecourse from LINZ photos, ground from LiDAR; z=0 is the 04 end, grid axis 67.0 degrees.
+ // Estimated: thresholds, marker boards, fences, and the magnetic heading (22 degrees east of grid).
+ nzcg:{name:'Centennial Park',map:1,L:935,z0:70,W:30,mow:48,far:1,ax:67,mag:45,el:455.8,gx:24,t20:-860,s20:-915,s02:55,ends:[['04','away from town'],['22','toward the lake']],col:0x939e72,tower:[58,42,4.5],sock:[62,-60],sock2:[-52,-820],
+  belts:[[-215,-1135,-225,-800,6.5]],sheds:[],soft:[],
+  fences:[[72,-925,72,-215,1.15,4],[-40,-985,72,-925,1.15,4],[170,30,75,76,1.15,4],[75,76,-25,140,1.15,4],[-25,140,-105,212,1.15,4]]},
+ // Lake Station, Nelson Lakes Gliding Club, beside State Highway 63 near St Arnaud. z=0 is the hangar (29) end, grid axis 308.4 degrees. It falls 20 m to the far end.
+ // Estimated: thresholds, marker boards, which fences are still up, and the magnetic heading (23 degrees east of grid).
+ lakestn:{name:'Lake Station',map:1,L:1480,z0:60,W:30,mow:40,far:1,ax:308.4,mag:285,el:519.9,gx:22,t20:-1400,s20:-1465,s02:45,ends:[['29','down the valley'],['11','toward the lake']],col:0xa89e84,tower:[52,-30,4.5],sock:[56,-175],sock2:[48,-1380],
+  belts:[[62,106,212,106,13],[-205,72,-75,97,13]],sheds:[],soft:[],trailers:[[67,-118,0],[68,-104,0],[70,-96,0],[72,-84,.1],[74,-76,.1],[75,-68,.1],[66,48,1.6],[72,46,1.6],[77,46,1.6]],
+  fences:[[-47,82,-47,-1548,1.15,5],[-47,-1548,95,-1548,1.15,5],[57,-190,61,-660,1.15,4],[-47,84,84,84,1.15,4]]},
 };
 const GRIDS=createSim.grids||(createSim.grids={});
 function gridOf(id){if(GRIDS[id])return GRIDS[id];const F=FIELDS[id],g=new Float32Array(NX*NZ);
@@ -172,7 +182,11 @@ function gridOf(id){if(GRIDS[id])return GRIDS[id];const F=FIELDS[id],g=new Float
  return GRIDS[id]=g;}
 let FLD=FIELDS.home,GRID=null,FAR=null,fldId='home';
 // measured terrain (LINZ LiDAR) on nested grids, 2.5 m along the strip out to 600 m at the volcanoes, plus every tree the laser picked up
-function farOf(){const F=createSim.nztn;if(!F)return null;if(F.T)return F;const by=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;};
+function farOf(id){const F=id==='turangi'?createSim.nztn:createSim.map&&createSim.map(id);if(!F)return null;if(F.T)return F;
+ {const a=(FIELDS[id].ax??38.3)*D;F.nx=-Math.sin(a);F.nz=-Math.cos(a);} // which way north is
+ if(F.wat){for(const w of F.wat)w.B=atob(w.b);F.wet=(x,z)=>{for(const w of F.wat){const i=Math.round((x-w.x0)/w.gs),j=Math.round((z-w.z0)/w.gs);if(i<0||j<0||i>=w.nx||j>=w.nz)continue;const k=j*w.nx+i;if(!(w.B.charCodeAt(k>>3)>>(k&7)&1))return false;const h=relief(x,z);return F.lks.some(l=>l!==null&&Math.abs(h-l)<.7);}return false;};} // the lake is not always the lowest ground
+ else F.wet=(x,z,m=0)=>relief(x,z)<F.lk+m;
+ const by=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;};
  for(const L of F.lv){L.H=Float32Array.from(new Int16Array(by(L.h)),v=>v*L.s);L.h=null;}
  const d=new DataView(by(F.trees));F.T=[];for(let o=0;o<d.byteLength;o+=6){const t=d.getUint8(o+5);F.T.push([d.getInt16(o,true)/8,d.getInt16(o+2,true)/8,d.getUint8(o+4)/5,t&1,(t>>1)*.08]);}F.trees=null;return F;}
 // Solid things low enough to trip on: [x, z, half width, half length, height, heading, what it is]. Sheep on the hill strips, marker boards at Turangi
@@ -188,7 +202,7 @@ const ENV={ // shared with the scenery so what you see is what the air and the w
  soft:[[-3,-150,5,20],[4,-275,5,16],[-1,-420,7,22],[4,-560,5,18]],            // soft patches x,z,rx,rz
  mtns:[],trees:new Map(),blocks:[]};
 const MT0=ENV.mtns,TR0=ENV.trees;Object.assign(FIELDS.home,{belts:ENV.belts,sheds:ENV.sheds,soft:ENV.soft,tower:[78,-265,9],sock:[-22,-90]});
-function setField(){const id=FIELDS[CFG.field]?CFG.field:'home';if(id===fldId)return FLD;fldId=id;FLD=FIELDS[id];GRID=FLD.hill?gridOf(id):null;ENV.belts=FLD.belts;ENV.sheds=FLD.far&&createSim.nztn?FLD.sheds.concat(createSim.nztn.sheds):FLD.sheds;ENV.soft=FLD.soft;ENV.blocks=blocksOf(id);FAR=FLD.far?farOf():null;ENV.mtns=FAR?FAR.mtns:MT0;if(FAR)ENV.trees=farTrees();else{ENV.trees=TR0;TR0.clear();}return FLD;}
+function setField(){const id=FIELDS[CFG.field]?CFG.field:'home';if(id===fldId)return FLD;fldId=id;FLD=FIELDS[id];GRID=FLD.hill?gridOf(id):null;ENV.belts=FLD.belts;FAR=FLD.far?farOf(id):null;ENV.sheds=FAR?FLD.sheds.concat(FAR.sheds,(FLD.trailers||[]).map(([x,z,a])=>[x,z,a>1?4:1.1,a>1?1.1:4,2])):FLD.sheds;ENV.soft=FLD.soft;ENV.blocks=blocksOf(id);ENV.mtns=FAR?FAR.mtns:MT0;if(FAR)ENV.trees=farTrees();else{ENV.trees=TR0;TR0.clear();}return FLD;}
 function relief(x,z){
  if(FAR){const Q=FAR.lv;for(let q=0;q<Q.length;q++){const L=Q[q],N=L.nx,H=L.H;let u=(x-L.x0)/L.gs,v=(z-L.z0)/L.gs;if(!(u>=0&&v>=0&&u<N-1&&v<L.nz-1)){if(q<Q.length-1)continue;u=cl(u,0,N-1.001);v=cl(v,0,L.nz-1.001);}
    const i=u|0,j=v|0,k=j*N+i;u-=i;v-=j;return u+v<=1?H[k]+u*(H[k+1]-H[k])+v*(H[k+N]-H[k]):H[k+N+1]+(1-u)*(H[k+N]-H[k+N+1])+(1-v)*(H[k+1]-H[k+N+1]);}}
@@ -202,7 +216,7 @@ const surf=()=>(FLD.hill||FLD.far)&&CFG.strip==='sealed'?'grass':CFG.strip,tilte
 // air density against the sea-level standard day: field height, height above it, and how hot it is on the ground
 const airSig=y=>{if(createSim.std||CFG.std)return 1;const h=Math.max(0,(FLD.el||0)+y),t=273.15+(CFG.temp??15)-0.0065*y;return Math.pow(1-2.25577e-5*h,5.2559)*288.15/t;};
 function ground(x,z,bf=1){
- const rw=onRW(x,z),P=FLD.pad,pad=P&&Math.abs(x-P[0])<P[2]&&Math.abs(z-P[1])<P[3],sealed=pad||rw&&surf()==='sealed',long=!pad&&(surf()==='long'||!rw&&!(FLD.mow&&Math.abs(x)<FLD.mow&&z<FLD.z0&&z>-FLD.L)),lake=FAR&&relief(x,z)<FAR.lk,wet=CFG.wet;
+ const rw=onRW(x,z),P=FLD.pad,pad=P&&Math.abs(x-P[0])<P[2]&&Math.abs(z-P[1])<P[3],sealed=pad||rw&&surf()==='sealed',long=!pad&&(surf()==='long'||!rw&&!(FLD.mow&&Math.abs(x)<FLD.mow&&z<FLD.z0&&z>-FLD.L)),lake=FAR&&FAR.wet(x,z),wet=CFG.wet;
  let h=relief(x,z)+hill(x,z),soft=lake?1:0;
  if(!sealed&&!lake){
   if(CFG.bumps){const a=(!rw?0.035:long?0.026:0.014)*bf;h+=a*(Math.sin(x*0.83+1.1)*Math.sin(z*0.61)+0.6*Math.sin(z*1.9+x*0.37)+0.4*Math.sin(x*2.7-z*1.3));}
@@ -254,7 +268,7 @@ function windAt(p,t){
    const inn=w.therm*c.s*0.22*Math.exp(-r2)*Math.max(0,1-2.2*z)*up;v.x-=dx/R*inn;v.z-=dz/R*inn;}
   v.y-=w.therm*0.07*prof;tu+=w.therm*0.28*q*up;}
  // gusts from the slider, a little roughness through the whole warm layer, and tighter chop from wakes, rotor and thermal edges
- const sw=Math.hypot(AIR.sigW(y,w.spd,w.gust||0),FAR&&relief(p.x,p.z)<FAR.lk?0:.14*(w.therm||0)*cl(1.3-y/ZI,0,1));
+ const sw=Math.hypot(AIR.sigW(y,w.spd,w.gust||0),FAR&&FAR.wet(p.x,p.z)?0:.14*(w.therm||0)*cl(1.3-y/ZI,0,1));
  if(sw>.001||tu>.02){const g=AIR.gust(p.x-ux*w.spd*t,y,p.z-uz*w.spd*t,t,sw,tu>.02?tu:0);v.x+=g.a*ux-g.b*uz;v.z+=g.a*uz+g.b*ux;v.y+=g.c*Math.min(1,y/8);}
  return v;
 }
@@ -539,10 +553,10 @@ function core(dt,wk){
  S.vel.addScaledVector(Fw,dt/m);if(wk)hits(dt,wk);S.pos.addScaledVector(S.vel,dt);
  const dq=q.clone().multiply(new Q(S.w.x,S.w.y,S.w.z,0));
  q.x+=0.5*dt*dq.x;q.y+=0.5*dt*dq.y;q.z+=0.5*dt*dq.z;q.w+=0.5*dt*dq.w;q.normalize();
- if(!wk)for(const [r,why] of HARD){const p=r.clone().applyQuaternion(q).add(S.pos);const hl=hill(p.x,p.z);if(p.y<relief(p.x,p.z)+hl){S.crashed=dm.wing?'Wing failed in flight':FAR&&relief(p.x,p.z)<FAR.lk?'Ditched in the lake':hl>2||(GRID||FAR&&Math.hypot(relief(p.x+8,p.z)-relief(p.x-8,p.z),relief(p.x,p.z+8)-relief(p.x,p.z-8))>2.4)&&!anyC&&!onRW(p.x,p.z)&&S.vel.length()>16?'Flew into the hillside':why;break;}
+ if(!wk)for(const [r,why] of HARD){const p=r.clone().applyQuaternion(q).add(S.pos);const hl=hill(p.x,p.z);if(p.y<relief(p.x,p.z)+hl){S.crashed=dm.wing?'Wing failed in flight':FAR&&FAR.wet(p.x,p.z)?'Ditched in the lake':hl>2||(GRID||FAR&&Math.hypot(relief(p.x+8,p.z)-relief(p.x-8,p.z),relief(p.x,p.z+8)-relief(p.x,p.z-8))>2.4)&&!anyC&&!onRW(p.x,p.z)&&S.vel.length()>16?'Flew into the hillside':why;break;}
   if(p.y<(FAR?60:22)){const T0=ENV.trees.get(Math.floor(p.x/20)+','+Math.floor(p.z/20));if(T0)for(const [tx,tz,th,tr,tb] of T0){const h=p.y-tb;if(h<th&&Math.hypot(p.x-tx,p.z-tz)<tr*Math.max(0.12,1-Math.max(0,h-th*0.2)/(th*0.8)))S.crashed='Hit the trees';}
    for(const [hx,hz,ax,az,H] of ENV.sheds)if(Math.abs(p.x-hx)<ax&&Math.abs(p.z-hz)<az&&p.y-relief(hx,hz)<H*0.85)S.crashed='Hit the hangar';if(S.crashed)break;}}
- if(FAR&&!wk&&relief(S.pos.x,S.pos.z)<FAR.lk&&S.pos.y<relief(S.pos.x,S.pos.z)+AC.h0+0.25)S.crashed='Ditched in the lake';
+ if(FAR&&!wk&&FAR.wet(S.pos.x,S.pos.z)&&S.pos.y<relief(S.pos.x,S.pos.z)+AC.h0+0.25)S.crashed='Ditched in the lake';
  if(FLD.fences)fence(dt,wk);if(ENV.blocks.length)block(dt,wk);
  // engine failure after takeoff
  const agl=S.pos.y-gh-AC.h0;
@@ -589,4 +603,5 @@ build();
 return{far:()=>FAR,rev,airSig,setField,FIELDS,GRID:{GX,GZ0,GZ1,GS,NX,NZ},fld:()=>FLD,surf,PS,S,step,hopper,feel,autoTrim,trimFor,wreck,place,windAt,ground,relief,hill,ENV,cellsNear,ZI,air:AIR,build,AC,CFG,TUNE};
 }
 //PHYS-END
-if(typeof module!=='undefined'){module.exports=createSim;createSim.std=!!process.env.STD;try{new Function('createSim',require('fs').readFileSync(__dirname+'/nztn_data.js','utf8'))(createSim);}catch(e){}}
+if(typeof module!=='undefined'){module.exports=createSim;createSim.std=!!process.env.STD;try{new Function('createSim',require('fs').readFileSync(__dirname+'/nztn_data.js','utf8'))(createSim);}catch(e){}
+ const M={};createSim.map=id=>{if(!(M.MAPS&&M.MAPS[id]))try{new Function('window',require('fs').readFileSync(__dirname+'/maps/'+id+'.js','utf8'))(M);}catch(e){return null;}return M.MAPS&&M.MAPS[id];};}

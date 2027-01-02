@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tug</title>
-<meta name="description" content="Tug: a browser sim about towing gliders with a Piper Pawnee from Turangi, New Zealand.">
+<meta name="description" content="Tug: a browser sim about towing gliders with a Piper Pawnee from Turangi, Centennial Park and Lake Station, New Zealand.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f6f8fb;--pane:rgba(9,22,33,.72);--line:rgba(255,255,255,.14);--acc:#ff3d4f;--ok:#7be08a;--warn:#ffd24a}
@@ -359,7 +359,7 @@ button.small{min-height:40px;margin:4px 0 8px}
    <div id="v-out"></div>
   </details>
   <details><summary>Map data and credits</summary>
-   <p class="note">Turangi: aerial imagery sourced from the LINZ Data Service and licensed by Waikato Regional Aerial Photography Service (WRAPS) 2021 for reuse under CC BY 4.0. Elevation: LINZ and Waikato Regional Council, CC BY 4.0. Threshold positions, fence lines and soft patches are estimates. A game, not for navigation or flight training.</p>
+   <p class="note">Turangi: aerial imagery sourced from the LINZ Data Service and licensed by Waikato Regional Aerial Photography Service (WRAPS) 2021 for reuse under CC BY 4.0. Elevation: LINZ and Waikato Regional Council, CC BY 4.0. Centennial Park: Waikato aerial photos 2025–26 (Woolpert, CoLAB) and LiDAR (Waikato Regional Council). Lake Station: Tasman aerial photos 2020 (Aerial Surveys, Tasman District Council), Marlborough aerial photos 2021–22 and Tasman LiDAR. Both: LINZ elevation and 10 m satellite imagery 2024–25. All sourced from LINZ, CC BY 4.0, cropped, rotated and resized. Threshold positions, fence lines, marker boards and soft patches are estimates. A game, not for navigation or flight training.</p>
   </details>
   </section>
   </div>
@@ -368,6 +368,7 @@ button.small{min-height:40px;margin:4px 0 8px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>try{const f=JSON.parse(localStorage.getItem('tug-cfg1')).cfg.field;if(/^(nzcg|lakestn)$/.test(f))document.write('<script src="maps/'+f+'.js"><\/script>');}catch(e){}</script>
 <script>
 /*PHYS*/
 /*TOWPHYS*/
@@ -481,7 +482,7 @@ const strip=(w,z0,z1,off,x=0)=>drape(new THREE.PlaneGeometry(w,z1-z0,Math.max(2,
 const FG={};let fieldG=null;mat.pad=M(0x9a9a94);mat.truck=M(0xe0b02c);mat.wool=M(0xf1ece0);mat.steel=M(0xaab4ba);
 /*TURANGI*/
 function fieldScene(id){
- if(FG[id])return FG[id];if(id==='turangi')return FG[id]=turangiScene();const F=sim.fld(),g=new THREE.Group(),at=(o,x,z)=>{o.position.set(x,relief(x,z),z);g.add(o);return o;};scene.add(g);seed=id==='oneway'?51:77;
+ if(FG[id])return FG[id];if(sim.fld().far)return FG[id]=farScene(id);const F=sim.fld(),g=new THREE.Group(),at=(o,x,z)=>{o.position.set(x,relief(x,z),z);g.add(o);return o;};scene.add(g);seed=id==='oneway'?51:77;
  g.rw=new THREE.Mesh(strip(F.W,-F.L,0,0.05),mat.mown);g.rw.receiveShadow=true;g.add(g.rw);
  for(let z=0;z>=-F.L;z-=F.L/6)for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(0.4,0.8,6),mat.white);at(c,sd*(F.W/2+0.8),z).position.y+=0.4;}
  g.mud=new THREE.Group();g.add(g.mud);for(const [x,z,rx,rz] of F.soft){const c=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2).scale(rx,1,rz).translate(x,0,z);g.mud.add(new THREE.Mesh(drape(c,0.1),M(0x5a5636)));}
@@ -498,11 +499,12 @@ function fieldScene(id){
  ENV.blocks.forEach(([x,z,,,,a],i)=>{const y=relief(x,z);qq.setFromAxisAngle(UP,a);sc.set(1,1,1);mx.compose(pv.set(x,y+0.65,z),qq,sc);B.setMatrixAt(i,mx);mx.compose(pv.set(x,y+0.18,z),qq,sc);LG.setMatrixAt(i,mx);mx.compose(pv.set(x-Math.sin(a)*0.7,y+0.85,z-Math.cos(a)*0.7),qq,sc);H.setMatrixAt(i,mx);});g.add(LG);LG.frustumCulled=false;
  g.add(B,H);B.frustumCulled=H.frustumCulled=false;return FG[id]=g;}
 let setWr=null;
+const rwyUI=()=>[...$('g-rwy').children].forEach((b,i)=>{const [n,s]=(sim.fld().ends||[['02','toward the lake'],['20','toward the road']])[i];b.innerHTML=`Runway ${n}<small>${s}</small>`;});
 function applyField(){
  trafClear();
  const F=sim.setField(),fr=!!F.far,hl=!!F.hill||fr,id=CFG.field;for(const k in FG)FG[k].visible=false;
  ground0.visible=patch.visible=!hl;ground1.visible=hillLand.visible=hl&&!fr;midFields.visible=!hl;oldLand.visible=ti.visible=ki.visible=!fr;scene.fog.near=fr?4000:600;scene.fog.far=fr?62000:9500;cam.far=fr?80000:14000;cam.updateProjectionMatrix();
- $('g-rwy').hidden=!F.t20;if(setWr)setWr();
+ $('g-rwy').hidden=!F.t20;rwyUI();if(setWr)setWr();
  for(const [o] of onLand)o.visible=!hl;
  if(fr){fieldG=fieldScene(id);fieldG.visible=true;}else if(hl){const P=hillLand.geometry.attributes.position,C=hillLand.geometry.attributes.color,a=new THREE.Color(0x6e9f4a),b=new THREE.Color(0x4c713a),d=new THREE.Color(0xa59c5f),c=new THREE.Color();
   for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),y=relief(x,z);P.setY(i,y);const st=Math.hypot(relief(x+10,z)-relief(x-10,z),relief(x,z+10)-relief(x,z-10))/20;c.copy(a).lerp(b,clamp((st-0.12)*1.7,0,1)).lerp(d,clamp((y-95)/160,0,0.55));C.setXYZ(i,c.r,c.g,c.b);}
@@ -581,7 +583,7 @@ function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>
  const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}
 const PN={s6:'Light and quick to swing. Pick the engine and wing below.',cub:'ZK-BKA, a PA-18A-150: 150 hp Lycoming, tandem seats, flown solo from the front. Heavier, so a swing takes longer to start and longer to stop. For the shortest takeoff, start with flaps up and pull full flap at 30 to 35 mph. Pick the engine below, and tyres and gear under Mods.',cat:'ZK-PAW, a SkyReach BushCat: 100 hp Rotax 912 ULS, side by side, short tail on sprung legs. The quickest of the four to swing, and it bounces if you let it. Speeds on its dials are in knots. Spins are prohibited in the real one.',paw:'ZK-TPO, the Taupō Gliding Club\'s tug: a PA-25-235 Pawnee D, 235 hp, one seat, low strutted wing. Light, it climbs hard. Put up to 544 kg in the hopper and it is a different aircraft: long takeoff, 60 mph stall. Hold H (or the Dump button on a phone) to open the hopper gate. The nose slopes away, so level looks nose-down. Spins are prohibited in the real one.'};
-const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:0}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});Object.assign(CFG,{plane:'paw',bag:0,pax:0,ridge:1,soar:1});if(!CFG.seen){CFG.seen=1;CFG.field='turangi';CFG.strip='grass';CFG.fuel=70;}if(!/^(home|turangi)$/.test(CFG.field))CFG.field='turangi';
+const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:0}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});Object.assign(CFG,{plane:'paw',bag:0,pax:0,ridge:1,soar:1});if(!CFG.seen){CFG.seen=1;CFG.field='turangi';CFG.strip='grass';CFG.fuel=70;}createSim.map=id=>window.MAPS&&MAPS[id];if(!/^(home|turangi)$/.test(CFG.field)&&!createSim.map(CFG.field))CFG.field='turangi';
 const loadUI=()=>{const mx=S.PLANES[CFG.plane].max;for(const i of['n-pax','l-pax','o-pax'])$(i).hidden=!mx.pax;$('n-bag').textContent=S.PLANES[CFG.plane].hopper?'Hopper load':'Baggage';for(const k of['pilot','pax','fuel','bag']){const el=$('l-'+k);el.max=mx[k];CFG[k]=Math.min(CFG[k],mx[k]);el.value=CFG[k];$('o-'+k).textContent=CFG[k]||k!=='pax'?CFG[k]+(k==='fuel'?' L':' kg'):'none';}};
 const oPsi=()=>{$('c-psi').value=CFG.psi;$('o-psi').textContent=Math.round(S.PLANES[CFG.plane].tyre.p*CFG.psi/100)+' psi';};$('c-psi').addEventListener('input',e=>{CFG.psi=+e.target.value;oPsi();save();});
 const TWN={std:'Steers with the rudder, and breaks out to swivel if you push it hard.',lock:'Pinned straight for takeoff and landing. At taxi speed, push the stick forward to free it for turning, then hold the stick back and roll straight to lock it again. Locked, it will not steer, so in a crosswind use a dab of one brake.',free:'No steering at all. It just follows, so on the ground you have rudder blast and brakes.',big:'An 11 in low-pressure tailwheel. Rolls easier on soft and rough ground, and sits the tail a little higher.'};
@@ -600,9 +602,12 @@ pick('g-tws','tws',[['std','Steerable','standard'],['lock','Locking','stick back
 seg('g-ctyre',[['std','8.50 tyres','standard'],['b26','26 in','bush tyres'],['b31','31 in','bush tyres']],()=>CFG.ctyre,v=>{CFG.ctyre=v;refit();});
 seg('g-cgear',[['std','Stock gear','bungees'],['ext','Extended','3 in taller'],['lt','Long travel','tall, on shocks']],()=>CFG.cgear,v=>{CFG.cgear=v;refit();});
 seg('g-wing',Object.entries(S.WING).map(([k])=>[k,...{std:['Standard','34.5 ft · 155 ft²'],sport:['Sport Wing','30.4 ft · 138 ft²'],w116:['116 wing','29.5 ft · 116 ft²']}[k]]),()=>CFG.wing,v=>{CFG.wing=v;cfgChanged();});
-const FN={home:'700 m and flat. Land and take off either way. Surface and slope are under Weather.',oneway:'420 m of grass on a valley floor, climbing 1 to 8%. Land uphill, take off back down. The head wall climbs faster than most of these engines can, so decide early.',topdress:'300 m up a spur, 7 to 16%, with a flat loading pad and fertiliser bin at the top. Land uphill and keep power on to reach the pad, or it rolls back.',turangi:'1,220 ft up at the foot of Lake Taupō, so everything takes a bit more runway. Real ground, trees and roofs from LiDAR, falling 5 m toward the lake. The fences and marker boards are solid.'};
+const FN={home:'700 m and flat. Land and take off either way. Surface and slope are under Weather.',oneway:'420 m of grass on a valley floor, climbing 1 to 8%. Land uphill, take off back down. The head wall climbs faster than most of these engines can, so decide early.',topdress:'300 m up a spur, 7 to 16%, with a flat loading pad and fertiliser bin at the top. Land uphill and keep power on to reach the pad, or it rolls back.',turangi:'1,220 ft up at the foot of Lake Taupō, so everything takes a bit more runway. Real ground, trees and roofs from LiDAR, falling 5 m toward the lake. The fences and marker boards are solid.',nzcg:'1,500 ft up on the edge of Taupō, home of the Taupō Gliding Club. Flat and nearly a kilometre long, with the racecourse on one side and Mount Tauhara standing 2,000 ft above you to the south-east. Runway 07 is not marked here, but the grass is there.',lakestn:'1,700 ft up on the valley floor near St Arnaud, home of the Nelson Lakes Gliding Club, which launches by winch. The strip is 1.5 km long beside the highway and falls 20 m toward the 11 end. Hills on both sides, so a valley wind gives lift on one and sink on the other.'};
 const fNote=()=>$('fieldnote').textContent=FN[CFG.field];
-seg('g-field',[['home','Home strip','700 m'],['turangi','Turangi','NZTN, 860 m grass']],()=>CFG.field,v=>{CFG.field=v;applyField();fNote();oTmp();sim.place('takeoff');snap=true;save();});fNote();
+let fWant=null;const fSet=v=>{const m=sim.fld().mag||0;CFG.field=v;sim.setField();W.dir=(Math.round((W.dir-m+(sim.fld().mag||0))/10)*10%360+360)%360;$('w-dir').value=W.dir;applyField();fNote();oTmp();sim.place('takeoff');snap=true;save();}; // the wind keeps its angle to the runway
+const fUpd=seg('g-field',[['turangi','Turangi','860 m'],['nzcg','Centennial Park','Taupō, 1,000 m'],['lakestn','Lake Station','St Arnaud, 1,540 m'],['home','Home strip','700 m']],()=>CFG.field,v=>{fWant=v;
+ if(!sim.FIELDS[v].map||createSim.map(v)){fSet(v);return;}$('fieldnote').textContent='Loading the map, about 1 MB.';const s=document.createElement('script');s.src='maps/'+v+'.js';
+ s.onload=()=>{if(fWant!==v)return;if(LES||!paused){fNote();return;}fSet(v);fUpd();};s.onerror=()=>{s.remove();if(fWant===v)$('fieldnote').textContent='That map did not load. Check the connection and try again.';};document.head.append(s);});fNote();
 const rpS=()=>$('rp-s').textContent=(W.link>600?'no weak link':W.link+' daN')+', '+W.hook+' hook';
 const tseg=(id,k,o,num,f)=>seg(id,o,()=>W[k],v=>{W[k]=num?+v:v;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});rpS();save();});rpS();
 tseg('g-tgt','tgt',[['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
@@ -641,7 +646,7 @@ function wb(){$('hop').hidden=!(sim.AC.plane.hopper&&CFG.bag>0);const A=sim.AC,p
   `Empty ${empty} kg with the ${A.E.name}. ${Math.round(A.gross-A.mass)} kg spare. CG limits ${+lim.fwd.toFixed(1)}–${lim.aft} in aft of the ${cb?'wing leading edge':'prop flange'}.`;
  $('ld-s').textContent=over?'Over weight':out?'CG out of limits':`${Math.round(A.mass)} of ${A.gross} kg`;$('ld-s').className=over||out?'bad':'';$('h-eng').textContent=A.E.name.replace('Rotax ','')+' · '+Math.round(A.mass)+' kg';}
 function cfgChanged(){sim.build();buildModel();wb();save();}
-function applyStrip(){const g=CFG.strip!=='sealed',w=CFG.wet;rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):g?(w?mat.mownWet:mat.mown):w?mat.tarWet:mat.tar;if(fieldG&&fieldG.rwm){fieldG.rwm.color.set(CFG.strip==='long'?(w?0x7c8740:0x93a04a):w?0x708c4a:0x86a656);fieldG.mud.visible=!!w;}else if(fieldG){fieldG.rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):w?mat.mownWet:mat.mown;fieldG.mud.visible=!!w;}const hm=!sim.fld().hill&&!sim.fld().far;marks.visible=hm&&!g;cones.visible=hm&&g;mud.visible=!!(hm&&g&&w);}
+function applyStrip(){const g=CFG.strip!=='sealed',w=CFG.wet;rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):g?(w?mat.mownWet:mat.mown):w?mat.tarWet:mat.tar;if(fieldG&&fieldG.rwm){fieldG.rwm.color.set(CFG.strip==='long'?(w?0x7c8740:0x93a04a):w?0x708c4a:sim.fld().col||0x86a656);fieldG.mud.visible=!!w;}else if(fieldG){fieldG.rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):w?mat.mownWet:mat.mown;fieldG.mud.visible=!!w;}const hm=!sim.fld().hill&&!sim.fld().far;marks.visible=hm&&!g;cones.visible=hm&&g;mud.visible=!!(hm&&g&&w);}
 const setW=()=>{S.wind.spd=W.spd*0.5144;S.wind.dir=W.dir-(sim.fld().mag||0);S.wind.gust=W.gst;S.wind.therm=W.therm;$('o-therm').textContent=['none','weak','light','fair','good','strong','strong','rough','rough'][W.therm*2]||W.therm;
  $('o-spd').textContent=W.spd+' kt';$('o-dir').textContent=String(W.dir).padStart(3,'0')+'°';$('o-gst').textContent=Math.round(W.gst*100)+'%';
  $('h-wind').textContent=W.spd?String(W.dir).padStart(3,'0')+'/'+W.spd:'calm';save();};
@@ -824,7 +829,7 @@ function frame(now){
  if(!DB){const G=S.gear,am=sim.AC.plane.leg.arm,k=S.crashed&&S.wk||{};if(!k.L)legL.rotation.z=-Math.min(0.6,(G[0].d||0)/am);if(!k.R)legR.rotation.z=Math.min(0.6,(G[1].d||0)/am);}
  const rpm=S.rpm;blades.rotation.z+=rpm/sim.AC.E.ratio/60*2*Math.PI*(DB?rdt:dtf);blades.visible=rpm/sim.AC.E.ratio<930||blades.scale.x<1;disc.visible=!blades.visible;
  windsock(dtf);
- sun.position.set(S.pos.x+(sim.fld().far?-70:60),S.pos.y+(sim.fld().far?110:140),S.pos.z+(sim.fld().far?-55:50));sun.target.position.copy(S.pos);
+ {const F=sim.fld(),q=F.ax===undefined?null:(346-F.ax)*D;sun.position.set(S.pos.x+(q!==null?89*Math.sin(q):F.far?-70:60),S.pos.y+(F.far?110:140),S.pos.z+(q!==null?-89*Math.cos(q):F.far?-55:50));}sun.target.position.copy(S.pos);
  towDraw(dtf);updCam(DB&&rdt?rdt:dtf);mirror();if(!paused)fall(dtf);driftClouds(dtf);snd.update(dtf);
  for(const k of sticks){k.rotation.x=S.ctl.p*0.22+(paused?0:(S.tel.tb||0)*0.035*Math.sin(S.t*67));k.rotation.z=-S.ctl.r*0.22;}
  if(camMode===1)for(const f of gauges)f();
