@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Taildragger sim</title>
-<meta name="claude:search" content="A browser flight simulator of four tailwheel aircraft, a RANS S-6, a Piper Super Cub, a SkyReach BushCat and a Piper Pawnee, drawn in a low-poly flat-shaded style with an airstrip, pine forest, hangars and snow-capped volcanoes. Pick the engine (Rotax 503, 582, 912 UL, 912 ULS) and wing, set pilot, passenger, fuel and baggage with a weight and balance readout, tune the tailwheel and prop effects, and fly takeoffs and landings with flaps, crosswind gusts and optional engine failures. Includes automated test flights compared with published figures.">
+<meta name="claude:search" content="A browser flight simulator of five tailwheel aircraft, a RANS S-6, a RANS S-7, a Piper Super Cub, a SkyReach BushCat and a Piper Pawnee, drawn in a low-poly flat-shaded style with an airstrip, pine forest, hangars and snow-capped volcanoes. Pick the engine (Rotax 503, 582, 912 UL, 912 ULS) and wing, set pilot, passenger, fuel and baggage with a weight and balance readout, tune the tailwheel and prop effects, and fly takeoffs and landings with flaps, crosswind gusts and optional engine failures. Includes automated test flights compared with published figures.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f6f8fb;--pane:rgba(9,22,33,.72);--line:rgba(255,255,255,.14);--acc:#ff3d4f;--ok:#7be08a;--warn:#ffd24a}
@@ -184,10 +184,12 @@ button.small{min-height:40px;margin:4px 0 8px}
   <p class="note" id="planenote"></p>
   <div class="seg" id="g-eng" role="radiogroup" aria-label="Engine"></div>
   <div class="seg" id="g-wing" role="radiogroup" aria-label="Wing"></div>
+  <div class="seg" id="g-s7v" role="radiogroup" aria-label="S-7 version"></div>
   <div class="seg" id="g-ceng" role="radiogroup" aria-label="Cub engine"></div>
   <details id="mods"><summary><span>Mods</span><span id="md-s"></span></summary>
   <div class="seg" id="g-styre" role="radiogroup" aria-label="S-6 tyres"></div>
   <div class="seg" id="g-ctyre" role="radiogroup" aria-label="Cub tyres"></div>
+  <div class="seg" id="g-ctyre7" role="radiogroup" aria-label="S-7 tyres"></div>
   <div class="seg" id="g-btyre" role="radiogroup" aria-label="BushCat tyres"></div>
   <div class="seg" id="g-cgear" role="radiogroup" aria-label="Landing gear"></div>
   <div class="seg" id="g-vg" role="radiogroup" aria-label="Vortex generators"></div>
@@ -306,7 +308,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Air density from field height, altitude and temperature. Thin air means less lift, thrust and power, so the takeoff roll grows while the indicated speeds stay the same. The home strip is at sea level.</li>
     <li>Each wing half is split into an inner panel with flaps and an outer panel with an aileron. The tailplane and fin are separate too, and each surface gets its own airflow, gusts, stall and drag. Adverse yaw, dihedral effect and wing drop come out of that.</li>
     <li>Engine torque curve, a fixed-pitch prop whose rpm rises with airspeed, slipstream over the tail and inner wing, swirl on the fin, P-factor, torque roll and prop gyroscopics.</li>
-    <li>Sideslip: the fuselage side makes side force and drag as it turns into the flow, so a slip needs bank to hold and steepens the glide. Full rudder gives about 16° of slip. The drag is matched to a published Citabria slip test and applied to all four aircraft by side area. The downwind wing stalls first, about 15% faster than wings level.</li>
+    <li>Sideslip: the fuselage side makes side force and drag as it turns into the flow, so a slip needs bank to hold and steepens the glide. Full rudder gives about 16° of slip. The drag is matched to a published Citabria slip test and applied to all five aircraft by side area. The downwind wing stalls first, about 15% faster than wings level.</li>
     <li>After a crash you keep the controls. Brakes, stick and rudder work on whatever is still attached, and the engine runs until the prop hits something or it has been upside down for a second or two. It ends when everything stops, and the whole lot is in the replay.</li>
     <li>The debrief reads the last two minutes of the flight. The score is my own scale: sink, drift, crab, centreline, swing and bounce. It isn't an instructor's marking scheme.</li>
     <li>Ground effect: within a wingspan of the ground the wing makes less drag and a little more lift, following the published curve (about half the lift-drag gone at a tenth of a span, a quarter at a quarter). The tail also loses some downwash, so the nose wants to drop and the flare needs more back stick. How much more is my estimate, set so full back stick still gets a three-pointer.</li>
@@ -320,18 +322,20 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Wind that strengthens and backs with height, so you lose headwind on short final. Shelterbelts and hangars slow the air behind them, with sink close in and chop at treetop height. Hills give lift on the windward side, sink and rotor on the lee side, and standing waves in strong wind.</li>
     <li>Drifting thermals under the clouds, with weak sink between them. Gusts vary across the airframe, so each wing feels its own.</li>
     <li>Structure: past +4 or -2 g is over the limit. The wing bends at about 4.8 g and fails at 6 g at max weight (a lighter aircraft takes more g). Flaps can tear off past 88 mph, and the wing flutters past 140 mph. Hard arrivals bend the gear.</li>
-    <li>Landing gear: each main tyre is its own spring, softer with less air, under a leg of the right type. The Cub's bungees are pre-stretched, so the legs sit still until the load beats them, then give a long soft travel and lose energy in the rubber. The Pawnee's shock struts work the same way with shock cord and a damper. The S-6 and BushCat have sprung legs that give most of it back. All of them spread as they load up, scrubbing the tyres sideways, and the wheels have to be dragged up to speed at touchdown, so a one-wheel arrival pulls the nose round. Tyre pressures are from the manuals where given; leg stiffness and bungee tension are estimates.</li>
+    <li>Landing gear: each main tyre is its own spring, softer with less air, under a leg of the right type. The Cub's bungees are pre-stretched, so the legs sit still until the load beats them, then give a long soft travel and lose energy in the rubber. The Pawnee's shock struts work the same way with shock cord and a damper. The S-6, S-7S and BushCat have sprung legs that give most of it back. The early S-7 has bungees like the Cub's. All of them spread as they load up, scrubbing the tyres sideways, and the wheels have to be dragged up to speed at touchdown, so a one-wheel arrival pulls the nose round. Tyre pressures are from the manuals where given; leg stiffness and bungee tension are estimates.</li>
     <li>BushCat: shape, CG limits, flap and elevator angles, stall speeds and speed limits are from the SkyReach maintenance manual and its operating-limits placard; climb, takeoff and glide are matched to published figures. Empty weight is the manual's 320 kg, not PAW's own. Seat and fuel arms, inertia, leg stiffness and spin behaviour are estimates. The published +6/&minus;4 g is treated as the breaking point.</li>
     <li>Vortex generators: they hold the airflow on to about 3 degrees more angle, so the stall comes 3 to 5 mph slower, then breaks a bit more sharply. The maker of the Cub's kit claims a 16% lower stall and independent testers say 4 to 8 knots. I went for the cautious end. They cost about 1 mph. Flown solo at neutral trim, the Cub runs out of up elevator before the wing stalls, so roll in nose-up trim to use them.</li>
     <li>Tailwheels: the locking one works by stick, as on some warbirds, because that needs no extra button. Fitting one to these aircraft is my simplification. The big one is an 11 in tyre on a wide fork.</li>
     <li>180 hp Cub: 13 kg more on the nose, a slightly bigger prop, and the same gross weight. The prop size and pitch are my choice, and real ones vary a lot.</li>
-    <li>S-6 and BushCat bush tyres: weights are from published tyre weights. Drag is worked out from frontal area, so treat the speed loss as an estimate.</li>
+    <li>S-6, S-7 and BushCat bush tyres: weights are from published tyre weights. Drag is worked out from frontal area, so treat the speed loss as an estimate.</li>
     <li>Super Cub tyres and gear: bush tyre sizes and weights are the maker's. Drag, tyre pressure and how well they roll over rough or soft ground are my estimates, about 6 mph lost on 26 in tyres and 10 on 31s. Low-pressure tyres are soft but springy, so on the stock bungees they bounce more. The taller set-ups sit nose-higher than the wing will hold with the power off, so expect the mains to touch a little before the tail. Use stock gear and tyres, flaps up, for the three-point lesson. Long travel is a generic set of oil and nitrogen shocks, not one maker's gear: it gives nearly a foot and lets very little of it back.</li>
     <li>Pawnee: dimensions, weights, control travels, airspeed markings and performance are from the PA-25-235 owner's handbook, with CG range and the seat, fuel and hopper arms from FAA type certificate 2A10. Empty weight is the handbook's 1,514 lb, not TPO's own. The empty CG, inertia, gear stiffness, breaking points and spin behaviour are estimates. The hopper empties in about five seconds, as the handbook says, and only the weight change is modelled, because the load sits close to the CG. No glider on the hook yet.</li>
+    <li>S-7S: control throws, balance arms and limits come from the 2012 manual, and sizes and performance from the 2020 spec sheet and its drawing. The published stall speeds (39 and 33 mph) don't give a weight. The sim gets within 3 mph of them solo, and stalls at about 46 and 39 at gross. The early S-7 uses the maker's own page and manual from about 1990. The spring and bungee rates are my estimates.</li>
+    <li>The sim is home-made, not made or endorsed by RANS.</li>
     <li>Super Cub: dimensions, weights, control travels and performance are from the PA-18-150 owner's manual, with CG range and speed limits from FAA type specification 1A2. Empty weight is the manual's 998 lb, not BKA's own. Trim winds the whole tailplane. Inertia, empty CG, gear stiffness and stall and spin behaviour are estimates tuned to the book speeds.</li>
     <li>S-6: from the RANS S-6ES build manual and three-view: shape, wheel positions, seat, fuel and baggage arms, CG limits (62.5 to 73 in aft of the prop), flap notches (11, 30 and 43°), elevator stops, washout and the slack in the tailwheel steering springs. The engine's own arm, the empty weight split, the prop curves, the strength of wakes and thermals, and the breaking points beyond the published limits are estimates.</li>
     <li>Backcountry: the land is made up. Each surface has its own drag, grip, roughness and softness, and the painted ground comes from the same map the wheels use, so what looks rough is rough. Boulders, logs, stumps, bales, sheep, trees, fences and the power line are all solid. Those surface values are my estimates.</li>
-    <li>Limits: S-6 flaps 80 mph, never exceed 130 mph; Super Cub flaps 85, never exceed 153; BushCat flaps 80, never exceed 125; Pawnee flaps 109, never exceed 156; stall buffet through the airframe before the break.</li>
+    <li>Limits: S-6 flaps 80 mph, never exceed 130 mph; S-7S flaps 80, never exceed 130; early S-7 flaps 70, never exceed 120; Super Cub flaps 85, never exceed 153; BushCat flaps 80, never exceed 125; Pawnee flaps 109, never exceed 156; stall buffet through the airframe before the break.</li>
     <li>S-6 spins are matched to RANS's written description (needs full rudder, steep, about 3 seconds a turn, out within a quarter turn). It's a game model of one, not spin training.</li>
    </ul>
   </details>
@@ -364,7 +368,7 @@ const ENG={
 const WING={std:{name:'Standard wing, 34.5 ft',span:10.52,S:14.42,cr:1.37,ct:1.37},
             sport:{name:'Sport Wing, 30.4 ft',span:9.27,S:12.78,cr:1.44,ct:1.317,gross:{'912':599,'912S':599},test:{'912':544,'912S':544}},
             w116:{name:'116 wing, 29.5 ft tapered',span:8.99,S:10.78,cr:1.40,ct:1.0}};
-const CFG={plane:'s6',field:'home',rwy:'02',site:'bar',temp:15,engine:'582',wing:'std',ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',vg:0,tws:'std',pilot:85,pax:0,fuel:40,bag:0,strip:'sealed',psi:100,atrim:1,bumps:1,fail:0,wet:0,slope:0,local:1,brk:1};
+const CFG={plane:'s6',field:'home',rwy:'02',site:'bar',temp:15,engine:'582',wing:'std',ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',s7v:'s',ctyre7:'std',vg:0,tws:'std',pilot:85,pax:0,fuel:40,bag:0,strip:'sealed',psi:100,atrim:1,bumps:1,fail:0,wet:0,slope:0,local:1,brk:1};
 const TUNE={twBreak:0.55,grip:1,steer:25,prop:1,rot:1,rudder:1,cgOff:0,rudRet:1.2,shake:1,elev:1};
 const LIM={fwd:62.5,aft:73},FLANGE=-1.516,FLAPS=[];
 const ZS=i=>FLANGE+i*0.0254,ZC=i=>i*0.0254; // station in inches -> z. S-6 measures from the prop flange, the Cub from the wing leading edge
@@ -415,18 +419,45 @@ const PLANES={
   lim:{vne:156,vfe:109,g:3.8,gn:-1.5,gb:4.6,gbn:-1.9,gu:5.7,gun:-2.3,fl:168},max:{pilot:130,pax:0,fuel:136,bag:544},eye:[0,1.02,1.50],look:-0.14,v0:32,trim:0.7,
   eng:{name:'Lycoming O-540',hp:235,rpm:2575,ratio:1,D:2.13,mass:205,idle:600,curve:1.2,J0:0.99,stat:0.893,lag:0.18,gross:1315,Ip:2.4,blades:2,cyl:6},
   wing:{name:'36.2 ft wing',span:11.03,S:17.0,cr:1.60,ct:1.482},
-  items:(E,C)=>[{m:482,p:new V3(0,0.06,(687*ZC(5.5)+205*1.2)/482),base:1},{m:E.mass,p:new V3(0,0.0,-1.20)},{m:C.pilot,p:new V3(0,0.45,ZC(57))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.72,p:new V3(0,0.10,ZC(24))},{m:C.bag,p:new V3(0,0.12,ZC(15))}]}};
+  items:(E,C)=>[{m:482,p:new V3(0,0.06,(687*ZC(5.5)+205*1.2)/482),base:1},{m:E.mass,p:new V3(0,0.0,-1.20)},{m:C.pilot,p:new V3(0,0.45,ZC(57))},{m:0,p:new V3(0,0,0)},{m:C.fuel*0.72,p:new V3(0,0.10,ZC(24))},{m:C.bag,p:new V3(0,0.12,ZC(15))}]},
+ // RANS S-7S: 2012 assembly manual (control throws, balance chart, handbook speeds), 2020 spec sheet and its three-view. Inches are from the firewall, 30.7 in ahead of the wing leading edge
+ s7:{gt:1.0,name:'RANS S-7S',LE:0,flaps:[0,17,34],wy:0.80,cy:0.12,fi:0.584,dih:1.2,hw:0,inc:[6.3,5.5],as:[15.6,-3.6],fk:0.62,fa:0.8,fd:0.15,fr:42,asR:0.3,rig:0.15,wwash:0.4,wcd:0.0240,ail:[30,33,0.24],CdA:0.33,prop:[0,-1.53],k:2.45,Ie:0.03,
+  datum:-0.78,I0:[380,0,860,0,560,0],spinV:31,vg:64,vref:26.5,cg:()=>[46.1,50.5],
+  H:{y:0.43,z:4.28,S:2.15,AR:3.5,c:0.80,inc:3.0,as:17,wash:0.3,dw:0.25,dn:20,up:28,tau:0.56,te:0.6},V:{y:0.76,z:4.45,S:0.98,AR:1.6,c:0.72,as:22,wash:0.55,swirl:0.12,d:28,tau:0.60},
+  leg:{type:'sprung rod',k:50000,F0:0,h:0.03,c:95,rat:1.0,arm:0.56,max:0.21,bend:0.168,fail:0.232},tyre:{p:25,pr:30,w:0.17,d:0.51,sec:0.125,m:7},
+  gear:[0.89,-1.209,0.086,36000,1200],tw:[-0.323,4.98,14000,900],
+  fus:[[-1.2,-0.05,0.42,0.5],[-0.4,0.05,0.85,0.7],[0.4,0.15,1.0,0.75],[1.2,0.2,0.9,0.65],[2.1,0.28,0.70,0.5],[3.0,0.35,0.50,0.32],[3.9,0.40,0.30,0.16]],
+  nose:[-0.24,-1.50],belly:[-0.50,0],fin:[1.44,4.90],
+  body:[[0,0,-1.83],[0,0.12,4.62],[-0.34,0.92,0.4],[0.34,0.92,0.4],[-0.32,-0.47,-0.7],[0.32,-0.47,-0.7],[-1.37,0.43,4.4],[1.37,0.43,4.4]],
+  lim:{vne:130,vfe:80,g:4,gn:-2,gb:4.8,gbn:-2.4,gu:6,gun:-3,fl:143},max:{pilot:130,pax:130,fuel:98,bag:22},eye:[0,0.44,0.14],look:-0.11,v0:24.5,trim:0.7,
+  eng:{name:'Rotax 912 ULS',hp:100,rpm:5800,ratio:2.43,D:1.778,mass:87,idle:1600,curve:1.2,J0:1.04,stat:0.91,lag:0.2,gross:599,Ip:0.36,blades:2},
+  wing:{name:'29.3 ft wing',span:8.915,S:13.67,cr:1.56,ct:1.507},
+  items:(E,C)=>[{m:245,p:new V3(0,0.12,(332*0.419+87*1.17)/245),base:1},{m:E.mass,p:new V3(0,0.0,-1.17)},{m:C.pilot,p:new V3(0,-0.02,0.170)},{m:C.pax,p:new V3(0,0.0,0.881)},{m:C.fuel*0.72,p:new V3(0,0.80,0.556)},{m:C.bag,p:new V3(0,0.0,1.57)}]},
+ // The first S-7: RANS's own spec page and manual, about 1990. 21 in shorter behind the wing, Rotax 582, bungee gear. Inches are from the back of the prop
+ s7e:{gt:1.0,name:'RANS S-7, early',LE:0,flaps:[0,8,16,26],wy:0.80,cy:0.12,fi:0.584,dih:1.2,hw:0,inc:[6.3,5.5],as:[15.6,-3.6],fk:0.62,fa:0.8,fd:0.15,fr:42,asR:0.3,rig:0.15,wwash:0.4,wcd:0.0250,ail:[15,30,0.54],CdA:0.44,prop:[0,-1.41],k:2.75,Ie:0.03,
+  datum:-1.41,I0:[270,0,420,0,300,0],spinV:28,vg:54,vref:24,cg:()=>[74,81],
+  H:{y:0.43,z:3.78,S:2.15,AR:3.5,c:0.80,inc:3.0,as:17,wash:0.3,dw:0.25,dn:20,up:28,tau:0.54,te:0.6},V:{y:0.76,z:3.95,S:0.98,AR:1.6,c:0.72,as:22,wash:0.55,swirl:0.12,d:28,tau:0.60},
+  leg:{type:'bungee',k:21000,F0:1350,h:0.16,c:120,rat:1.0,arm:0.50,max:0.16,bend:0.148,fail:0.190},tyre:{p:15,pr:20,w:0.19,d:0.47,sec:0.125,m:5},
+  gear:[0.86,-1.20,0.114,30000,1200],tw:[-0.13,4.483,11000,800],
+  fus:[[-1.1,-0.05,0.40,0.45],[-0.4,0.05,0.85,0.65],[0.4,0.15,1.0,0.7],[1.2,0.2,0.85,0.6],[2.0,0.28,0.6,0.42],[2.8,0.35,0.42,0.28],[3.5,0.40,0.25,0.14]],
+  nose:[-0.24,-1.38],belly:[-0.50,0],fin:[1.44,4.40],
+  body:[[0,0,-1.62],[0,0.12,4.12],[-0.32,0.92,0.4],[0.32,0.92,0.4],[-0.30,-0.47,-0.6],[0.30,-0.47,-0.6],[-1.37,0.43,3.9],[1.37,0.43,3.9]],
+  lim:{vne:120,vfe:70,g:4,gn:-2,gb:4.8,gbn:-2.4,gu:6,gun:-3,fl:132},max:{pilot:120,pax:120,fuel:49,bag:22},eye:[0,0.44,0.20],look:-0.13,v0:21.5,trim:0.7,
+  eng:{name:'Rotax 582',hp:65,rpm:6500,ratio:2.58,D:1.75,mass:52,idle:2000,curve:1.8,J0:0.96,stat:0.93,lag:0.12,gross:420,blades:2},
+  wing:{name:'29.3 ft wing',span:8.915,S:14.03,cr:1.574,ct:1.574},
+  items:(E,C)=>[{m:152,p:new V3(0,0.12,(204*0.536+52*0.98)/152),base:1},{m:E.mass,p:new V3(0,0.0,-0.98)},{m:C.pilot,p:new V3(0,-0.02,0.266)},{m:C.pax,p:new V3(0,0.0,1.028)},{m:C.fuel*0.72,p:new V3(0,0.80,0.597)},{m:C.bag,p:new V3(0,0.0,1.663)}]}};
 let P=PLANES.s6,LE=P.LE;
 const PS={gt:1.7,tb:0.15,dec:0.079,cn:0.85,cp:0.25,fus:1.242,ao:24,te:0.5,sl:0.634,sc:5,hw:2.57,bl:0.7,bd:1.0};
 // Options. Tyre and tailwheel weights are the makers' or owners'; pressures, drag and rolling behaviour are estimates. The long-travel gear is a generic oil and nitrogen shock set-up, not one maker's
 const CUBT={std:{},b26:{t:{p:8,pr:8,w:0.305,d:0.66,sec:0.25,m:12},kg:8,cd:0.075},b31:{t:{p:6,pr:8,w:0.33,d:0.787,sec:0.315,m:17},kg:20,cd:0.135}};
 const S6T={std:{},b21:{t:{p:9,pr:15,w:0.20,d:0.52,sec:0.14,m:8},kg:6,cd:0.045},b26:{t:{p:5,pr:8,w:0.305,d:0.66,sec:0.25,m:11},kg:13,cd:0.13}};
+const S7T={std:{},b22:{t:{p:9,pr:15,w:0.21,d:0.55,sec:0.15,m:8},kg:3,cd:0.03},b26:{t:{p:6,pr:8,w:0.305,d:0.66,sec:0.25,m:11},kg:8,cd:0.10}};
 const CATT={std:{},b26:{t:{p:5,pr:8,w:0.305,d:0.66,sec:0.25,m:11},kg:7,cd:0.08}};
 const CUBG={std:{y:0,x:0,kg:0,cd:0},ext:{y:0.076,x:0.05,kg:4,cd:0.008,leg:{arm:0.64}},lt:{y:0.17,x:0.09,kg:9,cd:0.02,leg:{type:'long shock',k:15000,F0:1500,h:0.04,c:2600,rat:0.8,arm:0.70,max:0.29,bend:0.30,fail:0.36,st:0.12}}};
 const O360={name:'Lycoming O-360',hp:180,rpm:2700,ratio:1,D:1.93,mass:163,idle:700,curve:1.25,J0:1.04,stat:0.89,lag:0.15,gross:794,Ip:1.85,blades:2};
-const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
+const TWR={s6:0.073,cub:0.10,cat:0.12,paw:0.115,s7:0.118},TWB=0.14,VG={a:3.3,dec:0.062,cd:0.0008,h:3,te:1.06};
 function fit(P){const id=CFG.plane,o=P.o||(P.o={tyre:P.tyre,leg:P.leg,gear:P.gear,CdA:P.CdA,tw:P.tw,as:P.as,wcd:P.wcd,H:P.H,eng:P.eng}),cub=id==='cub';
- const t=(cub?CUBT[CFG.ctyre]:id==='s6'?S6T[CFG.styre]:id==='cat'?CATT[CFG.btyre]:0)||CUBT.std,g=cub&&CUBG[CFG.cgear]||CUBG.std,big=CFG.tws==='big',dr=big?(TWB-TWR[id])*1.6:0;
+ const t=(cub?CUBT[CFG.ctyre]:id==='s6'?S6T[CFG.styre]:id==='cat'?CATT[CFG.btyre]:id==='s7'?S7T[CFG.ctyre7]:0)||CUBT.std,g=cub&&CUBG[CFG.cgear]||CUBG.std,big=CFG.tws==='big',dr=big?(TWB-TWR[id])*1.6:0;
  P.tyre=t.t||o.tyre;P.leg=g.leg?{...o.leg,...g.leg}:o.leg;P.tf=o.tyre.d/P.tyre.d;const wide=t.t&&!cub?Math.max(0,(P.tyre.w-o.tyre.w)/2):0;
  P.ax=[o.gear[0]+g.x+wide,o.gear[1]+o.tyre.d/2-g.y];P.gear=t.t||g.y?[P.ax[0],P.ax[1]-P.tyre.d/2,...o.gear.slice(2)]:o.gear;
  P.CdA=o.CdA+(t.cd||0)+g.cd+(big?0.004:0);P.xkg=(t.kg||0)+g.kg;
@@ -436,7 +467,7 @@ function fit(P){const id=CFG.plane,o=P.o||(P.o={tyre:P.tyre,leg:P.leg,gear:P.gea
 const AC={};let SURF=[],GEAR=[],HARD=[],BODY=[];
 const sf=o=>Object.assign({wash:0,swirl:0,inc:0,cd0:0.012,e:0.8,dw:0,ctrl:null,sign:1,max:0,tau:0,wing:0,flap:0,c:1},o);
 function build(){S.hop=null;
- P=PLANES[CFG.plane]||PLANES.s6;LE=P.LE;FLAPS.splice(0,9,...P.flaps);if(S.flap>=FLAPS.length)S.flap=FLAPS.length-1;
+ P=PLANES[CFG.plane==='s7'&&CFG.s7v==='early'?'s7e':CFG.plane]||PLANES.s6;LE=P.LE;FLAPS.splice(0,9,...P.flaps);if(S.flap>=FLAPS.length)S.flap=FLAPS.length-1;
  fit(P);
  const E=P.eng||ENG[CFG.engine],W=P.wing||WING[CFG.wing];
  const Z=i=>FLANGE+i*0.0254,ze=E.hp>=80?-0.96:-1.1,b1=Math.min(CFG.bag,22.7),b2g=Math.max(0,CFG.bag-22.7);
@@ -1503,7 +1534,7 @@ function buildAc(){
   o.position.copy(va).add(vb).multiplyScalar(0.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;p.add(o);return o};
  // flat strut: chord c along z, thickness t along x
  const blade=(a,b,c,t,col)=>add(loftTris([a,b].map(([x,y,z])=>[[x-t/2,y,z-c/2],[x+t/2,y,z-c/2],[x+t/2,y,z+c/2],[x-t/2,y,z+c/2]]),()=>col));
- gauges=[];if(A.id==='cub')return cubModel({add,part,piv,tube,blade,A,E});if(A.id==='cat')return catModel({add,part,piv,tube,blade,A,E});if(A.id==='paw')return pawModel({add,part,piv,tube,blade,A,E});
+ gauges=[];if(A.id==='s7')return s7Model({add,part,piv,tube,blade,A,E});if(A.id==='cub')return cubModel({add,part,piv,tube,blade,A,E});if(A.id==='cat')return catModel({add,part,piv,tube,blade,A,E});if(A.id==='paw')return pawModel({add,part,piv,tube,blade,A,E});
  // --- fuselage stations: z, half width, top, belt (bottom of glazing, then side stringer), stripe top, stripe bottom, bottom
  const HS=0.4167; // rudder hinge slope from the drawing (dz/dy)
  const F=[[-1.475,0.20,0.265,0.19,0.13,0.10,0.045],[-1.43,0.36,0.325,0.19,0.08,0.03,-0.05],[-1.26,0.43,0.356,0.20,0.03,-0.05,-0.165],[-0.769,0.49,0.396,0.274,-0.02,-0.11,-0.307],
@@ -1693,6 +1724,107 @@ function cubTextures(){if(cubTex)return cubTex;const red='#c8262c',blue='#2f7fc4
   g.fillStyle='#05080a';g.fillRect(X(-0.2325)-36,Y(0.36)-22,72,44);T('0 1 5 3 0',X(-0.2325),Y(0.36)+5,11);T('HOURS',X(-0.2325),Y(0.36)-11,9);
   const tag=(s,x,y,w,c='#ddd9cb',f='#14171a')=>{g.fillStyle=c;g.fillRect(X(x)-w/2,Y(y)-11,w,22);T(s,X(x),Y(y),13,f,800);};tag('STARTER',-0.294,0.298,78,'#efe9dd','#b3262c');tag('MIXTURE',-0.298,0.281,78,'#55604e','#e6e2d2');tag('TOW RELEASE',-0.2225,0.2315,104,'#0c0e10','#e9e6da');tag('NO SMOKING',0.107,0.2335,100,'#0c0e10','#e9e6da');tag('ZK-BKA',0.243,0.2315,82,'#55604e','#e6e2d2');tag('CABIN VENT',0.168,0.279,84,'#55604e','#e6e2d2');});
  return cubTex={R:side(1),L:side(-1),panel};}
+// ---------- RANS S-7: shape scaled off the maker's three-view, gear from the two manuals, panel laid out from a photo (z=0 is the wing leading edge, y=0 the thrust line) ----------
+const S7P={z:-0.56,hw:0.336,b:0.040,h:0.265,px:2900};S7P.top=x=>S7P.b+0.260*Math.pow(Math.max(0,1-Math.pow(Math.abs(x)/S7P.hw,3.0)),0.55);S7P.X=x=>(x+S7P.hw)*S7P.px;S7P.Y=y=>(S7P.b+S7P.h-y)*S7P.px;
+const S7I={asi:[-0.109,0.208,0.0385],alt:[-0.019,0.211,0.0385],vsi:[0.073,0.210,0.0385],slip:[-0.019,0.274]},S7ASI=v=>v<20?v*0.6:12+(v-20)*2.62;
+const S7E=four=>[['RPM',0.150,0.207],[four?'OIL TEMP':'EGT',0.216,0.205],[four?'OIL PRESS':'CHT',0.150,0.146],[four?'CHT':'WATER',0.216,0.146],['FUEL',0.151,0.085],['VOLTS',0.217,0.085]];
+const s7Tex={};
+function s7Panel(four,E){if(s7Tex[E.name])return s7Tex[E.name];const {X,Y,px}=S7P,W=Math.round(px*S7P.hw*2),H=Math.round(px*S7P.h),tex=canvasTex(W,H,c=>{
+ const T=(s,x,y,h,col='#eef2f4',w=700)=>{c.font=`${w} ${h}px Nunito,Arial,sans-serif`;c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y);},O=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill();},B=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fill();};
+ c.fillStyle='#aeb4b9';c.fillRect(0,0,W,H);let q=11;const rn=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<4000;i++){c.fillStyle=rn()<.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.05)';c.fillRect(rn()*W,rn()*H,2+rn()*3,2+rn()*3);}
+ const screw=(x,y,r=6)=>{O(x,y,r,'#5a6268');O(x-1,y-1,r*.7,'#d4dade');},tick=(x,y,r,a,l,w,col='#eef2f4')=>{const s=Math.sin(a*D),k=-Math.cos(a*D);c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x+s*r*.95,y+k*r*.95);c.lineTo(x+s*r*(.95-l),y+k*r*(.95-l));c.stroke();},num=(s,x,y,r,a,k,h)=>T(s,x+Math.sin(a*D)*r*k,y-Math.cos(a*D)*r*k,h),arc=(x,y,r,a,b,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(x,y,r,(a-90)*D,(b-90)*D);c.stroke();},
+  dial=([mx,my,r])=>{const x=X(mx),y=Y(my),p=r*px;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])screw(x+a*p*.80,y+b*p*.80,5);O(x+3,y+4,p*1.03,'rgba(0,0,0,.3)');O(x,y,p,'#14171a');O(x,y,p*.93,'#2b3035');O(x,y,p*.89,'#0d0f11');return[x,y,p*.89];};
+ const L=sim.AC.lim;
+ {const[x,y,r]=dial(S7I.asi);if(four){arc(x,y,r*.91,S7ASI(35),S7ASI(L.vfe),5,'#f4f4f0');arc(x,y,r*.98,S7ASI(53),S7ASI(105),5,'#37b25a');arc(x,y,r*.98,S7ASI(105),S7ASI(L.vne),5,'#e8c43a');}else{arc(x,y,r*.91,S7ASI(30),S7ASI(L.vfe),5,'#f4f4f0');}
+  for(let v=20;v<=140;v+=5)tick(x,y,r,S7ASI(v),v%10?.09:.15,v%10?2:3);tick(x,y,r,S7ASI(L.vne),.25,6,'#ff3a44');for(let v=20;v<=140;v+=20)num(v,x,y,r,S7ASI(v),.62,17);T('AIRSPEED',x,y-r*.27,9,'#cdd4d8');T('MPH',x,y+r*.33,11,'#cdd4d8');}
+ {const[x,y,r]=dial(S7I.alt);for(let i=0;i<50;i++)tick(x,y,r,i*7.2,i%5?.07:.15,i%5?2:3);for(let i=0;i<10;i++)num(i,x,y,r,i*36,.65,20);T('ALT',x,y-r*.3,11,'#cdd4d8');T('FEET',x,y+r*.34,9,'#cdd4d8');O(x-r*.86,y+r*.98,11,'#1b1f24');}
+ {const[x,y,r]=dial(S7I.vsi),A=v=>-90+Math.sign(v)*(Math.abs(v)<=10?Math.abs(v)*9:90+(Math.abs(v)-10)*7.2);for(let v=-20;v<=20;v++)tick(x,y,r,A(v),v%5?.07:.15,v%5?2:3);for(const v of[5,10,15,-5,-10,-15])num(Math.abs(v),x,y,r,A(v),.64,14);num('0',x,y,r,-90,.66,14);num('20',x,y,r,90,.62,14);T('VERTICAL SPEED',x+r*.05,y-r*.27,8,'#cdd4d8');T('100 FT/MIN',x+r*.05,y+r*.29,8,'#cdd4d8');}
+ {const x=X(S7I.slip[0]),y=Y(S7I.slip[1]);B(x-78,y-42,156,84,6,'#15181b');B(x-46,y-10,92,22,10,'#e6e6b8');T('L',x-50,y-26,16);T('R',x+50,y-26,16);for(const a of[-1,1])for(const b of[-1,1])screw(x+a*68,y+b*32,5);}
+ for(const [n,mx,my] of S7E(four)){const[x,y,r]=dial([mx,my,0.0268]);for(let i=0;i<=10;i++)tick(x,y,r,-120+i*24,i%5?.14:.24,i%5?2:3);if(n!=='FUEL'&&n!=='VOLTS')arc(x,y,r*.88,-60,60,5,'#37b25a');arc(x,y,r*.88,96,120,5,'#ff3a44');T(n,x,y+r*.55,n.length>6?8:10,'#e6ebee');}
+ for(const [x0,s,l] of[[-0.209,'123.45','RADIO'],[-0.140,'1200','XPDR']]){const x=X(x0),y=Y(0.124),r=0.029*px;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])screw(x+a*r*.9,y+b*r*.9,5);O(x,y,r*1.1,'#1c1f22');B(x-r*.62,y-r*.55,r*1.24,r*.72,4,'#8c9a6d');T(s,x,y-r*.18,18,'#1d2513',800);for(const k of[-.4,.4])O(x+k*r,y+r*.55,9,'#565e64');T(l,x,y-r*.82,9,'#cdd4d8');}
+ // screen surround (the picture itself is live), or a map clip on the early one
+ if(four){B(X(-0.090),Y(0.158),0.150*px,0.106*px,10,'#23272b');for(let i=0;i<2;i++)for(let j=0;j<4;j++)O(X(0.028+i*.018),Y(0.143-j*.021),12,'#3b4248');}
+ else{B(X(-0.082),Y(0.150),0.134*px,0.092*px,4,'#efe9da');T('S-7 COURIER',X(-0.015),Y(0.139),17,'#3a3f45',800);['STALL 35, FULL FLAP 30','FLAP BELOW 70','NEVER ABOVE 120','SOLO FROM THE FRONT SEAT','OVER 170 LB SOLO: ADD BAGGAGE'].forEach((s,i)=>T(s,X(-0.015),Y(0.122-i*.0125),14,'#4a5056'));}
+ const sw=(x,y,s)=>{O(X(x),Y(y),9,'#7c858b');B(X(x)-3,Y(y)-19,6,20,2,'#eef1f3');if(s)T(s,X(x),Y(y)+19,9,'#23282c');};['MASTER','STROBE','AVION','NAV','PUMP','LIGHTS','TRIM'].forEach((s,i)=>sw(-0.258+i*.0236,0.068,s));T('SWITCHES ON ↑',X(-0.187),Y(0.084),9,'#23282c');sw(0.082,0.110,'');sw(0.104,0.110,'');T('IGNITION ON ↑',X(0.093),Y(0.124),9,'#23282c');
+ {const x=X(0.093),y=Y(0.070);O(x,y,30,'#80898f');O(x,y,23,'#dfe4e7');B(x-3,y-12,6,24,2,'#30363b');}
+ {const x=X(-0.257),y=Y(0.116);B(x-15,y-50,30,100,3,'#f1efe6');B(x-8,y-42,16,84,2,'#1c1f22');T('TRIM',x,y-60,10,'#23282c');}
+ for(const [x,y,s] of[[-0.262,0.214,'CARB HEAT'],[-0.283,0.170,'CABIN HEAT'],[-0.293,0.122,'PARK BRAKE'],[-0.297,0.077,'CHOKE']]){c.save();c.translate(X(x+.024),Y(y)-14);c.rotate(-.35);B(-34,-11,72,22,2,s==='PARK BRAKE'?'#c8303a':'#15181b');T(s,2,1,10,'#fff');c.restore();}
+ for(let i=-6;i<=6;i++){const x=i*.0515;screw(X(x),Y(S7P.top(x)-.007));}for(const x of[-.326,.326])for(const y of[.06,.11,.16])screw(X(x),Y(y));});
+ tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return s7Tex[E.name]=tex;}
+// moving map on the centre screen: track up, real speed, height and the way to go
+const s7Nav={t:0,g:null,tex:null};
+function drawS7Nav(){const now=performance.now();if(now-s7Nav.t<140||!s7Nav.g)return;s7Nav.t=now;const c=s7Nav.g,W=256,H=192,t=S.tel,hd=(t.hdg||0)*D,ft=((sim.fld().el||0)+S.pos.y-sim.AC.h0)*3.281,F=sim.fld(),k=.075;c.fillStyle='#17301f';c.fillRect(0,0,W,H);c.save();c.translate(92,118);c.rotate(-hd);c.strokeStyle='rgba(150,200,160,.35)';c.lineWidth=1.5;for(const r of[40,80,130]){c.beginPath();c.arc(0,0,r,0,7);c.stroke();}
+ const px=x=>(x-S.pos.x)*k,pz=z=>(z-S.pos.z)*k;c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';const L=F.sites?F.sites.map(s=>[[s.x,s.z],F.at(s,0,s.L)]):[[[0,0],[0,-F.L]]];for(const [a,b] of L){c.beginPath();c.moveTo(px(a[0]),pz(a[1]));c.lineTo(px(b[0]),pz(b[1]));c.stroke();}c.restore();
+ c.fillStyle='#ffd24a';c.beginPath();c.moveTo(92,106);c.lineTo(100,130);c.lineTo(92,124);c.lineTo(84,130);c.fill();c.fillStyle='#0a0d10';c.fillRect(186,0,70,H);const cell=(y,l,v)=>{c.fillStyle='#8fa0ab';c.font='700 13px Arial';c.textAlign='center';c.fillText(l,221,y);c.fillStyle='#fff';c.font='800 22px Arial';c.fillText(v,221,y+23);};cell(18,'TRK',String(Math.round(t.hdg||0)||360).padStart(3,'0')+'°');cell(66,'MPH',Math.round((t.gs||0)*2.237));cell(114,'FT',Math.round(ft/10)*10);cell(160,'FPM',Math.round(S.vel.y*19.685)*10);s7Nav.tex.needsUpdate=true;}
+function s7Model({add,part,piv,tube,blade,A,E}){
+ const W=A.W,b2=W.span/2,wy=0.80,dih=A.plane.dih*D,early=CFG.s7v==='early',four=!early,BD=early?0xf2c230:0xb3262c,TR=early?0x1f4f9c:0xf3f2ee,WG=early?0xf6f0dc:0xf3f2ee,FR=mat.frame=mat.frame||M(0xe9ebec),mB=M(BD),mT=M(TR);mat.seat=mat.seat||M(0x383c42);
+ const dz=early?-0.5:0,zz=z=>z<=1.27?z:1.27+(z-1.27)*(4.61+dz-1.27)/(4.61-1.27);
+ // stations: z, half width, top, shoulder drops, belt line, bottom
+ const Fs=[[-1.50,0.20,0.11,0.01,0.05,0.0,-0.13],[-1.42,0.27,0.15,0.02,0.08,0.0,-0.24],[-1.15,0.315,0.19,0.03,0.11,0.0,-0.41],[-0.78,0.340,0.235,0.03,0.12,0.02,-0.50],[-0.60,0.345,0.345,0.02,0.10,0.08,-0.50],[0.0,0.350,0.705,0.01,0.05,0.09,-0.50],[0.45,0.350,0.735,0.02,0.09,0.09,-0.50],[1.27,0.345,0.660,0.02,0.08,0.12,-0.43],[1.60,0.325,0.640,0.03,0.10,0.20,-0.375],[2.30,0.255,0.635,0.04,0.12,0.28,-0.215],[3.00,0.185,0.640,0.05,0.13,0.33,-0.055],[3.75,0.105,0.655,0.05,0.12,0.38,0.030],[4.62,0.025,0.600,0.03,0.08,0.38,0.120]].map(f=>[zz(f[0]),...f.slice(1)]);
+ const ring=([z,w,t,a,b,be,bo])=>{const h=[[0,t],[w*0.55,t-a],[w*0.93,t-b],[w,be],[w,(be+bo)/2],[w*(z<-0.9?0.88:1),bo+0.07],[w*0.80,bo]],f=([x,y])=>[x,y,z];return[...h.map(f),f([0,bo]),...h.slice(1).reverse().map(([x,y])=>f([-x,y]))];};
+ const rings=Fs.map(ring),band=j=>j<7?j:13-j,glass=(i,b)=>i===3?false:i===4?b<=2:i===5||i===6?b<=2:i===7?b===2:false;
+ const stripe=(i,b)=>b===3?TR:BD;const sk=add(loftTris(rings,(i,j)=>glass(i,band(j))?null:i>=3?stripe(i,band(j)):band(j)===3?TR:BD));acInAdd(new THREE.Mesh(sk.geometry,innerM));
+ acInAdd(soup(loftTris(rings,(i,j)=>glass(i,band(j))?0xffffff:null,false),glassM));
+ {const f=rings[0],T=[];for(let j=0;j<14;j++)T.push([[0,-0.01,-1.505],f[(j+1)%14],f[j],BD]);add(T);for(const s of[-1,1])part(0.10,0.06,0.02,mat.dark,s*0.125,0.02,-1.508);part(0.22,0.09,0.02,mat.dark,0,-0.17,-1.47);if(four)part(0.30,0.09,0.03,mat.dark,0,-0.30,-1.33);tube([0.12,-0.46,-0.98],[0.13,-0.60,-0.88],0.022,mat.metal);}
+ // cabin frame, all in white tube as on the real one
+ for(const s of[1,-1]){const x=s*0.352,G=(a,b,r=0.013)=>tube(a,b,r,FR);G([x*.98,0.10,-0.60],[x,0.655,0.0]);G([x,0.655,0],[x,0.645,0.45]);G([x,0.645,0.45],[x*.985,0.58,1.27]);G([x*.985,0.58,1.27],[x*.985,0.12,1.27]);G([x*.98,0.085,-0.60],[x,0.09,0.45],0.011);G([x,0.09,0.45],[x*.985,0.12,1.27],0.011);G([x,0.66,0.03],[x,0.09,0.66],0.009);
+  G([s*0.05,0.325,-0.64],[s*0.315,0.695,0.0],0.0125);}
+ // leading edge cuff and root fairings either side of the skylight
+ {const cf=[[-0.36,.95],[-0.25,.80],[0,.72],[0.25,.80],[0.36,.95]].map(([x,k])=>[[x,0.742,-0.004+(1-k)*.1],[x,0.80,0.03+(1-k)*.1],[x,0.80+0.055*k,0.12],[x,0.80+0.045*k,0.20],[x,0.725,0.20],[x,0.715,0.05]]);add(loftTris(cf,()=>early?TR:WG));for(const s of[-1,1])add(loftTris([[0.20,.105],[0.55,.11],[0.95,.075],[1.27,.02]].map(([z,h])=>[[s*.345,.70,z],[s*.27,.70+h*.45,z],[s*.352,.725+h-z*.03,z],[s*.36,.70,z]]),()=>WG));}
+ tube(rings[5][2],rings[5][12],0.016,FR);tube(rings[7][2],rings[7][12],0.014,FR);
+ // wings: constant chord with a gentle taper at the tips, flaps inboard and ailerons outboard
+ const C=four?1.555:1.574,cc=C-0.287,inc=4.0*D,TPx=2.61,tip=4.30,TL=b2-tip,sec=(x,le,k,aft)=>[...AF,...AFb].map(([u,v])=>[x,v*1.55*(C/1.5)*k,le+u/0.78*(aft-le)]);
+ for(const s of[-1,1]){const pd=piv(0,wy-0.045,0),pin=new THREE.Group();pd.rotation.z=s*dih;pd.add(pin);pin.rotation.x=inc;if(s<0)wingL=pd;else wingR=pd;
+  const q=[[0.352,0,1,cc],[tip,0,1,cc],[tip+TL*.45,0.02,.90,cc],[tip+TL*.8,0.07,.62,cc-.01],[tip+TL*.98,0.16,.26,cc-.03]];add(loftTris(q.map(([x,l,k,a])=>sec(s*x,l,k,a)),(i,j)=>i>=1?TR:(j<=1||j>=8)?(early?TR:WG):WG),pin);
+  {const P=[[tip,cc],[tip+TL*.98,cc-.03],[tip+TL*.96,cc+.10],[tip+TL*.6,cc+.185],[tip,cc+.21]];add(plate(P,0.026,(x,z,t)=>[s*x,0.012+t,z],TR),pin);}
+  for(let x=0.62;x<tip;x+=0.355)add(loftTris([sec(s*(x-.008),0,1.02,cc),sec(s*(x+.008),0,1.02,cc)],(i,j)=>j<=1||j>=8?null:early?0xe6dfc6:0xdcdedd),pin);
+  const surf=(ya,yb,ca,cb,col)=>{const o=piv(s*ya,0.008,cc,pin),h=new THREE.Group();o.add(h);const L=yb-ya,r=(x,c)=>[[x,0.034,0.012],[x,-0.028,0.012],[x,-0.006,c],[x,0.003,c]];add(loftTris([r(0,ca),r(s*L,cb)],()=>col),h);return h;};
+  const fl=surf(0.36,TPx-.012,0.285,0.285,WG),ai=surf(TPx+.012,tip-.01,0.285,0.205,WG);if(s<0){flL=fl;ailL=ai;}else{flR=fl;ailR=ai;}
+  // vee lift struts and a jury strut
+  const Wy=x=>wy-0.085+x*Math.tan(dih),lo=[s*0.345,-0.465,0.10],f=[s*2.80,Wy(2.8)+.01,0.07],r=[s*2.80,Wy(2.8)-0.075,1.22];blade(lo,f,0.075,0.032,early?0xdfe2e4:TR);blade([lo[0],lo[1],lo[2]+.05],r,0.055,0.028,early?0xdfe2e4:TR);{const m=p=>p.map((v,i)=>lo[i]+(v-lo[i])*.55),a=m(f),b=m(r);tube(a,[a[0],Wy(Math.abs(a[0])),a[2]],0.009,mat.metal);tube(b,[b[0],Wy(Math.abs(b[0]))-.04,b[2]],0.009,mat.metal);tube(a,b,0.008,mat.metal);}
+  // main gear. S-7S: one sprung rod each side in a fairing. Early: hinged vee with a bungee-wrapped slide tube to the belly
+  const AX=A.plane.ax,TY=A.plane.tyre,std=CFG.ctyre7==='std',wx=AX[0],ay=AX[1],zg=A.plane.gear[2],gp=piv(s*0.33,-0.48,zg),gi=new THREE.Group();gi.position.set(-s*0.33,0.48,-zg);gp.add(gi);if(s<0)legL=gp;else legR=gp;const ax=[s*(wx-TY.w/2-.015),ay,zg];
+  if(four){tube([s*0.30,-0.46,zg],[s*0.775,ay+.03,zg],0.019,mat.metal,gi);const e=(k,w)=>{const x=s*(0.335+(0.75-0.335)*k),y=-0.49+(ay+.05+.49)*k;return[[x-s*.019,y-.017,zg-w*.35],[x+s*.019,y+.017,zg-w*.35],[x+s*.006,y+.006,zg+w],[x-s*.006,y-.006,zg+w]];};add(loftTris([e(0,.13),e(1,.09)],()=>TR),gi);tube([s*0.765,ay+.035,zg],ax,0.020,mat.metal,gi);}
+  else{tube([s*0.335,-0.485,zg],ax,0.017,mT,gi);tube([s*0.335,-0.485,zg+.52],ax,0.017,mT,gi);tube([s*0.03,-0.50,zg],ax,0.015,mat.metal,gi);const a=[s*0.03,-0.50,zg],q=k=>a.map((v,i)=>v+(ax[i]-v)*k);tube(q(.10),q(.46),0.036,mat.dark,gi);for(const k of[.09,.47])tube(q(k),q(k+.02),0.044,mat.metal,gi);}
+  tube(ax,[s*wx,ay,zg],0.018,mat.metal,gi);
+  if(std){const cyl=(rr,w,mm)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,w,20),mm);o.rotation.z=Math.PI/2;o.position.set(s*wx,ay,zg);o.castShadow=true;gi.add(o);};cyl(TY.d/2,TY.w*.66,mat.tyre);cyl(TY.d/2-.03,TY.w,mat.tyre);cyl(0.095,TY.w+.01,mat.metal);}else balloon(gi,s*wx,ay,zg,TY.d/2,TY.w);
+  // tailplane and its wires
+  add(plate([[0.05,3.90+dz],[0.12,3.91+dz],[1.28,4.23+dz],[1.33,4.27+dz],[1.25,4.585+dz],[0.03,4.585+dz]],0.034,(x,z,t)=>[s*x,0.43+t,z],BD));tube([s*0.92,0.44,4.50+dz],[0,1.08,4.60+dz],0.005,mat.metal);tube([s*0.92,0.42,4.50+dz],[s*0.03,0.13,4.52+dz],0.005,mat.metal);tube([s*0.86,0.44,4.17+dz],[0,0.98,4.22+dz],0.005,mat.metal);}
+ elev=piv(0,0.43,4.60+dz);for(const s of[-1,1])add(plate([[0.05,0.0],[1.26,0.0],[1.335,-0.30],[1.375,-0.28],[1.375,0.26],[0.27,0.43],[0.10,0.20]],0.030,(x,z,t)=>[s*x,t,z],TR),elev);part(0.95,0.012,0.045,mB,0.80,0,0.355,elev).rotation.y=0.155;
+ const zy=(z,y,t)=>[t,y,z];add(plate([[3.84,0.62],[4.26,1.31],[4.64,1.31],[4.64,0.12],[4.40,0.20]].map(([z,y])=>[z+dz,y]),0.040,zy,BD));
+ {const hp=piv(0,0.12,4.66+dz);rud=new THREE.Group();hp.add(rud);add(plate([[0.0,0.0],[0.0,1.20],[-0.37,1.20],[-0.30,1.30],[-0.26,1.32],[0.27,1.32],[0.59,0.11],[0.13,0.0]],0.034,(z,y,t)=>[t,y,z],TR),rud);if(early)for(let i=0;i<3;i++)part(0.037,0.07,0.30,mB,0,0.45+i*.22,0.18,rud);}
+ // tail spring and wheel
+ {const TW=A.plane.tw,big=CFG.tws==='big',bz=(four?4.98:4.483),yw=four?-0.205:-0.035,rw=four?0.118:0.095;for(const o of[-.018,.018])tube([o,0.13,4.44+dz],[o*.6,yw+.13,bz-.10],0.011,mat.dark);tw=piv(0,yw+.13,bz-.09);if(big)bigTail(tube,tw,-.13,0.118,0.09);else{const o=new THREE.Mesh(new THREE.CylinderGeometry(rw,rw,0.065,16),mat.tyre);o.rotation.z=Math.PI/2;o.position.set(0,-.13,.09);o.castShadow=true;tw.add(o);const h=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.07,10),mat.metal);h.rotation.z=Math.PI/2;h.position.copy(o.position);tw.add(h);for(const s of[-1,1])tube([s*.042,.02,0],[s*.042,-.13,.09],0.009,mat.metal,tw);}}
+ // prop and spinner
+ prop=piv(0,0,A.plane.prop[1]);{const pr=[[0.150,0.02],[0.148,-0.05],[0.125,-0.14],[0.080,-0.23],[0.030,-0.285],[0.001,-0.30]].map(([r,z])=>new THREE.Vector2(r,-z)),g=new THREE.LatheGeometry(pr,20).rotateX(-Math.PI/2),o=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:TR,side:THREE.DoubleSide}));o.castShadow=true;prop.add(o);}
+ blades=new THREE.Group();prop.add(blades);const Rp=E.D/2;for(let i=0;i<2;i++){const b=new THREE.Group();b.rotation.z=i*Math.PI;blades.add(b);const q=(y,w,t,a)=>[[-w,-t],[w,-t],[w,t],[-w,t]].map(([x,z])=>[x*Math.cos(a)-z*Math.sin(a),y,x*Math.sin(a)+z*Math.cos(a)]);add(loftTris([q(0.10,0.045,0.020,0.8),q(Rp*.35,0.072,0.013,0.55),q(Rp*.65,0.066,0.009,0.36),q(Rp*.90,0.048,0.006,0.25),q(Rp,0.026,0.004,0.2)],k=>k===3?0xf0f0ee:early?0x9a6b39:0x22262b),b);}
+ disc=new THREE.Mesh(new THREE.CircleGeometry(Rp,28),new THREE.MeshBasicMaterial({color:0x223,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide}));prop.add(disc);
+ // ---- cockpit
+ const P=S7P,Z=P.z,tx=s7Panel(four,E);
+ {const sh=new THREE.Shape(),n=40;sh.moveTo(-P.hw,P.b);for(let i=0;i<=n;i++){const x=-P.hw*Math.cos(Math.PI*i/n);sh.lineTo(x,P.top(x));}sh.lineTo(P.hw,P.b);const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)+P.hw)/(2*P.hw),1-(P.b+P.h-p.getY(i))/P.h);
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,emissiveMap:tx,emissive:0x555555,side:THREE.DoubleSide}));m.position.z=Z;acInAdd(m);
+  const T=[],k=[[Z+.018,-.003],[Z+.022,.006],[Z+.010,.012],[-0.77,.004]];let q=null;for(let i=0;i<=n;i++){const x=-P.hw*Math.cos(Math.PI*i/n),y=P.top(x),r=k.map(([z,d],j)=>[x*(1+d*.6),j===3?Math.min(y+d,0.225):y+d,z]);if(q)for(let j=0;j<3;j++)T.push([q[j],r[j],r[j+1],0x22262b],[q[j],r[j+1],q[j+1],0x22262b]);q=r;}add(T).material=new THREE.MeshLambertMaterial({color:0x2a2e33,side:THREE.DoubleSide});}
+ const gy=mat.s7g=mat.s7g||M(0xaeb4b9),blk=mat.dark,chrome=mat.metal;
+ part(0.150,0.034,0.03,gy,-0.170,0.020,Z);part(0.160,0.034,0.03,gy,0.145,0.020,Z);for(const x of[-.215,-.190,-.150,-.125,.095,.118,.140])part(0.008,0.008,0.012,chrome,x,0.020,Z+.018);{const o=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.03,14).rotateX(Math.PI/2),blk);o.position.set(0.185,0.020,Z+.025);acInAdd(o);}
+ part(0.66,0.50,0.02,mat.cabin,0,-0.22,-0.76);part(0.66,0.015,2.0,mat.dark,0,-0.47,0.25);
+ for(const [x,y] of[[-0.262,0.214],[-0.283,0.170],[-0.293,0.122],[-0.297,0.077]]){const o=new THREE.Mesh(new THREE.CylinderGeometry(.0135,.0115,.018,16).rotateX(Math.PI/2),blk);o.position.set(x,y,Z+.026);acInAdd(o);tube([x,y,Z],[x,y,Z+.02],0.004,chrome);}
+ for(const s of[-1,1]){tube([s*0.33,0.03,Z-.02],[s*0.30,-0.46,-0.30],0.012,FR);tube([s*0.33,0.04,Z],[s*0.10,-0.40,-0.74],0.010,FR);}
+ if(four){s7Nav.tex=s7Nav.tex||canvasTex(256,192,g=>{s7Nav.g=g;});const m=new THREE.Mesh(new THREE.PlaneGeometry(0.094,0.0705),new THREE.MeshBasicMaterial({map:s7Nav.tex}));m.position.set(-0.030,0.106,Z+.002);acInAdd(m);gauges.push(drawS7Nav);}
+ const need=(x,y,L,w,f,c=mat.dial,back=.2)=>{const n=new THREE.Group();n.position.set(x,y,Z+.003+w*.3);acInAdd(n);box(w,L*(1+back),.0007,c,0,L*(1-back)/2,0,n);gauges.push(()=>{n.rotation.z=-f()*D;});return n;},hubc=(x,y,r)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,14),blk);m.position.set(x,y,Z+.0062);acInAdd(m);},I=S7I,alt=()=>((sim.fld().el||0)+S.pos.y-A.h0)*3.281;
+ need(I.asi[0],I.asi[1],.028,.0024,()=>S7ASI(clamp((S.tel.ias||0)*2.237,0,146)));hubc(I.asi[0],I.asi[1],.0042);need(I.alt[0],I.alt[1],.0165,.0048,()=>alt()/10000*360);need(I.alt[0],I.alt[1],.029,.0022,()=>alt()/1000*360);hubc(I.alt[0],I.alt[1],.0042);
+ need(I.vsi[0],I.vsi[1],.0265,.0022,()=>{const v=clamp((S.vel.y||0)*1.9685,-19.5,19.5);return-90+Math.sign(v)*(Math.abs(v)<=10?Math.abs(v)*9:90+(Math.abs(v)-10)*7.2);});hubc(I.vsi[0],I.vsi[1],.0038);
+ {const b=new THREE.Mesh(new THREE.CircleGeometry(.0040,14),mat.dark);acInAdd(b);gauges.push(()=>{const q=clamp(S.tel.ball||0,-1,1);b.position.set(I.slip[0]+q*.0125,I.slip[1]-.0004+q*q*.0008,Z+.003);});}
+ {let warm=.35;const run=()=>S.rpm>300,V={RPM:()=>S.rpm/8000,EGT:()=>run()?.42+.33*Math.sqrt(S.thrEff):0,CHT:()=>warm*.95,WATER:()=>warm,'OIL TEMP':()=>warm*.9,'OIL PRESS':()=>run()?.45+.2*Math.min(1,S.rpm/4000):0,FUEL:()=>CFG.fuel/A.plane.max.fuel,VOLTS:()=>run()?.68:.55};gauges.push(()=>{warm+=((run()?.48+.16*S.thrEff:.3)-warm)*.002;});for(const [n,x,y] of S7E(four)){const f=V[n];let v=f();need(x,y,.018,.0019,()=>{v+=(f()-v)*.15;return-120+clamp(v,0,1)*240;},mat.sock);}}
+ {const t=box(.0045,.010,.0008,mat.sock,-0.257,.116,Z+.002,acIn);gauges.push(()=>{t.position.y=.116-S.ctl.trim*.011;});}
+ // hanging compass, sticks with big foam grips, throttle on the left wall, pedals, seats and people
+ {const o=new THREE.Mesh(new THREE.SphereGeometry(.024,16,12),blk);o.position.set(-0.017,0.018,Z+.030);acInAdd(o);part(.046,.012,.030,blk,-0.017,.040,Z+.016);const f=canvasTex(512,32,c=>{c.fillStyle='#0b0c0e';c.fillRect(0,0,512,32);c.fillStyle='#f0f0ea';c.font='800 22px Arial';c.textAlign='center';c.textBaseline='middle';'N 3 6 E 12 15 S 21 24 W 30 33'.split(' ').forEach((s,i)=>c.fillText(s,(i+.5)*512/12,17));});f.wrapS=THREE.RepeatWrapping;f.repeat.set(.22,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(.030,.011),new THREE.MeshBasicMaterial({map:f}));m.position.set(-0.017,0.018,Z+.0545);acInAdd(m);gauges.push(()=>{f.offset.x=((S.tel.hdg||0)/360+.5/12-.11+1)%1;});}
+ for(const [z,h] of[[-0.10,1],[0.62,.92]]){const k=piv(0,-0.44,z);k.name='stick';tube([0,0,0],[0,0.26*h,-.02],.013,chrome,k);const g=new THREE.Mesh(new THREE.CylinderGeometry(.024,.022,.13,14),mat.tyre);g.position.set(0,.31*h,-.03);g.rotation.x=.12;g.castShadow=true;k.add(g);const t=new THREE.Mesh(new THREE.SphereGeometry(.026,12,8),mat.tyre);t.position.set(0,.385*h,-.04);k.add(t);sticks.push(k);}
+ {const t=piv(-0.325,-0.08,-0.02);tube([0,0,0],[.015,.10,0],.007,chrome,t);const b=new THREE.Mesh(new THREE.SphereGeometry(.018,12,8),blk);b.position.set(.018,.115,0);t.add(b);gauges.push(()=>{t.rotation.x=.45-S.thrEff*.95;});}
+ {const pd=[];for(const s of[-1,1]){const g=piv(s*.13,-.44,-.60);part(.07,.11,.012,chrome,0,.12,0,g);tube([0,0,0],[0,.12,0],.007,blk,g);pd.push([g,s]);}gauges.push(()=>{for(const [g,s] of pd)g.rotation.x=-s*S.ctl.y*.26;});}
+ for(const z of[0.17,0.88]){part(.42,.07,.42,mat.seat,0,-.40,z);const b=part(.42,.58,.06,mat.seat,0,-.12,z+.25);b.rotation.x=.20;}if(CFG.bag>0)part(.46,.10+CFG.bag*.006,.28,mat.sock,0,-.26,1.50);
+ head=new THREE.Group();acInAdd(head);for(const [z,m,sh] of[[0.21,CFG.pilot,mat.shirt],[0.92,CFG.pax,mat.shirt2]])if(m>0){const g=piv(0,-.35,z,head),k=.85+m/85*.15;part(.36*k,.46,.20*k,sh,0,.26,0,g);part(.30*k,.13,.42,mat.cabin,0,.04,-.25,g);for(const s of[-1,1])tube([s*.18*k,.42,0],[s*.05,.22,-.30],.04,sh,g);const h=new THREE.Mesh(new THREE.IcosahedronGeometry(.11,1),mat.skin);h.position.set(0,.67,-.02);g.add(h);const c=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,5,12,Math.PI),mat.dark);c.position.set(0,.67,-.02);g.add(c);for(const s of[-1,1])part(.04,.09,.07,mat.dark,s*.115,.66,-.02,g);}
+}
+
 function cubModel({add,part,piv,tube,blade,A,E}){
  const W=A.W,b2=W.span/2,ch=y=>W.cr+(W.ct-W.cr)*y/b2,wy=0.86,dih=1*D,RED=0xc8262c,WH=0xf4f3ef,BL=0x24408e,GY=0xc9ccce,tx=cubTextures();gauges=[];
  // stations: z, half width, top, shoulder drops, bottom of glazing, bottom
@@ -2082,18 +2214,22 @@ const save=()=>{try{localStorage.setItem('td-cfg2',JSON.stringify({cfg:LES?{...C
 function seg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,l,sub])=>`<button role="radio" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
  const upd=()=>{for(const b of el.children)b.setAttribute('aria-checked',b.dataset.v===String(get()));};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);upd();});upd();return upd;}
-const PN={s6:'Light and quick to swing. Pick the engine and wing below.',cub:'ZK-BKA, a PA-18A-150: 150 hp Lycoming, tandem seats, flown solo from the front. Heavier, so a swing takes longer to start and longer to stop. For the shortest takeoff, start with flaps up and pull full flap at 30 to 35 mph. Pick the engine below, and tyres and gear under Mods.',cat:'ZK-PAW, a SkyReach BushCat: 100 hp Rotax 912 ULS, side by side, short tail on sprung legs. The quickest of the four to swing, and it bounces if you let it. Speeds on its dials are in knots. Spins are prohibited in the real one.',paw:'ZK-TPO, the Taupō Gliding Club\'s tug: a PA-25-235 Pawnee D, 235 hp, one seat, low strutted wing. Light, it climbs hard. Put up to 544 kg in the hopper and it is a different aircraft: long takeoff, 60 mph stall. Hold H (or the Dump button on a phone) to open the hopper gate. The nose slopes away, so level looks nose-down. Spins are prohibited in the real one.'};
-const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:0}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});if(!S.PLANES[CFG.plane])CFG.plane='s6';
-const loadUI=()=>{const mx=S.PLANES[CFG.plane].max;for(const i of['n-pax','l-pax','o-pax'])$(i).hidden=!mx.pax;$('n-bag').textContent=S.PLANES[CFG.plane].hopper?'Hopper load':'Baggage';for(const k of['pilot','pax','fuel','bag']){const el=$('l-'+k);el.max=mx[k];CFG[k]=Math.min(CFG[k],mx[k]);el.value=CFG[k];$('o-'+k).textContent=CFG[k]||k!=='pax'?CFG[k]+(k==='fuel'?' L':' kg'):'none';}};
-const oPsi=()=>{$('c-psi').value=CFG.psi;$('o-psi').textContent=Math.round(S.PLANES[CFG.plane].tyre.p*CFG.psi/100)+' psi';};$('c-psi').addEventListener('input',e=>{CFG.psi=+e.target.value;oPsi();save();});
+const PLN=()=>S.PLANES[CFG.plane==='s7'&&CFG.s7v==='early'?'s7e':CFG.plane];
+const S7N={s:'The S-7S: 100 hp Rotax 912 ULS, tandem seats, sprung rod gear, 599 kg gross. Longer than the first ones behind the wing, so it is steadier, and it will three-point with stick to spare. Solo is from the front seat, close to the forward balance limit.',early:'The first S-7, about 1990: 582, bungee gear, 204 kg empty and 21 in shorter behind the wing. Off the ground in 100 ft solo, slow everywhere else, and wind pushes it about. Solo it sits near the forward balance limit, so carry a bag, as the manual says.'},S7L={s:{fuel:60,bag:5},early:{fuel:24,bag:9}};
+const PN={s6:'Light and quick to swing. Pick the engine and wing below.',cub:'ZK-BKA, a PA-18A-150: 150 hp Lycoming, tandem seats, flown solo from the front. Heavier, so a swing takes longer to start and longer to stop. For the shortest takeoff, start with flaps up and pull full flap at 30 to 35 mph. Pick the engine below, and tyres and gear under Mods.',cat:'ZK-PAW, a SkyReach BushCat: 100 hp Rotax 912 ULS, side by side, short tail on sprung legs. Quick to swing, and it bounces if you let it. Speeds on its dials are in knots. Spins are prohibited in the real one.',paw:'ZK-TPO, the Taupō Gliding Club\'s tug: a PA-25-235 Pawnee D, 235 hp, one seat, low strutted wing. Light, it climbs hard. Put up to 544 kg in the hopper and it is a different aircraft: long takeoff, 60 mph stall. Hold H (or the Dump button on a phone) to open the hopper gate. The nose slopes away, so level looks nose-down. Spins are prohibited in the real one.'};
+const LOADS={s6:{pilot:85,pax:0,fuel:40,bag:0},s7:{pilot:85,pax:0,fuel:60,bag:5},cub:{pilot:85,pax:0,fuel:70,bag:0},cat:{pilot:85,pax:0,fuel:40,bag:0},paw:{pilot:85,pax:0,fuel:70,bag:0}};CFG.loads=Object.assign({},LOADS,CFG.loads||{});if(!S.PLANES[CFG.plane])CFG.plane='s6';
+const loadUI=()=>{const mx=PLN().max;for(const i of['n-pax','l-pax','o-pax'])$(i).hidden=!mx.pax;$('n-bag').textContent=PLN().hopper?'Hopper load':'Baggage';for(const k of['pilot','pax','fuel','bag']){const el=$('l-'+k);el.max=mx[k];CFG[k]=Math.min(CFG[k],mx[k]);el.value=CFG[k];$('o-'+k).textContent=CFG[k]||k!=='pax'?CFG[k]+(k==='fuel'?' L':' kg'):'none';}};
+const oPsi=()=>{$('c-psi').value=CFG.psi;$('o-psi').textContent=Math.round(PLN().tyre.p*CFG.psi/100)+' psi';};$('c-psi').addEventListener('input',e=>{CFG.psi=+e.target.value;oPsi();save();});
 const TWN={std:'Steers with the rudder, and breaks out to swivel if you push it hard.',lock:'Pinned straight for takeoff and landing. At taxi speed, push the stick forward to free it for turning, then hold the stick back and roll straight to lock it again. Locked, it will not steer, so in a crosswind use a dab of one brake.',free:'No steering at all. It just follows, so on the ground you have rudder blast and brakes.',big:'An 11 in low-pressure tailwheel. Rolls easier on soft and rough ground, and sits the tail a little higher.'};
-const modUI=()=>{const k=CFG.plane,o=[];if(k==='cub'){if(CFG.ctyre!=='std')o.push(CFG.ctyre.slice(1)+' in');if(CFG.cgear!=='std')o.push(CFG.cgear==='ext'?'extended gear':'long travel');}else{const y=k==='s6'?CFG.styre:k==='cat'?CFG.btyre:'std';if(y!=='std')o.push(y.slice(1)+' in');}
+const modUI=()=>{const k=CFG.plane,o=[];if(k==='cub'){if(CFG.ctyre!=='std')o.push(CFG.ctyre.slice(1)+' in');if(CFG.cgear!=='std')o.push(CFG.cgear==='ext'?'extended gear':'long travel');}else{const y=k==='s6'?CFG.styre:k==='cat'?CFG.btyre:k==='s7'?CFG.ctyre7:'std';if(y!=='std')o.push(y.slice(1)+' in');}
  if(CFG.vg)o.push('VGs');if(CFG.tws!=='std')o.push({lock:'locking',free:'swivel',big:'big'}[CFG.tws]+' tailwheel');$('md-s').textContent=o.length?o.join(', '):'Stock';$('twnote').textContent=TWN[CFG.tws];};
-const planeUI=()=>{oPsi();const c=CFG.plane!=='s6';$('g-eng').hidden=$('g-wing').hidden=c;$('g-ceng').hidden=$('g-ctyre').hidden=$('g-cgear').hidden=CFG.plane!=='cub';$('g-styre').hidden=c;$('g-btyre').hidden=CFG.plane!=='cat';modUI();$('planenote').textContent=PN[CFG.plane];loadUI();setFlap(S.flap);if(lesReady)lesUI();};
-seg('g-plane',[['s6','RANS S-6','light microlight'],['cub','Super Cub','ZK-BKA, 150 hp'],['cat','BushCat','ZK-PAW, 100 hp'],['paw','Pawnee','ZK-TPO, 235 hp']],()=>CFG.plane,v=>{if(v===CFG.plane)return;const L=CFG.loads;for(const k in L[v]){L[CFG.plane][k]=CFG[k];}CFG.plane=v;Object.assign(CFG,L[v]);cfgChanged();sim.place('takeoff');thr=0;snap=true;planeUI();wb();});
+const planeUI=()=>{oPsi();const c=CFG.plane!=='s6';$('g-eng').hidden=$('g-wing').hidden=c;$('g-ceng').hidden=$('g-ctyre').hidden=$('g-cgear').hidden=CFG.plane!=='cub';$('g-styre').hidden=c;$('g-btyre').hidden=CFG.plane!=='cat';$('g-s7v').hidden=$('g-ctyre7').hidden=CFG.plane!=='s7';modUI();$('planenote').textContent=CFG.plane==='s7'?S7N[CFG.s7v]:PN[CFG.plane];loadUI();setFlap(S.flap);if(lesReady)lesUI();};
+seg('g-plane',[['s6','RANS S-6','light microlight'],['s7','RANS S-7','tandem, bush'],['cub','Super Cub','ZK-BKA, 150 hp'],['cat','BushCat','ZK-PAW, 100 hp'],['paw','Pawnee','ZK-TPO, 235 hp']],()=>CFG.plane,v=>{if(v===CFG.plane)return;const L=CFG.loads;for(const k in L[v]){L[CFG.plane][k]=CFG[k];}CFG.plane=v;Object.assign(CFG,L[v]);cfgChanged();sim.place('takeoff');thr=0;snap=true;planeUI();wb();});
 seg('g-eng',Object.entries(S.ENG).map(([k,e])=>[k,e.name.replace('Rotax ',''),e.hp+' hp']),()=>CFG.engine,v=>{CFG.engine=v;cfgChanged();});
 const refit=()=>{cfgChanged();sim.place('takeoff');thr=0;snap=true;oPsi();modUI();};
 const pick=(id,k,o,num)=>seg(id,o,()=>CFG[k],v=>{CFG[k]=num?+v:v;refit();});
+seg('g-s7v',[['s','S-7S','912 ULS, sprung rods'],['early','Early S-7','582, bungee gear']],()=>CFG.s7v,v=>{if(v===CFG.s7v)return;CFG.s7v=v;Object.assign(CFG,S7L[v]);refit();planeUI();wb();save();});
+pick('g-ctyre7','ctyre7',[['std','Standard','18 to 20 in'],['b22','22 in','8.50-6'],['b26','26 in','bush tyres']]);
 pick('g-ceng','ceng',[['std','O-320','150 hp'],['180','O-360','180 hp']]);
 pick('g-styre','styre',[['std','16 in tyres','standard'],['b21','21 in','8.00-6'],['b26','26 in','bush tyres']]);
 pick('g-btyre','btyre',[['std','21 in tyres','standard'],['b26','26 in','bush tyres']]);
@@ -2129,12 +2265,12 @@ $('t-reset').onclick=()=>{Object.assign(TUNE,TUNE0);updTune();cfgChanged();};
 updTune();
 function wb(){$('hop').hidden=!(sim.AC.plane.hopper&&CFG.bag>0);const A=sim.AC,pct=A.cgIn,lim=S.LIM,over=A.mass>A.gross+0.5,out=pct<lim.fwd||pct>lim.aft;
  $('wb-w').textContent=`${Math.round(A.mass)} kg of ${A.gross} kg max`;$('wb-cg').textContent=`CG ${pct.toFixed(1)} in${Math.abs(A.cg.x)>0.01?` · ${Math.abs(A.cg.x*100).toFixed(0)} cm ${A.cg.x<0?'left':'right'}`:''}`;
- const cb=A.id!=='s6',pw=A.id==='paw',lo=pw?5:cb?7:60,hi=pw?17:A.id==='cat'?27:cb?24:77,P=v=>clamp((v-lo)/(hi-lo)*100,0,100);
+ const cb=A.id!=='s6',pw=A.id==='paw',s7=A.id==='s7',s7e=s7&&CFG.s7v==='early',lo=s7?(s7e?70:43):pw?5:cb?7:60,hi=s7?(s7e?85:54):pw?17:A.id==='cat'?27:cb?24:77,P=v=>clamp((v-lo)/(hi-lo)*100,0,100);
  $('wb-env').style.left=P(lim.fwd)+'%';$('wb-env').style.width=(P(lim.aft)-P(lim.fwd))+'%';$('wb-mk').style.left=P(pct)+'%';
  const m=$('wb-msg');const empty=Math.round(A.items[0].m+A.items[1].m+A.items.reduce((a,i)=>a+(i.eq?i.m:0),0));
  m.className=over||out?'bad':'';
  m.textContent=over?`Over max gross by ${Math.round(A.mass-A.gross)} kg. It will still fly, just worse.`:out?`CG outside the ${+lim.fwd.toFixed(1)}–${lim.aft} in range. ${pct>lim.aft?'Expect a twitchy, ground-loop-happy aircraft.':'Expect heavy elevator and a hard flare.'}`:
-  `Empty ${empty} kg with the ${A.E.name}. ${Math.round(A.gross-A.mass)} kg spare. CG limits ${+lim.fwd.toFixed(1)}–${lim.aft} in aft of the ${cb?'wing leading edge':'prop flange'}.`;
+  `Empty ${empty} kg with the ${A.E.name}. ${Math.round(A.gross-A.mass)} kg spare. CG limits ${+lim.fwd.toFixed(1)}–${lim.aft} in aft of the ${s7?s7e?'back of the prop':'firewall':cb?'wing leading edge':'prop flange'}.`;
  $('ld-s').textContent=over?'Over weight':out?'CG out of limits':`${Math.round(A.mass)} of ${A.gross} kg`;$('ld-s').className=over||out?'bad':'';$('h-eng').textContent=A.E.name.replace('Rotax ','')+' · '+Math.round(A.mass)+' kg';}
 function cfgChanged(){sim.build();buildModel();wb();save();}
 function applyStrip(){const g=CFG.strip!=='sealed',w=CFG.wet;rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):g?(w?mat.mownWet:mat.mown):w?mat.tarWet:mat.tar;if(fieldG&&fieldG.rwm){fieldG.rwm.color.set(CFG.strip==='long'?(w?0x7c8740:0x93a04a):w?0x708c4a:0x86a656);fieldG.mud.visible=!!w;}else if(fieldG){fieldG.rw.material=CFG.strip==='long'?(w?mat.longWet:mat.long):w?mat.mownWet:mat.mown;fieldG.mud.visible=!!w;}const hm=!sim.fld().hill&&!sim.fld().far;marks.visible=hm&&!g;cones.visible=hm&&g;mud.visible=!!(hm&&g&&w);}
@@ -2142,7 +2278,7 @@ const setW=()=>{S.wind.spd=W.spd*0.5144;S.wind.dir=W.dir-(sim.fld().mag||0);S.wi
  $('o-spd').textContent=W.spd+' kt';$('o-dir').textContent=String(W.dir).padStart(3,'0')+'°';$('o-gst').textContent=Math.round(W.gst*100)+'%';
  $('h-wind').textContent=W.spd?String(W.dir).padStart(3,'0')+'/'+W.spd:'calm';save();};
 for(const [id,k] of[['w-spd','spd'],['w-dir','dir'],['w-gst','gst'],['w-therm','therm']]){const el=$(id);el.value=W[k];el.addEventListener('input',()=>{W[k]=+el.value;setW();});}
-setWr=setW;applyField();oTmp();buildModel();wb();
+setWr=setW;sim.build();applyField();sim.place('takeoff');oTmp();buildModel();wb();oPsi();
 // ---------- sound: everything is synthesised from the physics, nothing is downloaded ----------
 function makeAudio(X,out){
  const G=(v=0,to=out)=>{const g=X.createGain();g.gain.value=v;g.connect(to);return g;},F=(type,f,q,to)=>{const b=X.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b;};
@@ -2194,7 +2330,7 @@ const BOOK={'503':{to:235,roc:500,cr:80,sc:38,sf:33},'582':{to:160,roc:900,cr:95
 const BOOKS={'912':{to:220,roc:950,cr:105,sc:41,sf:36},'912S':{to:210,roc:1250,cr:110,sc:41,sf:36}};
 function testFlights(onProg){
  const MPH=0.44704,dt=1/240,cl=clamp,V3=THREE.Vector3;
- const t=createSim(THREE),T=t.S;Object.assign(t.TUNE,TUNE);const cub=CFG.plane==='cub',cat=CFG.plane==='cat',paw=CFG.plane==='paw',fF=cub||cat||paw?2:3;Object.assign(t.CFG,{plane:CFG.plane,engine:CFG.engine,wing:CFG.wing,pilot:85,fuel:cub?98:paw?136:cat?60:68,bag:0,pax:0,bumps:0,strip:'sealed',psi:100,atrim:0,field:'home',std:1,ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',vg:0,tws:'std',fail:0,wet:0,slope:0,local:0,brk:0});
+ const t=createSim(THREE),T=t.S;Object.assign(t.TUNE,TUNE);const cub=CFG.plane==='cub',cat=CFG.plane==='cat',paw=CFG.plane==='paw',s7=CFG.plane==='s7',fF=cub||cat||paw||s7&&CFG.s7v==='s'?2:3;Object.assign(t.CFG,{plane:CFG.plane,s7v:CFG.s7v,ctyre7:'std',engine:CFG.engine,wing:CFG.wing,pilot:85,fuel:s7?(CFG.s7v==='early'?45:90):cub?98:paw?136:cat?60:68,bag:0,pax:0,bumps:0,strip:'sealed',psi:100,atrim:0,field:'home',std:1,ctyre:'std',cgear:'std',ceng:'std',styre:'std',btyre:'std',vg:0,tws:'std',fail:0,wet:0,slope:0,local:0,brk:0});
  t.build();if(paw)t.CFG.bag=Math.max(0,t.AC.gross-t.AC.mass);else t.CFG.pax=Math.max(0,t.AC.test-(t.AC.mass-t.CFG.pax));t.build();
  const I={p:0,th:undefined},ang=h=>((h+180)%360+360)%360-180;
  const roll=()=>Math.asin(cl(new V3(1,0,0).applyQuaternion(T.q).y,-1,1));
@@ -2212,17 +2348,17 @@ function testFlights(onProg){
  const takeoff=vr=>{t.place('takeoff',{flap:1});T.ctl.trim=0;I.p=0;const z0=T.pos.z;let lift=null;
   run(40,tt=>{T.thr=1;const ias=T.tel.ias??0;if(T.onGround)T.ctl.p=ias<9?0:ias<vr?cl((-2-T.tel.pitch)*0.12-T.w.x*0.5,-1,1):cl((6-T.tel.pitch)*0.12-T.w.x*0.5,-1,1);
    else if(tt>0.2){if(lift===null)lift=z0-T.pos.z;T.ctl.p=cl((6-T.tel.pitch)*0.1-T.w.x*0.5,-1,1);}});return lift;};
- const glide=()=>{const vg=(paw?83:cub?70:cat?60:55)*MPH;air(vg);T.thr=0;let x0,y0;run(40,tt=>{spd(vg);if(tt>15&&x0===undefined){x0=T.pos.z;y0=T.pos.y;}});return(x0-T.pos.z)/(y0-T.pos.y);};
- const R={};const jobs=[['sc',()=>stall(0)],['sf',()=>stall(fF)],['roc',()=>climb()],['cr',()=>level(cub?0.75:cat||paw?1:0.85)],['to',()=>paw?takeoffP():cub?takeoffC():takeoff(R.sc*MPH)],['gl',()=>glide()]];
+ const glide=()=>{const vg=(s7?(CFG.s7v==='early'?50:64):paw?83:cub?70:cat?60:55)*MPH;air(vg);T.thr=0;let x0,y0;run(40,tt=>{spd(vg);if(tt>15&&x0===undefined){x0=T.pos.z;y0=T.pos.y;}});return(x0-T.pos.z)/(y0-T.pos.y);};
+ const R={};const jobs=[['sc',()=>stall(0)],['sf',()=>stall(fF)],['roc',()=>climb()],['cr',()=>level(cub||s7?0.75:cat||paw?1:0.85)],['to',()=>paw?takeoffP():cub?takeoffC():takeoff(R.sc*MPH)],['gl',()=>glide()]];
  let i=0;const next=()=>{if(i>=jobs.length){onProg(1,R,t.AC);return;}const [k,f]=jobs[i++];R[k]=f();onProg(i/jobs.length,R,t.AC);setTimeout(next,0);};setTimeout(next,30);
 }
-$('v-run').onclick=()=>{const out=$('v-out');$('v-run').disabled=true;const cub=CFG.plane==='cub',cat=CFG.plane==='cat',paw=CFG.plane==='paw',b=paw?{to:785,roc:700,cr:124,sc:62,sf:61}:cub?{to:200,roc:960,cr:115,sc:47,sf:43}:cat?{to:328,roc:1000,cr:105,sc:48,sf:40}:(CFG.wing==='sport'?BOOKS[CFG.engine]:BOOK[CFG.engine])||{};
+$('v-run').onclick=()=>{const out=$('v-out');$('v-run').disabled=true;const cub=CFG.plane==='cub',cat=CFG.plane==='cat',paw=CFG.plane==='paw',s7=CFG.plane==='s7',b=s7?(CFG.s7v==='early'?{to:175,roc:750,cr:80,sc:35,sf:30}:{to:325,roc:850,cr:110,sc:39,sf:33}):paw?{to:785,roc:700,cr:124,sc:62,sf:61}:cub?{to:200,roc:960,cr:115,sc:47,sf:43}:cat?{to:328,roc:1000,cr:105,sc:48,sf:40}:(CFG.wing==='sport'?BOOKS[CFG.engine]:BOOK[CFG.engine])||{};
  testFlights((p,R,A)=>{if(p<1){out.textContent=`Flying test ${Math.round(p*6)} of 6…`;return;}$('v-run').disabled=false;
   const row=(l,sim,book,u,tol=0.12)=>{const ok=book==null||Math.abs(sim-book)/book<=tol;return `<tr><td>${l}</td><td class="${ok?'ok':'off'}">${Math.round(sim)} ${u}</td><td>${book==null?'–':book+' '+u}</td></tr>`;};
   const w116=CFG.wing==='w116',sp=CFG.wing==='sport';
-  out.innerHTML=(paw?`<p class="note">Pawnee, ${Math.round(A.mass)} kg with ${Math.round(A.gross-A.mass+A.items[5].m)} kg in the hopper, CG ${A.cgIn.toFixed(1)} in. Book figures are the handbook's for the clean aircraft at gross.</p>`:cub?`<p class="note">Super Cub, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in. Takeoff is flown the manual's way: flaps up, then full flap at 33 mph.</p>`:cat?`<p class="note">BushCat, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in. Stall speeds are from its placard, the rest from published figures.</p>`:'')+`<p class="note"${cub||cat||paw?' hidden':''}>${A.E.name}, ${w116?'116':sp?'Sport':'standard'} wing, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in.${w116?' Book figures are for the standard wing; RANS says the 116 wing stalls 5 to 8 mph faster, cruises 10 to 15 mph faster and needs 60 to 100 ft more takeoff roll.':sp&&!b.to?' RANS figures for the Sport Wing cover the 912s only.':''}</p>
-  <table><tr><th>Test</th><th>Sim</th><th>${cub||paw?'Piper':cat?'Book':'RANS'}</th></tr>${row('Stall, clean',R.sc,b.sc,'mph')}${row(paw?'Stall, 57° flap':cub?'Stall, 50° flap':cat?'Stall, 26° flap':'Stall, 43° flap',R.sf,b.sf,'mph')}${row('Best climb (at '+R.roc[1]+' mph)',R.roc[0],b.roc,'fpm')}
-  ${row(cub?'Level speed, 75% throttle':cat||paw?'Top speed, level':'Level speed, 85% throttle',R.cr,b.cr,'mph')}${row(paw?'Takeoff roll, flaps up':cub?'Takeoff roll, flap pulled':cat?'Takeoff roll, 17° flap':'Takeoff roll, 11° flap',R.to*3.281,b.to,'ft',0.25)}${row('Glide ratio, idle',R.gl,cub||paw?null:cat?10:9,':1',0.15)}</table>`;});};
+  out.innerHTML=(s7?`<p class="note">${PLN().name}, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in. RANS's own published figures.${CFG.s7v==='early'?'':' The stall speeds it quotes for the S-7S look like light-weight ones: this test is flown at gross.'}</p>`:paw?`<p class="note">Pawnee, ${Math.round(A.mass)} kg with ${Math.round(A.gross-A.mass+A.items[5].m)} kg in the hopper, CG ${A.cgIn.toFixed(1)} in. Book figures are the handbook's for the clean aircraft at gross.</p>`:cub?`<p class="note">Super Cub, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in. Takeoff is flown the manual's way: flaps up, then full flap at 33 mph.</p>`:cat?`<p class="note">BushCat, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in. Stall speeds are from its placard, the rest from published figures.</p>`:'')+`<p class="note"${cub||cat||paw||s7?' hidden':''}>${A.E.name}, ${w116?'116':sp?'Sport':'standard'} wing, ${Math.round(A.mass)} kg, CG ${A.cgIn.toFixed(1)} in.${w116?' Book figures are for the standard wing; RANS says the 116 wing stalls 5 to 8 mph faster, cruises 10 to 15 mph faster and needs 60 to 100 ft more takeoff roll.':sp&&!b.to?' RANS figures for the Sport Wing cover the 912s only.':''}</p>
+  <table><tr><th>Test</th><th>Sim</th><th>${cub||paw?'Piper':cat?'Book':'RANS'}</th></tr>${row('Stall, clean',R.sc,b.sc,'mph')}${row(paw?'Stall, 57° flap':cub?'Stall, 50° flap':s7?`Stall, ${PLN().flaps[PLN().flaps.length-1]}° flap`:cat?'Stall, 26° flap':'Stall, 43° flap',R.sf,b.sf,'mph')}${row('Best climb (at '+R.roc[1]+' mph)',R.roc[0],b.roc,'fpm')}
+  ${row(cub||s7?'Level speed, 75% throttle':cat||paw?'Top speed, level':'Level speed, 85% throttle',R.cr,b.cr,'mph')}${row(paw?'Takeoff roll, flaps up':cub?'Takeoff roll, flap pulled':s7?`Takeoff roll, ${PLN().flaps[1]}° flap`:cat?'Takeoff roll, 17° flap':'Takeoff roll, 11° flap',R.to*3.281,b.to,'ft',0.25)}${row('Glide ratio, idle',R.gl,cub||paw?null:s7?8:cat?10:9,':1',0.15)}</table>`;});};
 
 
 // ---------- game flow ----------
@@ -2245,7 +2381,7 @@ function wxUI(){const home=CFG.field==='home',b=v=>document.querySelector(`#g-st
 function openMenu(t){setTimeout(bushMap);$('cap').classList.remove('on');capT=0;closeDeb();lesUI();canRes=S.t>.3&&!S.crashed;resUI();wxUI();tab(typeof t==='string'?t:LES?'les':W.tab||'fly');$('menu').hidden=false;paused=true;$('b-pause').textContent='Resume';}
 $('b-res').onclick=()=>closeMenu();
 // changing the aircraft, airfield or weather part way through a lesson ends the lesson. A new aircraft or airfield also ends the flight
-for(const ev of['click','input','change'])$('menu').addEventListener(ev,e=>{const q=e.target.closest('#p-fly .seg button,#p-fly input,#p-wx .seg button,#p-wx input,#opts input');if(!q)return;if(LES){canRes=false;endLesson();}if(q.closest('#g-plane,#g-field,#g-rwy,#g-site,#g-eng,#g-wing,#g-ctyre,#g-cgear,#g-ceng,#g-styre,#g-btyre,#g-vg,#g-tws'))canRes=false;resUI();setTimeout(wxUI);},true);
+for(const ev of['click','input','change'])$('menu').addEventListener(ev,e=>{const q=e.target.closest('#p-fly .seg button,#p-fly input,#p-wx .seg button,#p-wx input,#opts input');if(!q)return;if(LES){canRes=false;endLesson();}if(q.closest('#g-plane,#g-field,#g-rwy,#g-site,#g-eng,#g-wing,#g-ctyre,#g-cgear,#g-ceng,#g-styre,#g-btyre,#g-s7v,#g-ctyre7,#g-vg,#g-tws'))canRes=false;resUI();setTimeout(wxUI);},true);
 function closeMenu(){$('menu').hidden=true;paused=false;$('b-pause').textContent='Pause';}
 function togglePause(){if(DB){$('d-p').click();return;}if(!$('menu').hidden)return;paused=!paused;$('b-pause').textContent=paused?'Resume':'Pause';}
 function cycleCam(){if(DB){$('d-c').click();return;}camMode=(camMode+1)%3;$('b-cam').textContent=CAMS[camMode];look.yaw=look.pitch=0;snap=true;}
@@ -2403,12 +2539,12 @@ const LESSONS=[
  {id:'slip',n:'Slip to a spot',sub:'no power, no flap',w:[0,0,0],slip:1,b:'You start too high with the throttle closed. Full rudder, opposite aileron, and slip it down into the first 250 m.',g:A=>[gl(A.landed&&A.along>=0&&A.along<=250,'Touch in the first 250 m',A.along<0?'short of the strip':Math.round(A.along)+' m in',A.along<0?'You slipped off too much height. Ease the slip out sooner.':'Still too high at the threshold. Put the slip in early and use full rudder.'),gl(A.slip>=10,'Use at least 10° of slip',Math.round(A.slip)+'°'),gl(A.pow<.1,'Throttle closed all the way',A.pow<.1?'yes':Math.round(A.pow*100)+'%'),gl(A.flap<3,'No flap',Math.round(A.flap)+'°'),G_.stop(A)]},
  {id:'x15',n:'15 kt, gusty',sub:'the hard one',w:[15,265,.3],b:'More wind than most of these like. If it will not line up, go around.',g:A=>[G_.drift(A,3.5),G_.crab(A,10),G_.swing(A,20),G_.stop(A)]}];
 W.les=W.les||{};const done=id=>!!(W.les[CFG.plane]||{})[id];
-const lesUI=()=>{$('g-les').innerHTML=LESSONS.map((l,i)=>`<button data-i="${i}">${done(l.id)?'<i>✓</i> ':''}${l.n}<small>${l.sub}</small></button>`).join('');const k=LESSONS.filter(l=>done(l.id)).length;$('lesnote').textContent=`Each one sets its own wind on the home strip. ${k} of ${LESSONS.length} passed in the ${S.PLANES[CFG.plane].name.replace('RANS ','')}.`;};
+const lesUI=()=>{$('g-les').innerHTML=LESSONS.map((l,i)=>`<button data-i="${i}">${done(l.id)?'<i>✓</i> ':''}${l.n}<small>${l.sub}</small></button>`).join('');const k=LESSONS.filter(l=>done(l.id)).length;$('lesnote').textContent=`Each one sets its own wind on the home strip. ${k} of ${LESSONS.length} passed in the ${PLN().name.replace('RANS ','')}.`;};
 $('g-les').onclick=e=>{const b=e.target.closest('button');if(b)lesson(+b.dataset.i);};
 function endLesson(){if(!LES)return;const p=LES.prev;LES=null;const f=CFG.field!==p.field;Object.assign(CFG,p);f?applyField():(applyStrip(),applyLand());setW();}
 function lesson(i){closeDeb();endLesson();const l=LESSONS[i],p={};for(const k of['field','slope','wet','fail','bumps','local','temp'])p[k]=CFG[k];LES={...l,i,prev:p};const f=CFG.field!=='home';Object.assign(CFG,{field:'home',temp:15,slope:0,wet:0,fail:0,bumps:0,local:0});f?applyField():(applyStrip(),applyLand());
  const [k,d,g]=l.w;S.wind.spd=k*.5144;S.wind.dir=d;S.wind.gust=g;S.wind.therm=0;$('h-wind').textContent=k?String(d).padStart(3,'0')+'/'+k:'calm';start('final',1);
- if(l.slip){const G={s6:[10.4,5.8],cub:[11.2,5.9],cat:[9,5.3],paw:[8,5.1]}[CFG.plane];S.pos.y+=960*(.5/G[0]+.5/G[1])-46;S.flap=0;S.flapPos=0;setFlap(0);thr=S.thr=S.thrEff=0;S.vel.y=-3;}
+ if(l.slip){const G={s6:[10.4,5.8],cub:[11.2,5.9],cat:[9,5.3],paw:[8,5.1],s7:[9.4,5.4]}[CFG.plane];S.pos.y+=960*(.5/G[0]+.5/G[1])-46;S.flap=0;S.flapPos=0;setFlap(0);thr=S.thr=S.thrEff=0;S.vel.y=-3;}
  say(`<em>${l.n}.</em><small>${l.b}</small>`,8);}
 const again=()=>LES?lesson(LES.i):start(scn);
 // ---------- called every physics step ----------
@@ -2526,7 +2662,7 @@ function frame(now){
 $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
 sim.place('takeoff');
 raf=requestAnimationFrame(frame);
-VR.setup({sun,menu:[{t:'Takeoff',go:()=>$('s-to').click()},{t:'Short final',go:()=>$('s-fin').click()},{t:'Spins',go:()=>$('s-spin').click()},{t:'Aircraft',id:'g-plane'},{t:'Airfield',id:'g-field'},{t:'Place',id:'g-site'},{t:'Runway',id:'g-rwy'},{t:'Surface',id:'g-strip'},{t:'Wind',id:'w-spd',out:'o-spd'},{t:'Wind from',id:'w-dir',out:'o-dir',by:10},{t:'Gusts',id:'w-gst',out:'o-gst',by:.05}],
+VR.setup({sun,menu:[{t:'Takeoff',go:()=>$('s-to').click()},{t:'Short final',go:()=>$('s-fin').click()},{t:'Spins',go:()=>$('s-spin').click()},{t:'Aircraft',id:'g-plane'},{t:'Version',id:'g-s7v'},{t:'Airfield',id:'g-field'},{t:'Place',id:'g-site'},{t:'Runway',id:'g-rwy'},{t:'Surface',id:'g-strip'},{t:'Wind',id:'w-spd',out:'o-spd'},{t:'Wind from',id:'w-dir',out:'o-dir',by:10},{t:'Gusts',id:'w-gst',out:'o-gst',by:.05}],
  map:()=>bushKnee(),lines:()=>[['Height',Math.round(Math.max(0,S.tel.agl||0)*3.281/10)*10+' ft'],['Throttle',Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0'],['Trim',Math.round(S.ctl.trim*100)],...bushLines()],
  help:[['Right trigger','hopper, Pawnee only'],['X','backcountry: next place']],act:{trigger:()=>{},stick:()=>{},hold:gp=>{gp.hop=true;},x:(d,hit)=>{if(hit)navCycle();}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!VR.on&&!paused&&$('menu').hidden)togglePause();});
