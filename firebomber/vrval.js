@@ -1,5 +1,5 @@
-// Headset view on a made-up Quest 2 (the iwer emulator: it has the real lens numbers and controllers, not the real speed). node vrval.js [aircraft] [pics]
-const http=require('http'),fs=require('fs'),path=require('path'),P=require('puppeteer-core'),pl=process.argv[2]||'at8',pics=process.argv[3];let bad=0;const ok=(c,m,x)=>{console.log(c?'ok  ':'FAIL',pl,m,x===undefined?'':JSON.stringify(x));if(!c)bad=1;};
+// Headset view on a made-up Quest 2 (the iwer emulator: it has the real lens numbers and controllers, not the real speed). node vrval.js [aircraft] [1 for pictures, or 0] [1 or 2 for half of it]
+const http=require('http'),fs=require('fs'),path=require('path'),P=require('puppeteer-core'),pl=process.argv[2]||'at8',pics=+process.argv[3],part=+process.argv[4];let bad=0;const ok=(c,m,x)=>{console.log(c?'ok  ':'FAIL',pl,m,x===undefined?'':JSON.stringify(x));if(!c)bad=1;};
 const IW=fs.readFileSync(process.env.IWER||path.join(__dirname,'node_modules/iwer/build/iwer.min.js'),'utf8'),three=path.join(__dirname,'node_modules/three/build/three.min.js');
 const srv=http.createServer((q,r)=>{if(/three/.test(q.url)){r.writeHead(200,{'content-type':'text/javascript'});return r.end(fs.readFileSync(three));}r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync(path.join(__dirname,'dev.html')));});
 srv.listen(0,'127.0.0.1',async()=>{const b=await P.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',headless:'new',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']}),p=await b.newPage();
@@ -13,6 +13,7 @@ srv.listen(0,'127.0.0.1',async()=>{const b=await P.launch({executablePath:proces
  await w(800);let q=await pose();ok(q.d<.08&&q.a<1,'head sits at the pilot\'s eye, facing forward, though the headset started off centre',q);
  const t0=q.t;await w(600);q=await pose();ok(q.t>t0,'the sim runs from the headset\'s frames',q.t-t0);
  const btn=(s,id,v)=>ev(([s,id,v])=>XD.controllers[s].updateButtonValue(id,v),[s,id,v]),ax=(s,x,y)=>ev(([s,x,y])=>XD.controllers[s].updateAxes('thumbstick',x,y),[s,x,y]),ctl=()=>ev(()=>({...T.S.ctl,thr:T.S.thr,flap:T.S.flap,hop:T.S.hop}));
+ if(part!==2){
  await ax('right',0,1);ok(await till(()=>T.S.ctl.p>.3),'thumbstick back raises the nose',(await ctl()).p);await ax('right',1,0);ok(await till(()=>T.S.ctl.r>.9),'thumbstick right rolls right');await ax('right',0,0);
  await ax('left',1,0);ok(await till(()=>T.S.ctl.y>.9),'left thumbstick is right rudder');await ax('left',0,0);await btn('left','trigger',1);ok(await till(()=>T.S.ctl.brL>.9&&T.S.ctl.brR>.9),'left trigger brakes');
  // grip and tilt
@@ -25,14 +26,23 @@ srv.listen(0,'127.0.0.1',async()=>{const b=await P.launch({executablePath:proces
  if(pics)await p.screenshot({path:`vr_${pl}_ground.png`});
  // moved seat and recentre
  await ev(()=>{XD.position.set(.6,1.5,-.2);const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.8,0));XD.quaternion.set(q.x,q.y,q.z,q.w);});await w(500);q=await pose();const far=q;await btn('left','thumbstick',1);ok(await till(()=>{const V=T.VR;return V.off.quaternion.angleTo(new THREE.Quaternion())>.6;}),'left stick click');await w(500);await btn('left','thumbstick',0);q=await pose();ok(far.a>40&&far.d>.3&&q.a<1&&q.d<.08,'head moves freely, and recentres',[far,q]);
+ }if(part!==1){
  // over the fire
  await ev(()=>{const S=T.S,c=T.JB.call(),x=c.gx,z=c.gz;S.onGround=false;S.pos.set(x+40,T.relief(x,z)+55,z+320);S.q.set(0,0,0,1);S.vel.set(0,0,-48);S.w.set(0,0,0);T.resetAir(20);});await btn('left','trigger',0);await w(900);if(pics){await w(600);await p.screenshot({path:`vr_${pl}_fire.png`});await ev(()=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.75,.5,0,'YXZ')).premultiply(new THREE.Quaternion(XD.quaternion.x,XD.quaternion.y,XD.quaternion.z,XD.quaternion.w));XD.quaternion.set(q.x,q.y,q.z,q.w);});await w(700);await p.screenshot({path:`vr_${pl}_knee.png`});}
  const h0=(await ctl()).hop;await btn('right','trigger',1);ok(await till(h=>T.S.hop<h*.95,h0),'right trigger drops water',h0);await btn('right','trigger',0);
- await btn('left','y-button',1);ok(await till(()=>T.paused()),'Y pauses');await btn('left','y-button',0);await w(200);await btn('left','y-button',1);ok(await till(()=>!T.paused()),'and carries on');await btn('left','y-button',0);
+ await btn('left','y-button',1);ok(await till(()=>T.paused()&&T.VR.pane.visible),'Y pauses and opens the menu');await btn('left','y-button',0);await w(300);
+ const aimAt=(n,x)=>ev(([n,x])=>{const V=T.VR,L=V.rows(),i=L.findIndex(r=>r.t===n),m=V.pane,g=new THREE.Vector3((x/900-.5)*.84,(.5-(104+i*66+30)/1100)*1.0267,0);m.updateWorldMatrix(true,false);g.applyMatrix4(m.matrixWorld);const o=V.off;o.updateWorldMatrix(true,false);o.worldToLocal(g);const c=XD.controllers.right,e=V.eye.position,p=e.clone().add(new THREE.Vector3(.1,-.3,0));const M=new THREE.Matrix4().lookAt(p,g,new THREE.Vector3(0,1,0)),q=new THREE.Quaternion().setFromRotationMatrix(M);const W=window.B0=window.B0||{x:XD.position.x-e.x,y:XD.position.y-e.y,z:XD.position.z-e.z};c.position.set(p.x+W.x,p.y+W.y,p.z+W.z);c.quaternion.set(q.x,q.y,q.z,q.w);return i;},[n,x]);
+ const tap=async(s,b)=>{await btn(s,b,1);await w(250);await btn(s,b,0);await w(250);};
+ await aimAt('Wind',840);ok(await till(()=>T.VR.sel()==='Wind'),'pointing picks a line');const w0=await ev(()=>T.W.spd);await tap('right','trigger');ok(await ev(w=>T.W.spd===w+1,w0),'trigger on the right arrow: more wind');await aimAt('Wind',410);await w(300);await tap('right','trigger');ok(await ev(w=>T.W.spd===w,w0),'left arrow: less');if(pics)await p.screenshot({path:`vr_${pl}_menu.png`});
+ {const hp=(await ctl()).hop;ok(hp>0||pl==='paw','menu presses drop no water',hp);}
+ await ax('left',0,1);ok(await till(()=>T.VR.sel()!=='Wind'),'thumbstick moves down');await ax('left',0,0);await w(200);await btn('left','y-button',1);ok(await till(()=>!T.paused()&&!T.VR.pane.visible),'Y closes it and carries on');await btn('left','y-button',0);
  await ev(()=>{XD.updateVisibilityState&&XD.updateVisibilityState('visible-blurred');});ok(await till(()=>T.paused()),'the headset\'s own menu pauses it');await ev(()=>XD.updateVisibilityState('visible'));ok(await till(()=>!T.paused()),'and back');
  // crash, then fly again
  await ev(()=>{const S=T.S;S.vel.set(0,-45,-20);S.pos.y=T.relief(S.pos.x,S.pos.z)+6;});ok(await till(()=>!!T.S.crashed),'crash');await w(1200);const k1=await ev(()=>T.VR.eye.getWorldPosition(new THREE.Vector3()).toArray());await w(500);const k2=await ev(()=>T.VR.eye.getWorldPosition(new THREE.Vector3()).toArray()),wk=await ev(()=>!!(T.S.wk&&T.S.wk.out));if(pics)await p.screenshot({path:`vr_${pl}_crash.png`});ok(!wk||Math.hypot(k1[0]-k2[0],k1[1]-k2[1],k1[2]-k2[2])<.02,'the view stays still after a crash',wk);
- await btn('left','y-button',1);ok(await till(()=>!T.S.crashed&&T.S.onGround),'Y flies again');await btn('left','y-button',0);
+ await btn('right','a-button',1);ok(await till(()=>!T.S.crashed&&T.S.onGround),'A flies again');await btn('right','a-button',0);await w(300);
+ // change aircraft and start from inside the headset
+ await tap('left','y-button');await aimAt('Aircraft',840);await till(()=>T.VR.sel()==='Aircraft');const a0=await ev(()=>T.CFG.plane);await tap('right','trigger');ok(await ev(a=>T.CFG.plane!==a,a0),'changes aircraft',await ev(()=>T.CFG.plane));await aimAt('Go to the fire',200);await till(()=>T.VR.sel()==='Go to the fire');await tap('right','trigger');ok(await till(()=>!T.paused()&&!T.VR.pane.visible),'and goes to the fire');q=await pose();ok(q.d<.08,'sitting in the new one',q.d);
+ }
  // leave
  await ev(()=>T.VR.leave());ok(await till(()=>!T.VR.on&&!document.getElementById('menu').hidden),'leaving goes back to the menu');const n=await ev(()=>{const r=T.R.info.render.frame;return r;});await w(700);ok(await ev(n=>T.R.info.render.frame>n,n),'the page draws again');
  await p.click('#b-vr');ok(await till(()=>T.VR.on&&T.VR.ready()),'and it can start again');

@@ -305,7 +305,7 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>A stick and pedals you have set up keep working. The hand controllers add to them.</li>
     <li>Right hand: hold the grip and tilt it like a stick, or use the thumbstick. Trigger drops your chosen share, pressing the thumbstick drops the lot. A and B work the flaps.</li>
     <li>Left hand: hold the grip and push forward for throttle. Thumbstick sideways is rudder, trigger is brakes, X is reverse near the ground.</li>
-    <li>Press the left thumbstick to recentre your seat. Y pauses, and starts again after a flight.</li>
+    <li>Press the left thumbstick to recentre your seat. Y pauses and opens the menu: point at a line and pull the trigger, or use the thumbstick and A. After a flight, A flies again.</li>
     <li>New to it? Keep the first go short, in calm wind. Stop if you feel off.</li>
    </ul>
   </details>
@@ -902,7 +902,8 @@ function frame(now){
 $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
 cfgChanged();sim.place('takeoff');
 raf=requestAnimationFrame(frame);
-VR.setup({sun,map:()=>$('mapw').hidden?null:$('map'),
+VR.setup({sun,menu:[{t:'Go to the fire',go:()=>$('s-job').click()},{t:'Practice landing',go:()=>$('s-fin').click()},{t:'Aircraft',id:'g-ac'},{t:'Fire',id:'g-job'},{t:'Day',id:'g-day'},{t:'Fly from',id:'g-base'},{t:'Water',id:'g-load'},{t:'Water load',id:'g-load8'},{t:'Coverage',id:'g-cov'},{t:'Each drop',id:'g-part'},{t:'Wind',id:'w-spd',out:'o-spd'},{t:'Wind from',id:'w-dir',out:'o-dir',by:10},{t:'Sky',id:'g-sky'}],
+ map:()=>$('mapw').hidden?null:$('map'),
  lines:()=>[['Water',fL(Math.round(S.hop||0))],['Throttle',S.ctl.rev?'reverse':Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0'],...(jobOn()&&JB.fire()?[['Burnt',JB.figures().ha.toFixed(1)+' ha']]:[])],
  help:[['Right trigger','drop a half or a share'],['Right click','thumbstick: drop the lot'],['X','reverse, or coverage level']],
  act:{trigger:dumpBtn,stick:spreadBtn,x:(held,hit,gp)=>{if(held&&revBtn())gp.rv=true;if(hit&&!revBtn())covStep();}}});
