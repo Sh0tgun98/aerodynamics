@@ -297,6 +297,7 @@ button.small{min-height:40px;margin:4px 0 8px}
    </ul>
   </details>
   <details id="h-vr" hidden><summary>Headset</summary>
+   <p id="vr-st" role="status" style="font-weight:800;color:#ffd24a" hidden></p>
    <ul>
     <li>Press Fly in VR below. You sit in the cockpit, and the kneeboard by your left knee shows the controls and the fire map.</li>
     <li>From a PC with Virtual Desktop: in the Streamer settings choose VirtualDesktopXR as the OpenXR runtime, connect the headset, then open this page in Edge or Chrome on the PC. If you opened the browser first, close it completely and open it again.</li>
@@ -1299,7 +1300,10 @@ const VR=(()=>{const o={on:false,ended:false},V3=THREE.Vector3,Q=THREE.Quaternio
    ses=s;o.ended=o.held=false;o.cam=camMode;camMode=1;look.yaw=look.pitch=0;n=slow=tick=0;rc=4;o.n0=0;was='';out=false;rig.visible=true;closeDeb();if(!$('menu').hidden){if(canRes)closeMenu();else start('job');}paused=false;snap=true;$('b-vr').textContent='Leave VR';last=performance.now();R.xr.setAnimationLoop(frame);}
   catch(e){if(s){stop();s.end().catch(()=>{});}say('<em>Could not start the headset.</em><small>Check it is connected and awake, then try again.</small>',5);}o.busy=false;};
  R.xr.addEventListener('sessionend',()=>{if(!ses)return;const e=o.ended;o.ended=false;stop();camMode=o.cam||0;C.sun.castShadow=true;snap=true;if(e&&!S.crashed)openDeb();if(!DB)openMenu();});
- o.setup=c=>{C=c;const b=$('b-vr');b.onclick=()=>{if(ses)ses.end();else o.enter();};const see=()=>navigator.xr&&navigator.xr.isSessionSupported('immersive-vr').then(y=>{b.hidden=!y;$('h-vr').hidden=!y;}).catch(()=>{});see();if(navigator.xr&&navigator.xr.addEventListener)navigator.xr.addEventListener('devicechange',see);};
+ let found=false;const look4=async()=>{try{found=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr');}catch(e){found=false;}$('b-vr').hidden=$('h-vr').hidden=!found&&isTouch;return found;};
+ // no headset: say what is missing and open the steps
+ const why=()=>{const e=$('vr-st');e.hidden=false;e.textContent=!window.isSecureContext||location.protocol==='file:'?'VR only works from the website, not from a downloaded file.':!navigator.xr?'This browser cannot do VR. Use Edge or Chrome on the PC.':'The browser cannot find a headset. Connect it first, check the steps below, then close every browser window and open this page again.';tab('help');$('h-vr').open=true;$('h-vr').scrollIntoView({block:'start'});};
+ o.setup=c=>{C=c;$('b-vr').onclick=async()=>{if(ses){ses.end();return;}if(found||await look4()){$('vr-st').hidden=true;o.enter();}else why();};look4();if(navigator.xr&&navigator.xr.addEventListener)navigator.xr.addEventListener('devicechange',look4);};
  o.leave=()=>ses&&ses.end();o.ready=()=>!!ses&&n>6&&!rc;o.eye=eye;o.off=off;return o;})();
 
 const M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
