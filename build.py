@@ -1,4 +1,9 @@
-# Builds the front page and the three sims that share code. The original taildragger/ is never rebuilt or changed.
+# Builds the front page and the three sims that share code. The original taildragger/ sources are never changed: its built page only gets a link back to the front page.
 import subprocess
 open('index.html','w').write(open('front.html').read().replace('/*PROFILES*/',open('shared/profiles.js').read()))
 for d in('tug','topdresser','firebomber'):subprocess.run(['python3','dev.py'],cwd=d,check=True)
+f='taildragger/index.html';t=open(f).read()
+if 'id="home"' not in t:
+    b='<button id="b-res"';c='#card h1{font:';assert t.count(b)==1 and t.count(c)==1
+    t=t.replace(b,'<a id="home" href="../">All sims</a>'+b).replace(c,'#home{color:#f6f8fb;opacity:.8;font-size:14px;font-weight:700;padding:12px 4px;margin-left:auto;white-space:nowrap}@media(max-width:480px){#card header h1{font-size:23px}#card header #b-res{padding:0 9px;font-size:14px}}@media(max-height:480px){#home{display:none}}'+c)
+    open(f,'w').write(t)

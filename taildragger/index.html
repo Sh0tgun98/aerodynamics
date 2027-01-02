@@ -120,7 +120,7 @@ body.touch #touch{display:block}
 #menu[hidden]{display:none}
 #card{background:#0d1c2a;border-radius:20px;width:min(600px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #card header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 8px;min-height:62px}
-#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#card h1 em{font-style:normal;color:var(--acc)}
+#home{color:#f6f8fb;opacity:.8;font-size:14px;font-weight:700;padding:12px 4px;margin-left:auto;white-space:nowrap}@media(max-width:480px){#card header h1{font-size:23px}#card header #b-res{padding:0 9px;font-size:14px}}@media(max-height:480px){#home{display:none}}#card h1{font:900 28px/1.1 Nunito,sans-serif;margin:0}#card h1 em{font-style:normal;color:var(--acc)}
 #b-res{background:#1f7a45;border:0;font-weight:800;min-height:40px}#b-res[hidden]{display:none}
 #tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--line)}
 #tabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 4px;min-height:44px;font-weight:700;font-size:15px;opacity:.72;position:relative}
@@ -170,7 +170,7 @@ button.small{min-height:40px;margin:4px 0 8px}
 </style>
 <div id="menu">
  <div id="card">
-  <header><h1>Tail<em>dragger</em></h1><button id="b-res" hidden>Resume flight</button></header>
+  <header><h1>Tail<em>dragger</em></h1><a id="home" href="../">All sims</a><button id="b-res" hidden>Resume flight</button></header>
   <div id="tabs" role="tablist" aria-label="Menu">
    <button role="tab" id="t-fly" aria-controls="p-fly">Fly</button><button role="tab" id="t-les" aria-controls="p-les">Lessons</button><button role="tab" id="t-wx" aria-controls="p-wx">Weather</button><button role="tab" id="t-set" aria-controls="p-set">Settings</button><button role="tab" id="t-help" aria-controls="p-help">Help</button>
   </div>

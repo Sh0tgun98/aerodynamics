@@ -1,7 +1,7 @@
 # Aerodynamics
 One site, hosted from `main` with GitHub Pages: a front page and four sims, each one self-contained `index.html`. Pushing to `main` publishes, so push only finished work there.
 
-- `taildragger/`: the original sim, kept as it was. Do not change it.
+- `taildragger/`: the original sim, kept as it was. Do not change it. The one exception, asked for by the user: `build.py` adds an All sims link to its built `index.html`. Run `build.py` again if that page is ever rebuilt.
 - `tug/`, `topdresser/`, `firebomber/`: each has its own `CLAUDE.md`. Read it before working there.
 - `front.html`: source of the front page. `shared/profiles.js`: control profiles, built into the front page and the three newer sims.
 - `python3 build.py` builds everything except the original. `npm install` at the top is needed for tests; `dev.html` looks for `node_modules` in the sim's own folder, so link it there.
