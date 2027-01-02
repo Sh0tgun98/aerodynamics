@@ -8,6 +8,7 @@ Fly topdressing loads off a steep hill strip in a Piper Pawnee. One hosted file:
 - `node lapbot.js`: a scripted pilot flies the whole job in four winds. `node lapbot.js <wind 0-3> <load> <target kg>` for one.
 - `node pagejob.js <one|tonne|j1..j5> [phone|small|land]`: the same inside the real page, screenshots `pt_*.png`. Look at them.
 - `node pageui.js`: real keys and buttons, sun glare, sheep.
+- `node ../shared/panelshot.js`: pictures of the Pawnee's panel (`shared/panel_paw.js`, shared with Tug).
 - `node mt.js`: opens every menu tab at four sizes. ERR or OVERFLOW is a failure. Run it after any page change.
 
 ## Files
