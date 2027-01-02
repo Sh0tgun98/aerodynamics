@@ -39,11 +39,15 @@ srv.listen(0,'127.0.0.1',async()=>{const b=await P.launch({executablePath:proces
  await ev(()=>{XD.updateVisibilityState&&XD.updateVisibilityState('visible-blurred');});ok(await till(()=>T.paused()),'the headset\'s own menu pauses it');await ev(()=>XD.updateVisibilityState('visible'));ok(await till(()=>!T.paused()),'and back');
  // crash, then fly again
  await ev(()=>{const S=T.S;S.vel.set(0,-45,-20);S.pos.y=T.relief(S.pos.x,S.pos.z)+6;});ok(await till(()=>!!T.S.crashed),'crash');await w(1200);const k1=await ev(()=>T.VR.eye.getWorldPosition(new THREE.Vector3()).toArray());await w(500);const k2=await ev(()=>T.VR.eye.getWorldPosition(new THREE.Vector3()).toArray()),wk=await ev(()=>!!(T.S.wk&&T.S.wk.out));if(pics)await p.screenshot({path:`vr_${pl}_crash.png`});ok(!wk||Math.hypot(k1[0]-k2[0],k1[1]-k2[1],k1[2]-k2[2])<.02,'the view stays still after a crash',wk);
+ await tap('right','b-button');ok(await till(()=>!!T.deb()&&T.VR.tablet.visible&&T.VR.zones().length>7),'B opens the debrief after a crash',await ev(()=>document.getElementById('d-t').textContent));if(pics)await p.screenshot({path:`vr_${pl}_deb.png`});await tap('left','x-button');ok(await till(()=>!T.deb()&&!T.S.crashed),'X flies again from it');await w(700);
+ await ev(()=>{const S=T.S;S.vel.set(0,-45,-20);S.pos.y=T.relief(S.pos.x,S.pos.z)+6;});await till(()=>!!T.S.crashed);await w(900);
  await btn('right','a-button',1);ok(await till(()=>!T.S.crashed&&T.S.onGround),'A flies again');await btn('right','a-button',0);await w(300);
  // change aircraft and start from inside the headset
  await tap('left','y-button');await aimAt('Aircraft',840);await till(()=>T.VR.sel()==='Aircraft');const a0=await ev(()=>T.CFG.plane);await tap('right','trigger');ok(await ev(a=>T.CFG.plane!==a,a0),'changes aircraft',await ev(()=>T.CFG.plane));await aimAt('Go to the fire',200);await till(()=>T.VR.sel()==='Go to the fire');await tap('right','trigger');ok(await till(()=>!T.paused()&&!T.VR.pane.visible),'and goes to the fire');q=await pose();ok(q.d<.08,'sitting in the new one',q.d);
  }
- // leave
+ // a landing opens the debrief, and leaving VR keeps it on the page
+ await ev(()=>{T.sim.place('takeoff');T.rec().length=0;});await w(900);await ev(()=>{const S=T.S;S.pos.y+=.5;S.onGround=false;});await w(1500);await ev(()=>{if(!T.deb())T.openDeb();});ok(await till(()=>!!T.deb()&&T.VR.tablet.visible),'debrief opens after a landing',await ev(()=>document.getElementById('d-t').textContent));
+ await ev(()=>T.VR.leave());ok(await till(()=>!T.VR.on&&!!T.deb()&&!document.getElementById('deb').hidden),'leaving keeps the debrief on the page');await ev(()=>document.getElementById('d-menu').click());await w(300);await p.click('#b-vr');ok(await till(()=>T.VR.on&&T.VR.ready()&&!T.deb()),'back in');
  await ev(()=>T.VR.leave());ok(await till(()=>!T.VR.on&&!document.getElementById('menu').hidden),'leaving goes back to the menu');const n=await ev(()=>{const r=T.R.info.render.frame;return r;});await w(700);ok(await ev(n=>T.R.info.render.frame>n,n),'the page draws again');
  await p.click('#b-vr');ok(await till(()=>T.VR.on&&T.VR.ready()),'and it can start again');
  await b.close();srv.close();process.exitCode=bad;});

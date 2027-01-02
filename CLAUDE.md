@@ -8,9 +8,9 @@ One site, hosted from `main` with GitHub Pages: a front page and four sims, each
 - `node profval.js`: the shared profiles, across the real pages from a local web server. Run it after touching `shared/profiles.js`, `pads.js` or the front page.
 
 ## Headset view
-- `shared/vr.js`, WebXR, in every sim. `shared/vr.py` puts it into the built pages of Tug, Topdresser and the original (menu lines, kneeboard lines, buttons and Help are there, one entry a sim); Firebomber has its own hooks in `shell.html`. Needs https, so it never shows on a downloaded file. It uses the sim's own frame loop, `S`, `thr` and cockpit eye point, and adds the Touch controllers to what `readPad` returns.
+- `shared/vr.js`, WebXR, in every sim. `shared/vr.py` puts it into the built pages of Tug, Topdresser and the original (menu lines, kneeboard lines, buttons and Help are there, one entry a sim); Firebomber has its own hooks in `shell.html`. Needs https, so it never shows on a downloaded file. It uses the sim's own frame loop, `S`, `thr` and cockpit eye point, and adds the Touch controllers to what `readPad` returns. The debrief in VR is the page's own `openDeb` and replay: `vr.js` only reads `#deb`, draws it on the tablet, and clicks its buttons, so a change to a debrief shows in both. Outside views keep the horizon level; `By the strip` stands still.
 - three.js r128: use `R.xr.setAnimationLoop`, not `R.setAnimationLoop`, or the page and the headset both run the loop.
-- `firebomber/vrval.js [aircraft] [1 for pictures]` and `shared/vrval.js <tug|topdresser|taildragger> [1 for pictures]` fly it on an emulated Quest 2 (`iwer`). That proves the controls and the geometry, not the frame rate. The kneeboard shows the real one.
+- `firebomber/vrval.js [aircraft] [1 for pictures] [1 or 2]` and `shared/vrval.js <tug|topdresser|taildragger> [1 for pictures] [airfield or -] [1 or 2 for half of it]` fly it on an emulated Quest 2 (`iwer`). That proves the controls and the geometry, not the frame rate. The kneeboard shows the real one.
 
 ## Control profiles
 - Kept in the browser under `aero-controls-1`. A sim reads and writes only the functions in its own `CTLK` list and keeps the rest.
