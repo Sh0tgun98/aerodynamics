@@ -153,7 +153,7 @@ const FIELDS={
   h(x,z){const d=-z,f=this.prof(d),a=Math.abs(x-(z>250?-40*sm((z-250)/500):0)),half=d<0?60+(-d)*0.22:60-32*sm(d/420),up=Math.max(0,a-half),wall=(105+25*Math.sin(z*0.011+(x>0?2:0)))*(1-Math.exp(-up/115))*(1-0.75*sm((-d-250)/600));
    return Math.min(f+wall+roll(x,z)*sm((up-20)/120)*0.6,190+roll(x,z));}},
  // a topdressing strip up the crest of a spur: drops away off the bottom, steepens to the loading pad at the top
- topdress:{name:'Topdressing strip',L:300,W:12,hill:1,thr:72,tower:[-26,-262,6],sock:[-15,-232],pad:[0,-277,12,24],
+ topdress:{el:304.8,name:'Topdressing strip',L:300,W:12,hill:1,thr:72,tower:[-26,-262,6],sock:[-15,-232],pad:[0,-277,12,24],
   belts:[],sheds:[[21,-284,5,6,7]],soft:[[1,-40,4,14],[-2,-130,3,14]],
   prof:d=>{const D1=245,r=q=>0.09*q+0.000184*q*q;if(d<0)return 72*(1-sm(-d/230));if(d<D1)return 72+r(d);const e=d-D1,sl=0.18;return 72+r(D1)+(e<20?sl*(e-e*e/40):sl*10)+(e>62?0.32*(e-62)*sm((e-62)/40)*(1-0.55*sm((e-130)/260)):0);},
   h(x,z){const d=-z,a=Math.abs(x),w=1-sm((a-15-(d>230?16:0))/(150+(d>300?120:0))),q=(1-sm((Math.abs(x+460)-120)/160))*(1-sm((Math.abs(z-330)-240)/200)),low=26+roll(x,z)*(1.1-.7*q)+0.05*Math.max(0,d);return low+(Math.min(this.prof(d),215+roll(x,z)*0.5)-low)*w*(d<0?1-sm((-d-120)/200):1);}},
