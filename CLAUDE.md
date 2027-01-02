@@ -1,16 +1,16 @@
 # Aerodynamics
 One site, hosted from `main` with GitHub Pages: a front page and four sims, each one self-contained `index.html`. Pushing to `main` publishes, so push only finished work there.
 
-- `taildragger/`: the original sim, kept as it was. Do not change it. The one exception, asked for by the user: `build.py` adds an All sims link to its built `index.html`. Run `build.py` again if that page is ever rebuilt.
+- `taildragger/`: the original sim, kept as it was. Do not change it. The exceptions, asked for by the user: `build.py` builds its `index.html` from the untouched sources, then adds an All sims link and the headset view.
 - `tug/`, `topdresser/`, `firebomber/`: each has its own `CLAUDE.md`. Read it before working there.
 - `front.html`: source of the front page. `shared/air.js`: gusts and thermals, in Tug only so far. `shared/profiles.js`: control profiles, built into the front page and the three newer sims.
-- `python3 build.py` builds everything except the original. `npm install` at the top is needed for tests; `dev.html` looks for `node_modules` in the sim's own folder, so link it there.
+- `python3 build.py` builds everything. `npm install` at the top is needed for tests; `dev.html` looks for `node_modules` in the sim's own folder, so link it there.
 - `node profval.js`: the shared profiles, across the real pages from a local web server. Run it after touching `shared/profiles.js`, `pads.js` or the front page.
 
 ## Headset view
-- `shared/vr.js`, WebXR, in Firebomber only so far. Needs https, so it never shows on a downloaded file. It uses the sim's own frame loop, `S`, `thr` and cockpit eye point, and adds the Touch controllers to what `readPad` returns.
+- `shared/vr.js`, WebXR, in every sim. `shared/vr.py` puts it into the built pages of Tug, Topdresser and the original (menu lines, kneeboard lines, buttons and Help are there, one entry a sim); Firebomber has its own hooks in `shell.html`. Needs https, so it never shows on a downloaded file. It uses the sim's own frame loop, `S`, `thr` and cockpit eye point, and adds the Touch controllers to what `readPad` returns.
 - three.js r128: use `R.xr.setAnimationLoop`, not `R.setAnimationLoop`, or the page and the headset both run the loop.
-- `firebomber/vrval.js [aircraft] [1 for pictures]` flies it on an emulated Quest 2 (`iwer`). That proves the controls and the geometry, not the frame rate. The kneeboard shows the real one.
+- `firebomber/vrval.js [aircraft] [1 for pictures]` and `shared/vrval.js <tug|topdresser|taildragger> [1 for pictures]` fly it on an emulated Quest 2 (`iwer`). That proves the controls and the geometry, not the frame rate. The kneeboard shows the real one.
 
 ## Control profiles
 - Kept in the browser under `aero-controls-1`. A sim reads and writes only the functions in its own `CTLK` list and keeps the rest.

@@ -278,6 +278,19 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>Drag the view to look around.</li>
    </ul>
   </details>
+  <details id="h-vr" hidden><summary>Headset</summary>
+   <p id="vr-st" role="status" style="font-weight:800;color:#ffd24a" hidden></p>
+   <ul>
+    <li>Press Fly in VR below. You sit in the cockpit: the mirror hangs at the top right, so you can watch the glider, and the kneeboard by your left knee shows the controls.</li>
+    <li>On a Quest, open this page in its own browser. From a PC with Virtual Desktop, choose VirtualDesktopXR as the OpenXR runtime in the Streamer, connect the headset, then open this page in Edge or Chrome.</li>
+    <li>On a PC, keep the browser window in front or your stick stops working. The hand controllers add to a stick and pedals, they don't replace them.</li>
+    <li>Right hand: hold the grip and tilt it like a stick, or use the thumbstick. Trigger lets go of the rope. A and B work the flaps.</li>
+    <li>Left hand: hold the grip and push forward for throttle. Thumbstick sideways is rudder, trigger is brakes.</li>
+    <li>Press the left thumbstick to recentre your seat. Y pauses and opens the menu: point at a line and pull the trigger, or use the thumbstick and A. After a flight, A flies again.</li>
+    <li>For a lesson, start it on this page, press Menu, then Fly in VR.</li>
+    <li>New to it? Keep the first go short, in calm wind. Stop if you feel off.</li>
+   </ul>
+  </details>
   <details id="hp-k"><summary>Keyboard</summary>
    <ul>
     <li><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> pitch (↓ / S = stick back) · <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> roll</li>
@@ -363,7 +376,7 @@ button.small{min-height:40px;margin:4px 0 8px}
   </details>
   </section>
   </div>
-  <div class="go"><button id="s-tow">Tow</button><button id="s-fin">Final, rope on</button><button id="s-to">Solo</button></div>
+  <div class="go"><button id="s-tow">Tow</button><button id="s-fin">Final, rope on</button><button id="s-to">Solo</button><button id="b-vr" hidden>Fly in VR</button></div>
  </div>
 </div>
 
@@ -1296,6 +1309,82 @@ scene.add(new THREE.HemisphereLight(0xeef7ff,0x8f9a80,0.68));
 const sun=new THREE.DirectionalLight(0xfff4e0,0.62);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:400});
 scene.add(sun,sun.target);
+// ---------- headset view: sit at the pilot's eye in any WebXR browser (Quest on its own, or a PC headset through Chrome) ----------
+// Uses the sim's own R, scene, cam, S, thr, paused. A real stick and pedals keep working; the Touch controllers add to them.
+const VR=(()=>{const o={on:false,ended:false},V3=THREE.Vector3,Q=THREE.Quaternion,own=/Quest|OculusBrowser/i.test(navigator.userAgent);let C={},ses=null,n=0,rc=0,sc=own?.9:1,slow=0,tick=0,bT=0,was='',out=false;
+ const rig=new THREE.Group(),off=new THREE.Group(),eye=new THREE.PerspectiveCamera(70,1,.05,14000);scene.add(rig);rig.add(off);off.add(eye);rig.visible=false;
+ const q1=new Q(),q2=new Q(),v1=new V3(),UP=new V3(0,1,0),e1=new THREE.Euler(0,0,0,'YXZ');
+ // two flat signs: a kneeboard, and messages above the windscreen
+ const sign=(w,h,pw,ph,x,y,z)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,fog:false}));m.position.set(x,y,z);m.lookAt(0,0,0);m.renderOrder=999;m.frustumCulled=false;rig.add(m);return{m,t,g:c.getContext('2d'),w:pw,h:ph};};
+ const knee=sign(.25,.365,520,760,-.24,-.57,-.27),note=sign(.62,.155,1024,256,0,.26,-1.08);note.m.visible=false;
+ // hands, so you can see where the controllers are
+ const hands=[0,1].map(i=>{const g=R.xr.getControllerGrip(i),m=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.08),new THREE.MeshLambertMaterial({color:0x2a3138}));m.renderOrder=998;g.add(m);off.add(g);return g;});
+ const st={left:{b:[],g:null},right:{b:[],g:null}},dz=v=>Math.abs(v||0)<.12?0:(v-Math.sign(v)*.12)/.88;
+ // the menu: the page's own menu buttons, drawn on a panel. Point and pull the trigger, or use a thumbstick and A
+ const PW=900,RH=66,menu=sign(.84,1.0267,PW,1100,0,-.03,-1.2),pts=[0,1].map(i=>{const g=R.xr.getController(i),l=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,1.2),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.7,depthTest:false,fog:false}));l.position.z=-.6;l.renderOrder=1002;l.frustumCulled=false;g.add(l);off.add(g);g.userData.l=l;return g;}),dot=new THREE.Mesh(new THREE.CircleGeometry(.009,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false,fog:false}));
+ menu.m.renderOrder=1001;menu.m.visible=false;dot.renderOrder=1003;rig.add(dot);const ray=new THREE.Raycaster(),v2=new V3();let sel='',hov='',mw='',hx=0,ph='right';
+ const open=()=>!$('menu').hidden,shown=e=>{for(let x=e;x&&x.tagName!=='SECTION';x=x.parentElement)if(x.hidden)return false;return true;};
+ const rows=()=>{const L=[];if(S.crashed||o.ended)L.push({t:'Fly again',go:()=>{o.ended=false;(C.again||again)();}});if(canRes)L.push({t:'Resume flight',go:()=>{o.ended=false;closeMenu();}});
+  for(const r of C.menu){if(r.go){L.push({t:r.t,go:()=>{o.ended=false;r.go();}});continue;}const e=$(r.id);if(!shown(e))continue;
+   if(r.out){L.push({t:r.t,v:$(r.out).textContent,d:k=>{e.value=+e.value+k*(r.by||1);e.dispatchEvent(new Event('input',{bubbles:true}));}});continue;}
+   const B=[...e.children].filter(b=>!b.hidden&&!b.disabled),i=B.findIndex(b=>b.getAttribute('aria-checked')==='true');if(B.length)L.push({t:r.t,v:i<0?'':B[i].firstChild.textContent,d:k=>B[(Math.max(0,i)+k+B.length)%B.length].click()});}
+  L.push({t:'Recentre seat',go:o.recentre},{t:'Leave VR',go:()=>ses.end()});return L;};
+ const menuDraw=L=>{const h=JSON.stringify([L,sel]);if(h===mw)return;mw=h;const g=pane(menu,'rgba(11,27,40,.96)');g.textBaseline='middle';g.textAlign='left';g.font='900 52px Nunito,sans-serif';g.fillText($('menu').querySelector('h1').textContent,40,56);
+  L.forEach((r,i)=>{const y=104+i*RH,on=r.t===sel;if(on){g.fillStyle='#1d6fa5';g.fillRect(20,y,PW-40,RH-6);}g.fillStyle=r.go?'#ffd24a':'#f6f8fb';g.font='800 36px Nunito,sans-serif';g.textAlign='left';g.fillText(r.t,40,y+31);
+   if(r.d){g.fillStyle='#f6f8fb';g.textAlign='center';g.font='900 44px Nunito,sans-serif';g.fillText('\u2039',410,y+28);g.fillText('\u203a',850,y+28);let z=37;do g.font=`800 ${--z}px Nunito,sans-serif`;while(z>20&&g.measureText(r.v).width>390);g.fillText(r.v,630,y+31);}});
+  g.textAlign='center';g.fillStyle='#a9bccb';g.font='700 25px Nunito,sans-serif';g.fillText('Point and pull the trigger, or thumbstick and A. Y closes.',PW/2,1072);menu.t.needsUpdate=true;};
+ // returns the row under a controller's beam
+ const aim=(i,L)=>{const g=pts[i];if(!g.visible)return null;g.updateWorldMatrix(true,false);ray.ray.origin.setFromMatrixPosition(g.matrixWorld);ray.ray.direction.set(0,0,-1).transformDirection(g.matrixWorld);menu.m.updateWorldMatrix(true,false);const k=ray.intersectObject(menu.m)[0];if(!k)return null;dot.visible=true;dot.position.copy(rig.worldToLocal(v2.copy(k.point)));dot.quaternion.copy(menu.m.quaternion);hx=k.uv.x*PW;const y=(1-k.uv.y)*1100-104;return y<0?null:L[Math.floor(y/RH)]||null;};
+ const menuPad=(s,p,h,i,hit,dt)=>{const L=rows();let at=L.findIndex(r=>r.t===sel);if(at<0){at=0;sel=L[0].t;}h.g=null;const tr=hit(0),a=hit(4),y=hit(5);hit(3);if(ses.inputSources.length<2)ph=s.handedness;const me=s.handedness===ph;pts[i].userData.l.visible=me; // one hand points; pulling the other trigger swaps
+  if(me)dot.visible=false;else if(tr){ph=s.handedness;hov='';return;}
+  const r=me?aim(i,L):null;if(me&&(r?r.t:'')!==hov){hov=r?r.t:'';if(r)sel=r.t;}const ax=dz(p.axes[2]),ay=dz(p.axes[3]),big=Math.max(Math.abs(ax),Math.abs(ay))>.5;if(!big)h.nav=0;else if((h.nav=(h.nav||0)-dt)<=0){h.nav=h.nx?.16:.4;h.nx=1;if(Math.abs(ay)>Math.abs(ax)){at=(at+Math.sign(ay)+L.length)%L.length;sel=L[at].t;}else{const q=L.find(r=>r.t===sel);if(q&&q.d)q.d(Math.sign(ax));}}if(!big)h.nx=0;
+  const act=(q,k)=>{if(!q)return;o.buzz([20]);(q.go||q.d)(k);};if(tr)act(r||L.find(q=>q.t===sel),r&&r.d&&hx<520&&hx>340?-1:1);else if(a&&s.handedness==='right')act(L.find(q=>q.t===sel),1);else if(y&&s.handedness==='left'&&canRes){o.ended=false;closeMenu();}};
+ const wrap=(g,t,x,y,w,lh,max)=>{let l='',k=0;for(const s of t.split(' ')){const u=l?l+' '+s:s;if(l&&g.measureText(u).width>w){g.fillText(l,x,y);y+=lh;l=s;if(++k>=max-1)break;}else l=u;}g.fillText(l,x,y);return y+lh;};
+ const pane=(s,c)=>{const g=s.g;g.clearRect(0,0,s.w,s.h);g.fillStyle=c;g.beginPath();const r=28;g.moveTo(r,0);g.arcTo(s.w,0,s.w,s.h,r);g.arcTo(s.w,s.h,0,s.h,r);g.arcTo(0,s.h,0,0,r);g.arcTo(0,0,s.w,0,r);g.fill();g.fillStyle='#f6f8fb';return g;};
+ const HELP=[['Right grip','hold and tilt: the stick'],['','and thumbstick: trim'],['Right thumb','the stick, without the grip'],['Left grip','hold, push forward: throttle'],['Left thumb','rudder. Click: recentre'],['Left trigger','brakes'],['A, B','flaps down, flaps up'],['Y','menu and pause']];
+ const board=()=>{const g=pane(knee,'rgba(11,27,40,.94)'),L=C.lines();let y=58;g.textBaseline='alphabetic';
+  for(const [a,b] of L){g.font='800 40px Nunito,sans-serif';g.textAlign='left';g.fillText(a,28,y);g.textAlign='right';g.fillText(b,492,y);y+=50;}g.textAlign='left';y+=4;
+  const map=C.map();if(map){const z=Math.min(464,knee.h-y-20);g.drawImage(map,(520-z)/2,y-26,z,z);}
+  else for(const [a,b] of [...HELP,...C.help]){g.font='900 24px Nunito,sans-serif';g.fillStyle='#ffd24a';g.fillText(a,28,y);g.fillStyle='#f6f8fb';let z=25;do g.font=`700 ${--z}px Nunito,sans-serif`;while(z>16&&g.measureText(b).width>296);g.fillText(b,198,y);y+=36;}
+  if(o.fps){g.font='700 20px Nunito,sans-serif';g.fillStyle='#a9bccb';g.textAlign='right';g.fillText(o.fps+' frames a second',492,knee.h-16);}
+  knee.t.needsUpdate=true;};
+ const msg=()=>{const el=$('cap'),onn=el.classList.contains('on'),h=onn?el.innerHTML+o.ended:'';if(h===was)return;was=h;note.m.visible=!!h;if(!h)return;const d=document.createElement('div');d.innerHTML=el.innerHTML;d.querySelectorAll('button').forEach(b=>b.remove());const sm=[...d.querySelectorAll('small')].map(s=>{const t=s.textContent;s.remove();return t;}).join(' ').replace(/Controls still live.*$/,'');
+  const g=pane(note,'rgba(9,22,33,.86)');g.textAlign='center';g.fillStyle='#ffd24a';g.font='900 54px Nunito,sans-serif';const big=d.textContent.trim(),y=big?wrap(g,big,512,sm?78:130,960,58,sm?1:2):90;g.fillStyle='#f6f8fb';g.font='700 38px Nunito,sans-serif';wrap(g,S.crashed||o.ended?'A: fly again. Y: menu. '+sm:sm,512,y+4,970,44,3);note.t.needsUpdate=true;};
+ o.recentre=()=>{e1.setFromQuaternion(eye.quaternion);off.quaternion.setFromAxisAngle(UP,-e1.y);off.position.copy(eye.position).applyQuaternion(off.quaternion).negate();};
+ // controllers into the same place the gamepad values go
+ o.pad=(gp,dt)=>{if(!ses)return;gp.on=true;const src=ses.inputSources;for(let i=0;i<src.length&&i<2;i++){const s=src[i],p=s.gamepad,h=st[s.handedness];if(!p||!h)continue;const b=k=>p.buttons[k]?p.buttons[k].value||(p.buttons[k].pressed?1:0):0,hit=k=>{const d=b(k)>.5,e=d&&!h.b[k];h.b[k]=d;return e;},ax=dz(p.axes[2]),ay=dz(p.axes[3]),g=hands[i];
+   if(open()){menuPad(s,p,h,i,hit,dt);continue;}
+   q1.copy(off.quaternion).multiply(g.quaternion);const held=b(1)>.5;if(!held)h.g=null;
+   if(s.handedness==='right'){if(held){if(!h.g)h.g=q1.clone();v1.copy(UP).applyQuaternion(q2.copy(h.g).invert().premultiply(q1));gp.p+=clamp(Math.asin(clamp(v1.z,-1,1))/.44,-1,1);gp.r+=clamp(Math.asin(clamp(v1.x,-1,1))/.44,-1,1);gp.tr+=ay;}else{gp.p+=ay;gp.r+=ax;}
+    if(hit(0))C.act.trigger();if(C.act.hold&&b(0)>.5)C.act.hold(gp);if(hit(3))C.act.stick();if(hit(4)){if(S.crashed||o.ended){o.ended=false;(C.again||again)();}else setFlap(S.flap+1);}if(hit(5))setFlap(S.flap-1);o.hr=p;}
+   else{v1.copy(g.position).applyQuaternion(off.quaternion);if(held){if(!h.g)h.g={z:v1.z,t:thr};thr=clamp(h.g.t+(h.g.z-v1.z)/.16,0,1);}else if(ay)thr=clamp(thr-ay*dt*.6,0,1);
+    gp.y+=ax;if(b(0)>.1){gp.bl=Math.max(gp.bl,b(0));gp.br=Math.max(gp.br,b(0));}C.act.x(b(4)>.5,hit(4),gp);if(hit(3))o.recentre();if(hit(5)){sel=hov='';openMenu();}o.hl=p;}}};
+ o.buzz=p=>{const t=Array.isArray(p)?p[0]:p;if(t)for(const h of[o.hr,o.hl]){const a=h&&h.hapticActuators&&h.hapticActuators[0];if(a&&a.pulse)a.pulse(.7,Math.min(200,t+30));}};
+ o.finish=(a,b)=>{o.ended=true;say(`<em>${a}</em><small>${b}</small>`,1e9);};
+ o.pointK=()=>{const b=ses.renderState.baseLayer,c=R.xr.getCamera(eye).cameras[0];return(b?b.framebufferHeight:1584)*(c?c.projectionMatrix.elements[5]:1)/2;}; // pixels per unit at one metre, for smoke
+ o.draw=dt=>{if(!ses)return;const wk=S.crashed&&S.wk&&S.wk.out;
+  if(wk){if(!out){out=true;v1.set(0,0,-1).applyQuaternion(S.q);const a=Math.atan2(-v1.x,-v1.z);rig.quaternion.setFromAxisAngle(UP,a);rig.position.set(S.pos.x+Math.sin(a)*16,Math.max(S.pos.y,relief(S.pos.x,S.pos.z))+5,S.pos.z+Math.cos(a)*16);rig.position.y=Math.max(rig.position.y,relief(rig.position.x,rig.position.z)+2);}} // a crash is watched from a still point outside
+  else{out=false;rig.position.copy(cam.position);rig.quaternion.copy(S.q);}
+  n++;if(rc&&--rc===0)o.recentre();
+  eye.near=cam.near;eye.far=cam.far;msg();{const k=open();menu.m.visible=k;if(k){note.m.visible=false;was='';menuDraw(rows());}else dot.visible=false;if(!k)for(const q of pts)q.userData.l.visible=false;}if((bT-=dt)<=0){bT=.2;board();}
+  // if the headset can't hold its frame rate, shadows go first, then sharpness the next time it starts
+  tick+=dt;if(n>150){slow+=dt>1/55?1:-.5;slow=Math.max(0,slow);if(slow>90){if(C.sun.castShadow)C.sun.castShadow=false;else if(own)sc=.7;slow=0;}}if(tick>1){o.fps=Math.round((n-(o.n0||0))/tick);o.n0=n;tick=0;}
+  R.render(scene,eye);};
+ const stop=()=>{ses=null;o.on=false;rig.visible=false;R.setAnimationLoop(null);R.xr.enabled=false;$('b-vr').textContent='Fly in VR';last=performance.now();resize();raf=requestAnimationFrame(frame);};
+ o.enter=async()=>{if(ses||o.busy)return;o.busy=true;let s=null;try{s=await navigator.xr.requestSession('immersive-vr');cancelAnimationFrame(raf);o.on=true; // from here the headset asks for the frames, not the page
+   R.xr.enabled=true;R.xr.setReferenceSpaceType('local');R.xr.setFramebufferScaleFactor(sc);
+   s.addEventListener('visibilitychange',()=>{if(s.visibilityState!=='visible'){if(!paused){paused=true;o.held=true;}}else if(o.held){o.held=false;paused=false;}});
+   await R.xr.setSession(s);const bl=s.renderState.baseLayer;if(own){if(bl&&'fixedFoveation'in bl)bl.fixedFoveation=.7;if(s.updateTargetFrameRate&&s.supportedFrameRates&&[...s.supportedFrameRates].includes(72))s.updateTargetFrameRate(72).catch(()=>{});}
+   R.xr.getReferenceSpace().addEventListener('reset',()=>{rc=3;});
+   ses=s;o.ended=o.held=false;o.cam=camMode;camMode=1;look.yaw=look.pitch=0;n=slow=tick=0;rc=4;o.n0=0;was='';out=false;rig.visible=true;closeDeb();if(!$('menu').hidden){if(canRes)closeMenu();else C.menu.find(r=>r.go).go();}paused=false;snap=true;$('b-vr').textContent='Leave VR';last=performance.now();R.xr.setAnimationLoop(frame);}
+  catch(e){if(s){stop();s.end().catch(()=>{});}say('<em>Could not start the headset.</em><small>Check it is connected and awake, then try again.</small>',5);}o.busy=false;};
+ R.xr.addEventListener('sessionend',()=>{if(!ses)return;const e=o.ended;o.ended=false;stop();camMode=o.cam||0;C.sun.castShadow=true;snap=true;if(e&&!S.crashed)openDeb();if(!DB)openMenu();});
+ let found=false;const look4=async()=>{try{found=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr');}catch(e){found=false;}$('b-vr').hidden=$('h-vr').hidden=!found&&isTouch;return found;};
+ // no headset: say what is missing and open the steps
+ const why=()=>{const e=$('vr-st');e.hidden=false;e.textContent=!window.isSecureContext||location.protocol==='file:'?'VR only works from the website, not from a downloaded file.':!navigator.xr?'This browser cannot do VR. Use Edge or Chrome on the PC.':'The browser cannot find a headset. Connect it first, check the steps below, then close every browser window and open this page again.';tab('help');$('h-vr').open=true;$('h-vr').scrollIntoView({block:'start'});};
+ o.setup=c=>{C=c;$('b-vr').onclick=async()=>{if(ses){ses.end();return;}if(found||await look4()){$('vr-st').hidden=true;o.enter();}else why();};look4();if(navigator.xr&&navigator.xr.addEventListener)navigator.xr.addEventListener('devicechange',look4);};
+ o.leave=()=>ses&&ses.end();o.ready=()=>!!ses&&n>6&&!rc;o.eye=eye;o.off=off;o.rig=rig;o.rows=rows;o.sel=()=>sel;o.pane=menu.m;return o;})();
+
 const M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
 const mat={white:M(0xf3f1ec),red:M(0xe2333f),navy:M(0x1d3557),glass:M(0x27597e),dark:M(0x2a2f36),tyre:M(0x1c1c1c),
  grass:M(0x6e9f4a),grass2:M(0x7dab54),field:M(0xb8ad6a),tar:M(0x3c4149),mark:M(0xf6f6f2),tree:M(0x2f7a45),tree2:M(0x3f8f4f),trunk:M(0x6b4a2f),
@@ -2148,7 +2237,7 @@ Ctl.mount($('ctl-p'),()=>{if(LRN)learnEnd('x');W.ctl=Ctl.load(SIMK,CTLK);thrAt=n
 $('ctl').addEventListener('toggle',()=>{if($('ctl').open)padUI();else if(LRN)learnEnd('x');});
 
 function input(dt){
- const gp=readPad(dt);
+ const gp=readPad(dt);VR.pad(gp,dt);
  if(!rudHeld&&tch.y){tch.y=TUNE.rudRet?tch.y-clamp(tch.y,-dt/TUNE.rudRet,dt/TUNE.rudRet):0;rudKnob();} // feet ease off, they don't snap
  kb.p=ramp(kb.p,K('KeyS','ArrowDown')-K('KeyW','ArrowUp'),dt);
  kb.r=ramp(kb.r,K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),dt);
@@ -2365,9 +2454,11 @@ function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=si
 // ---- mirror
 const mirRT=new THREE.WebGLRenderTarget(isTouch?288:420,isTouch?112:160),mirC=new THREE.PerspectiveCamera(17,2.6,.5,9000),mirS=new THREE.Scene(),mirO=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const mirQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mirRT.texture,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));mirS.add(mirQ);mirQ.scale.x=-1;let mirK=0,mirOn=false;
+// in a headset the mirror is a real one, out past the top right of the windscreen
+const mirV=new THREE.Mesh(new THREE.PlaneGeometry(.34,.13),new THREE.MeshBasicMaterial({map:mirRT.texture,depthTest:false,depthWrite:false,fog:false,side:THREE.BackSide}));mirV.visible=false;mirV.renderOrder=996;{const b=new THREE.Mesh(new THREE.PlaneGeometry(.36,.15),new THREE.MeshBasicMaterial({color:0x10202c,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}));b.renderOrder=995;mirV.add(b);mirV.position.set(.55,.3,-.93);mirV.lookAt(1.1,.6,-1.86);VR.rig.add(mirV);}
 const mirWant=()=>scn==='tow'&&TST.on&&!DB&&!S.crashed&&$('menu').hidden&&W.mir!==0&&camMode<2&&(!TST.rel||S.t<TST.rel.t+30);
-function mirror(){const on=mirWant();if(on!==mirOn){mirOn=on;$('mir').hidden=!on;document.body.classList.toggle('mir',on);}if(!on)return;
- if(mirK++%(isTouch?3:2)===0){mirC.position.set(-1.9,1.55,.6).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);mirC.quaternion.copy(S.q);mirC.rotateY(Math.PI);mirC.rotateY(-.035);mirC.rotateX(clamp(Math.asin(clamp(2*(S.q.w*S.q.x-S.q.y*S.q.z),-1,1))-.03,-.3,.25));mirC.updateMatrixWorld();const a=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;drawRope(TW.P,mirC);R.setRenderTarget(mirRT);R.render(scene,mirC);R.setRenderTarget(null);R.shadowMap.autoUpdate=a;drawRope(TW.P,cam);}
+function mirror(){const on=mirWant();mirV.visible=on&&VR.on;if(on!==mirOn){mirOn=on;$('mir').hidden=!on;document.body.classList.toggle('mir',on);}if(!on)return;if(VR.on&&mirRT.width<700)mirRT.setSize(720,276);
+ if(mirK++%(isTouch?3:2)===0){mirC.position.set(-1.9,1.55,.6).sub(sim.AC.cg).applyQuaternion(S.q).add(S.pos);mirC.quaternion.copy(S.q);mirC.rotateY(Math.PI);mirC.rotateY(-.035);mirC.rotateX(clamp(Math.asin(clamp(2*(S.q.w*S.q.x-S.q.y*S.q.z),-1,1))-.03,-.3,.25));mirC.updateMatrixWorld();const a=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;drawRope(TW.P,mirC);const x=R.xr.enabled;R.xr.enabled=false;R.setRenderTarget(mirRT);R.render(scene,mirC);R.setRenderTarget(null);R.xr.enabled=x;R.shadowMap.autoUpdate=a;drawRope(TW.P,cam);}
  }
 function mirrorBlit(){if(!mirOn)return;const r=$('mir').getBoundingClientRect(),h=innerHeight;R.autoClear=false;R.setScissorTest(true);R.setScissor(r.left,h-r.bottom,r.width,r.height);R.setViewport(r.left,h-r.bottom,r.width,r.height);R.render(mirS,mirO);R.setScissorTest(false);R.setViewport(0,0,innerWidth,h);R.autoClear=true;}
 // ---- starting a tow. again=true keeps the engine as hot, and as worn, as you left it
@@ -2631,6 +2722,7 @@ const SPD=[1,.5,.25],RC=['Side','Chase','Cockpit','Tower'],RM=[3,0,1,2];
 const track=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));track.visible=false;track.frustumCulled=false;scene.add(track);
 function openDeb(){if(DB||!REC.length)return;const F=REC,A=analyse(F,LD?LD.t:null,LD?LD.wx:0,S.crashed||null),t1=F[F.length-1][0],t0=Math.max(F[0][0],A.t-8),L=LES&&LESSONS[LES.i],goals=(L?L.g(A):[]).map(g=>A.landed?g:{...g,ok:false,val:'no landing',tip:0}),pass=L&&goals.every(g=>g.ok);
  if(pass){(W.les[CFG.plane]=W.les[CFG.plane]||{})[L.id]=1;save();}
+ if(VR.on){const j=towCard(A),w=j&&j.o.filter(q=>!q.ok).sort((a,b)=>b.w*(1-b.k)-a.w*(1-a.k))[0];VR.finish(j&&!L?`Score ${j.tot}`:L?pass?'Lesson passed':'Not yet':A.landed?`Landing ${A.score}`:'No landing',w?w.tip:(goals.find(g=>!g.ok&&g.tip)||{}).tip||(A.landed?A.kind+'. ':'')+'Take the headset off for the full debrief.');return;}
  const card=towCard(A);DB={F,A,card,t0,t1,t:Math.max(t0,A.t-5),play:true,sp:0,cam:!A.landed||A.maxOff>14?1:0,live:{pos:S.pos.clone(),vel:S.vel.clone(),q:S.q.clone(),tel:S.tel,ctl:{...S.ctl},rpm:S.rpm,thr:S.thr,thrEff:S.thrEff,flap:S.flap,flapPos:S.flapPos,ground:{...S.ground},on:S.onGround,psi:S.tw.psi,t:S.t,crashed:S.crashed,surf:S.surf.map(s=>s.d),gear:S.gear.map(g=>g.d),cam:camMode,eo:S.engineOut}};
  paused=true;S.crashed=null;camMode=RM[DB.cam];snap=true;look.yaw=look.pitch=0;if(DB.live.crashed||S.dmg.wing||S.dmg.flap||S.dmg.bent)buildModel();DB.wz=[wingL.rotation.z,wingR.rotation.z];capT=0;$('cap').classList.remove('on');dustO.visible=false;
  const gr=A.crash?A.crash+'.':A.score>=90?'Lovely.':A.score>=75?'Good landing.':A.score>=55?'Safe, a bit untidy.':'You got away with it.',xw=Math.abs(A.xw)>=1.5?`${Math.round(Math.abs(A.xw))} kt from the ${LR(A.xw)}`:'none to speak of';
@@ -2673,11 +2765,11 @@ $('c-deb').checked=W.deb!==0;$('c-deb').onchange=e=>{W.deb=e.target.checked?1:0;
 lesReady=1;lesUI();
 // ---------- loop ----------
 const DT=1/240;let acc=0,last=performance.now();
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(DB){const pt=h>w&&w<=760,pw=Math.min(400,w*.46);cam.setViewOffset(w,h,pt?0:pw/2,pt?h*.27:0,w,h);}else if(isTouch)cam.setViewOffset(w,h,0,h*(h>w?0.09:0.07),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
+function resize(){if(VR.on)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(DB){const pt=h>w&&w<=760,pw=Math.min(400,w*.46);cam.setViewOffset(w,h,pt?0:pw/2,pt?h*.27:0,w,h);}else if(isTouch)cam.setViewOffset(w,h,0,h*(h>w?0.09:0.07),w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 // ---------- vibration (Android browsers; iPhones and iPads don't allow it) ----------
 const VIB=typeof navigator.vibrate==='function'&&isTouch;let vibLock=0,vibT=0;const vibOn=[0,0,0];
-function buzz(p,lock=0){if(!VIB||W.vib===0)return;try{navigator.vibrate(p);}catch(e){}vibLock=lock;}
+function buzz(p,lock=0){if(VR.on&&W.vib!==0)VR.buzz(p);if(!VIB||W.vib===0)return;try{navigator.vibrate(p);}catch(e){}vibLock=lock;}
 const BZ={crash:()=>[140,50,90],wing:()=>[120,40,160],flutter:()=>[120,40,160],flap:()=>[90,40,60],bent:()=>[70],gear:()=>[90],bump:v=>[Math.round(15+60*v)],leaf:v=>[Math.round(10+20*v)]};
 function hit(k,v=1){snd.hit(k,v);if(!BZ[k])return;if(BZ[k]&&!(k==='bump'||k==='leaf')||vibLock<=0)buzz(BZ[k](v),k==='bump'||k==='leaf'?0.08:0.35);}
 function haptics(dt){vibLock-=dt;vibT-=dt;
@@ -2701,8 +2793,9 @@ function dust(dt,kg){if(kg>0){dLive=9;const n=Math.min(12,Math.ceil(kg*2.2));for
  for(let i=0;i<DN;i++){const v=dV[i];if(v.t<=0)continue;const j=i*3;v.t-=dt;if(v.t<=0){dP[j+1]=-1e4;continue;}v.x=w.x+(v.x-w.x)*q;v.z=w.z+(v.z-w.z)*q;v.y=-2.2+(v.y+2.2)*q;dP[j]+=v.x*dt;dP[j+2]+=v.z*dt;dP[j+1]=Math.max(dP[j+1]+v.y*dt,relief(dP[j],dP[j+2])+.3);}
  dG.attributes.position.needsUpdate=true;}
 let hopWas=0;
+let raf=0;
 function frame(now){
- const dtf=Math.min(0.05,(now-last)/1000);last=now;
+ const dtf=clamp((now-last)/1000,0,0.05);last=now;
  const gp=input(dtf);
  if(!paused&&!(S.crashed&&S.wk&&S.wk.done)){
   acc+=dtf*(S.crashed&&S.wk?clamp(S.wk.left/0.8,0.15,1):1); // still moving at the limit: ease to a stop
@@ -2728,12 +2821,15 @@ function frame(now){
  if(camMode===1&&!gauges.length&&S.tel.ias!==undefined){const nd=(i,f)=>{needles[i].rotation.z=(135-270*clamp(f,0,1))*D;};nd(0,S.tel.ias*1.944/120);needles[1].rotation.z=-(Math.max(0,S.tel.agl)*3.281/1000)*2*Math.PI;nd(2,0.5+S.vel.y*196.85/4000);nd(3,0.45);nd(4,0.5);nd(5,S.rpm/7000);nd(6,CFG.fuel/68);}
  if(capT>0){capT-=dtf;if(capT<=0)$('cap').classList.remove('on');}
  ctlTick();{const u=padL.some(g=>!g.std&&!Object.values(W.ctl||{}).some(q=>q.d===g.k));if(u!==ctlNew){ctlNew=u;$('ctl-new').hidden=!u;$('t-set').classList.toggle('dot',u);}}hudT-=dtf;if(hudT<=0){hud();hudT=0.08;$('gp').textContent=gp.on?'Connected: '+gp.id.slice(0,90):'No controller detected';}
- R.render(scene,cam);mirrorBlit();requestAnimationFrame(frame);
+ if(VR.on)VR.draw(dtf);else{R.render(scene,cam);mirrorBlit();raf=requestAnimationFrame(frame);}
 }
 $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
 cfgChanged();sim.place('takeoff');
-requestAnimationFrame(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('menu').hidden)togglePause();});
+raf=requestAnimationFrame(frame);
+VR.setup({sun,again:()=>scn==='tow'&&!LES&&!S.crashed?nextTow():again(),menu:[{t:'Tow',go:()=>$('s-tow').click()},{t:'Final, rope on',go:()=>$('s-fin').click()},{t:'Solo',go:()=>$('s-to').click()},{t:'Airfield',id:'g-field'},{t:'Runway',id:'g-rwy'},{t:'Release at',id:'g-tgt'},{t:'Glider pilot',id:'g-gp'},{t:'Wind',id:'w-spd',out:'o-spd'},{t:'Wind from',id:'w-dir',out:'o-dir',by:10},{t:'Gusts',id:'w-gst',out:'o-gst',by:.05},{t:'Thermals',id:'w-therm',out:'o-therm',by:.5}],
+ map:()=>null,lines:()=>[['Height',Math.round(Math.max(0,S.tel.agl||0)*3.281/10)*10+' ft'],['Engine',Math.round(S.cht||0)+'\u00b0C, '+Math.round(S.rpm/10)*10],['Rope',!TST.on?'none':TST.tug?TST.gl&&!TST.rel?Math.round((TST.ten||0)/10)+' daN':'trailing':'dropped'],['Throttle',Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0']],
+ help:[['Right trigger','let go of the rope']],act:{trigger:dropRope,stick:()=>{},x:()=>{}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!VR.on&&!paused&&$('menu').hidden)togglePause();});
 }
 </script>
 </body></html>

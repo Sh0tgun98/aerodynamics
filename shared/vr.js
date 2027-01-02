@@ -13,7 +13,7 @@ const VR=(()=>{const o={on:false,ended:false},V3=THREE.Vector3,Q=THREE.Quaternio
  const PW=900,RH=66,menu=sign(.84,1.0267,PW,1100,0,-.03,-1.2),pts=[0,1].map(i=>{const g=R.xr.getController(i),l=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,1.2),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.7,depthTest:false,fog:false}));l.position.z=-.6;l.renderOrder=1002;l.frustumCulled=false;g.add(l);off.add(g);g.userData.l=l;return g;}),dot=new THREE.Mesh(new THREE.CircleGeometry(.009,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false,fog:false}));
  menu.m.renderOrder=1001;menu.m.visible=false;dot.renderOrder=1003;rig.add(dot);const ray=new THREE.Raycaster(),v2=new V3();let sel='',hov='',mw='',hx=0,ph='right';
  const open=()=>!$('menu').hidden,shown=e=>{for(let x=e;x&&x.tagName!=='SECTION';x=x.parentElement)if(x.hidden)return false;return true;};
- const rows=()=>{const L=[];if(S.crashed||o.ended)L.push({t:'Fly again',go:()=>{o.ended=false;again();}});if(canRes)L.push({t:'Resume flight',go:()=>{o.ended=false;closeMenu();}});
+ const rows=()=>{const L=[];if(S.crashed||o.ended)L.push({t:'Fly again',go:()=>{o.ended=false;(C.again||again)();}});if(canRes)L.push({t:'Resume flight',go:()=>{o.ended=false;closeMenu();}});
   for(const r of C.menu){if(r.go){L.push({t:r.t,go:()=>{o.ended=false;r.go();}});continue;}const e=$(r.id);if(!shown(e))continue;
    if(r.out){L.push({t:r.t,v:$(r.out).textContent,d:k=>{e.value=+e.value+k*(r.by||1);e.dispatchEvent(new Event('input',{bubbles:true}));}});continue;}
    const B=[...e.children].filter(b=>!b.hidden&&!b.disabled),i=B.findIndex(b=>b.getAttribute('aria-checked')==='true');if(B.length)L.push({t:r.t,v:i<0?'':B[i].firstChild.textContent,d:k=>B[(Math.max(0,i)+k+B.length)%B.length].click()});}
@@ -45,7 +45,7 @@ const VR=(()=>{const o={on:false,ended:false},V3=THREE.Vector3,Q=THREE.Quaternio
    if(open()){menuPad(s,p,h,i,hit,dt);continue;}
    q1.copy(off.quaternion).multiply(g.quaternion);const held=b(1)>.5;if(!held)h.g=null;
    if(s.handedness==='right'){if(held){if(!h.g)h.g=q1.clone();v1.copy(UP).applyQuaternion(q2.copy(h.g).invert().premultiply(q1));gp.p+=clamp(Math.asin(clamp(v1.z,-1,1))/.44,-1,1);gp.r+=clamp(Math.asin(clamp(v1.x,-1,1))/.44,-1,1);gp.tr+=ay;}else{gp.p+=ay;gp.r+=ax;}
-    if(hit(0))C.act.trigger();if(hit(3))C.act.stick();if(hit(4)){if(S.crashed||o.ended){o.ended=false;again();}else setFlap(S.flap+1);}if(hit(5))setFlap(S.flap-1);o.hr=p;}
+    if(hit(0))C.act.trigger();if(C.act.hold&&b(0)>.5)C.act.hold(gp);if(hit(3))C.act.stick();if(hit(4)){if(S.crashed||o.ended){o.ended=false;(C.again||again)();}else setFlap(S.flap+1);}if(hit(5))setFlap(S.flap-1);o.hr=p;}
    else{v1.copy(g.position).applyQuaternion(off.quaternion);if(held){if(!h.g)h.g={z:v1.z,t:thr};thr=clamp(h.g.t+(h.g.z-v1.z)/.16,0,1);}else if(ay)thr=clamp(thr-ay*dt*.6,0,1);
     gp.y+=ax;if(b(0)>.1){gp.bl=Math.max(gp.bl,b(0));gp.br=Math.max(gp.br,b(0));}C.act.x(b(4)>.5,hit(4),gp);if(hit(3))o.recentre();if(hit(5)){sel=hov='';openMenu();}o.hl=p;}}};
  o.buzz=p=>{const t=Array.isArray(p)?p[0]:p;if(t)for(const h of[o.hr,o.hl]){const a=h&&h.hapticActuators&&h.hapticActuators[0];if(a&&a.pulse)a.pulse(.7,Math.min(200,t+30));}};
@@ -65,11 +65,11 @@ const VR=(()=>{const o={on:false,ended:false},V3=THREE.Vector3,Q=THREE.Quaternio
    s.addEventListener('visibilitychange',()=>{if(s.visibilityState!=='visible'){if(!paused){paused=true;o.held=true;}}else if(o.held){o.held=false;paused=false;}});
    await R.xr.setSession(s);const bl=s.renderState.baseLayer;if(own){if(bl&&'fixedFoveation'in bl)bl.fixedFoveation=.7;if(s.updateTargetFrameRate&&s.supportedFrameRates&&[...s.supportedFrameRates].includes(72))s.updateTargetFrameRate(72).catch(()=>{});}
    R.xr.getReferenceSpace().addEventListener('reset',()=>{rc=3;});
-   ses=s;o.ended=o.held=false;o.cam=camMode;camMode=1;look.yaw=look.pitch=0;n=slow=tick=0;rc=4;o.n0=0;was='';out=false;rig.visible=true;closeDeb();if(!$('menu').hidden){if(canRes)closeMenu();else start('job');}paused=false;snap=true;$('b-vr').textContent='Leave VR';last=performance.now();R.xr.setAnimationLoop(frame);}
+   ses=s;o.ended=o.held=false;o.cam=camMode;camMode=1;look.yaw=look.pitch=0;n=slow=tick=0;rc=4;o.n0=0;was='';out=false;rig.visible=true;closeDeb();if(!$('menu').hidden){if(canRes)closeMenu();else C.menu.find(r=>r.go).go();}paused=false;snap=true;$('b-vr').textContent='Leave VR';last=performance.now();R.xr.setAnimationLoop(frame);}
   catch(e){if(s){stop();s.end().catch(()=>{});}say('<em>Could not start the headset.</em><small>Check it is connected and awake, then try again.</small>',5);}o.busy=false;};
  R.xr.addEventListener('sessionend',()=>{if(!ses)return;const e=o.ended;o.ended=false;stop();camMode=o.cam||0;C.sun.castShadow=true;snap=true;if(e&&!S.crashed)openDeb();if(!DB)openMenu();});
  let found=false;const look4=async()=>{try{found=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr');}catch(e){found=false;}$('b-vr').hidden=$('h-vr').hidden=!found&&isTouch;return found;};
  // no headset: say what is missing and open the steps
  const why=()=>{const e=$('vr-st');e.hidden=false;e.textContent=!window.isSecureContext||location.protocol==='file:'?'VR only works from the website, not from a downloaded file.':!navigator.xr?'This browser cannot do VR. Use Edge or Chrome on the PC.':'The browser cannot find a headset. Connect it first, check the steps below, then close every browser window and open this page again.';tab('help');$('h-vr').open=true;$('h-vr').scrollIntoView({block:'start'});};
  o.setup=c=>{C=c;$('b-vr').onclick=async()=>{if(ses){ses.end();return;}if(found||await look4()){$('vr-st').hidden=true;o.enter();}else why();};look4();if(navigator.xr&&navigator.xr.addEventListener)navigator.xr.addEventListener('devicechange',look4);};
- o.leave=()=>ses&&ses.end();o.ready=()=>!!ses&&n>6&&!rc;o.eye=eye;o.off=off;o.rows=rows;o.sel=()=>sel;o.pane=menu.m;return o;})();
+ o.leave=()=>ses&&ses.end();o.ready=()=>!!ses&&n>6&&!rc;o.eye=eye;o.off=off;o.rig=rig;o.rows=rows;o.sel=()=>sel;o.pane=menu.m;return o;})();
