@@ -53,7 +53,7 @@ button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
 <canvas id="cv"></canvas>
 <div id="hud">
  <b id="h-ias">0</b><span>kt IAS</span>
- <b id="h-alt">0</b><span>ft AGL</span>
+ <b id="h-alt">0</b><span>ft AAL</span>
  <b id="h-vs">0</b><span>fpm</span>
  <b id="h-hdg">360</b><span>hdg</span>
  <b id="h-rpm">0</b><span>rpm · <i id="h-thr" style="font-style:normal">0%</i></span>
@@ -183,7 +183,8 @@ button.small{min-height:40px;margin:4px 0 8px}
   <div id="panes">
   <section id="p-fly" role="tabpanel" aria-labelledby="t-fly">
   <h2>The tow</h2>
-  <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height asked for"></div>
+  <p class="note">Release height, above the airfield</p>
+  <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height above the airfield"></div>
   <div class="seg" id="g-gp" role="radiogroup" aria-label="Glider pilot"></div>
   <div class="seg" id="g-surp" role="radiogroup" aria-label="Surprises"></div>
   <div class="seg" id="g-trf" role="radiogroup" aria-label="Released gliders"></div>
@@ -329,6 +330,8 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>After a crash you keep the controls. Brakes, stick and rudder work on whatever is still attached, and the engine runs until the prop hits something or it has been upside down for a second or two. It ends when everything stops, and the whole lot is in the replay.</li>
     <li>The debrief reads the last two minutes of the flight. The score is my own scale: sink, drift, crab, centreline, swing and bounce. It isn't an instructor's marking scheme.</li>
     <li>Ground effect: within a wingspan of the ground the wing makes less drag and a little more lift, following the published curve (about half the lift-drag gone at a tenth of a span, a quarter at a quarter). The tail also loses some downwash, so the nose wants to drop and the flare needs more back stick. How much more is my estimate, set so full back stick still gets a three-pointer.</li>
+    <li>Heights are above the airfield (AAL), on the panel, the read-out and the tow. A 1,000 ft tow releases 1,000 ft above the field, however high the ground below is. The glider may go up to 200 ft early if it finds good lift.</li>
+    <li>The panel is laid out from a photo of a real Pawnee's. Airspeed (mph outside, knots inside), height, compass, rpm, slip ball and stall lamp are live. Oil and amps are estimates that follow the engine. There is no fuel gauge.</li>
     <li>Tail buffet: when the wing stalls, its wake shakes the tail and stick and takes the edge off the elevator. It's worst in the Pawnee, whose tail sits in line with a low wing.</li>
     <li>Weight and balance from the loading above: total mass, CG along and across the aircraft, and moments of inertia. A solo pilot sits in the left seat.</li>
     <li>Springy gear, tyre side-slip, differential brakes, and a spring-linked steerable tailwheel that breaks out to full castering under side load.</li>
@@ -610,7 +613,7 @@ const fUpd=seg('g-field',[['turangi','Turangi','860 m'],['nzcg','Centennial Park
  s.onload=()=>{if(fWant!==v)return;if(LES||!paused){fNote();return;}fSet(v);fUpd();};s.onerror=()=>{s.remove();if(fWant===v)$('fieldnote').textContent='That map did not load. Check the connection and try again.';};document.head.append(s);});fNote();
 const rpS=()=>$('rp-s').textContent=(W.link>600?'no weak link':W.link+' daN')+', '+W.hook+' hook';
 const tseg=(id,k,o,num,f)=>seg(id,o,()=>W[k],v=>{W[k]=num?+v:v;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});rpS();save();});rpS();
-tseg('g-tgt','tgt',[['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
+tseg('g-tgt','tgt',[['1000','1,000 ft','short'],['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
 tseg('g-gp','gp',[['instr','Instructor','glued on'],['club','Club pilot','the odd wobble'],['early','Early solo','watch the mirror']]);
 tseg('g-trf','trf',[['1','Gliders stay up','they become traffic'],['0','Empty sky','just the one on tow']],0,()=>{if(W.trf==='0')trafClear();});
 tseg('g-surp','surp',[['0','No surprises','a normal tow'],['1','Surprises','anything might happen']]);
@@ -726,7 +729,7 @@ function updCam(dt){
 // ---------- HUD ----------
 let hudT=0;const ft=3.2808;
 function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
- $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(t.agl*ft));
+ $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(AAL()*ft));
  $('h-vs').textContent=Math.round(S.vel.y*196.85/10)*10;$('h-hdg').textContent=String(Math.round((t.hdg+(sim.fld().mag||0))%360)||360).padStart(3,'0');
  $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=Math.round((DB?S.thr:thr)*100)+'%';
  $('ball').style.transform=`translateX(${t.ball*26}px)`;

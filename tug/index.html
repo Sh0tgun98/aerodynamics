@@ -53,7 +53,7 @@ button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
 <canvas id="cv"></canvas>
 <div id="hud">
  <b id="h-ias">0</b><span>kt IAS</span>
- <b id="h-alt">0</b><span>ft AGL</span>
+ <b id="h-alt">0</b><span>ft AAL</span>
  <b id="h-vs">0</b><span>fpm</span>
  <b id="h-hdg">360</b><span>hdg</span>
  <b id="h-rpm">0</b><span>rpm · <i id="h-thr" style="font-style:normal">0%</i></span>
@@ -183,7 +183,8 @@ button.small{min-height:40px;margin:4px 0 8px}
   <div id="panes">
   <section id="p-fly" role="tabpanel" aria-labelledby="t-fly">
   <h2>The tow</h2>
-  <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height asked for"></div>
+  <p class="note">Release height, above the airfield</p>
+  <div class="seg" id="g-tgt" role="radiogroup" aria-label="Release height above the airfield"></div>
   <div class="seg" id="g-gp" role="radiogroup" aria-label="Glider pilot"></div>
   <div class="seg" id="g-surp" role="radiogroup" aria-label="Surprises"></div>
   <div class="seg" id="g-trf" role="radiogroup" aria-label="Released gliders"></div>
@@ -342,6 +343,8 @@ button.small{min-height:40px;margin:4px 0 8px}
     <li>After a crash you keep the controls. Brakes, stick and rudder work on whatever is still attached, and the engine runs until the prop hits something or it has been upside down for a second or two. It ends when everything stops, and the whole lot is in the replay.</li>
     <li>The debrief reads the last two minutes of the flight. The score is my own scale: sink, drift, crab, centreline, swing and bounce. It isn't an instructor's marking scheme.</li>
     <li>Ground effect: within a wingspan of the ground the wing makes less drag and a little more lift, following the published curve (about half the lift-drag gone at a tenth of a span, a quarter at a quarter). The tail also loses some downwash, so the nose wants to drop and the flare needs more back stick. How much more is my estimate, set so full back stick still gets a three-pointer.</li>
+    <li>Heights are above the airfield (AAL), on the panel, the read-out and the tow. A 1,000 ft tow releases 1,000 ft above the field, however high the ground below is. The glider may go up to 200 ft early if it finds good lift.</li>
+    <li>The panel is laid out from a photo of a real Pawnee's. Airspeed (mph outside, knots inside), height, compass, rpm, slip ball and stall lamp are live. Oil and amps are estimates that follow the engine. There is no fuel gauge.</li>
     <li>Tail buffet: when the wing stalls, its wake shakes the tail and stick and takes the edge off the elevator. It's worst in the Pawnee, whose tail sits in line with a low wing.</li>
     <li>Weight and balance from the loading above: total mass, CG along and across the aircraft, and moments of inertia. A solo pilot sits in the left seat.</li>
     <li>Springy gear, tyre side-slip, differential brakes, and a spring-linked steerable tailwheel that breaks out to full castering under side load.</li>
@@ -1031,7 +1034,7 @@ createSim.air=mkAir;
 // Call step(dt) once before every sim.step(dt): it reads the tug's state and leaves the rope's pull in S.ext.
 function createTow(T,sim){
 const V3=T.Vector3,Q=T.Quaternion,S=sim.S,D=Math.PI/180,G0=9.81,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const O={len:55,link:400,hook:'nose',pilot:'club',crew:165,target:610,lapse:0,stuck:0,brakes:0,dead:0}; // rope m, weak link daN, glider hook, glider pilot, crew kg, release height m
+const O={len:55,link:400,hook:'nose',pilot:'club',crew:165,target:610,lapse:0,stuck:0,brakes:0,dead:0}; // rope m, weak link daN, glider hook, glider pilot, crew kg, release height above the field, m
 const SKILL={ // tc: how old the picture is that the pilot reacts to, s. wan: how far they wander, m. gain: how firmly they correct. slip: lapses a minute
  instr:{name:'Instructor',tc:.12,wan:.5,gain:1,slip:0,bail:1.0},club:{name:'Club pilot',tc:.22,wan:1.1,gain:.9,slip:.10,bail:1.3},
  early:{name:'Early solo',tc:.38,wan:2.2,gain:.75,slip:.45,bail:2.2}};
@@ -1066,7 +1069,7 @@ function place(gap=.82){
  per={h:0,d:0,vy:0,dv:0,phi:0};wan={h:0,d:0,th:0,td:0,t:0};I_h=0;rock={};wagl={};lap=null;react=null;sepT=0;goal=null;slackT=0;outT=0;liftAv=0;relAgl=0;
  rnd.seed(1+Math.floor((O.seed??Math.random())*2e9));st.lapAt=O.lapse?150+rnd()*200:null;st.brakeAt=O.brakes?40+rnd()*110:null;st.isStuck=!!O.stuck;st.stuckSaid=0;
  S.ext=ext;loss=0;ext[1].F.set(0,0,0);S.cht=S.cht||0;}
-const relief=(x,z)=>sim.relief(x,z);
+const relief=(x,z)=>sim.relief(x,z),fieldY=()=>sim.relief(0,-20); // heights asked for are above the field, as a glider's altimeter reads them, not above the ground below
 // ---------- rope: a chain of weights on springs, run eight times inside each physics step ----------
 const a0=new V3(),a1=new V3(),v0=new V3(),v1=new V3(),F0=new V3(),FN=new V3(),wind=new V3();
 function rope(dt){
@@ -1177,7 +1180,7 @@ function free(dt){const c=g.ctl;goal=goal||{phi:35,ay:0,t:0,c:null};goal.t+=dt;c
 function release(by,why){if(!st.on)return false;
  if(by==='tug'){if(!st.tug)return false;st.tug=false;const live=st.gl&&!st.rel;say('tugrel',live?1:0);ext[0].F.set(0,0,0);st.ten=0;if(!st.rel)st.rel=mk('tug',why);if(live)react={t:.8,k:'drop'};return true;}
  if(!st.gl)return false;st.gl=false;if(!st.rel)st.rel=mk('gl',why);say('glrel',why||'');relAgl=g.agl;return true;}
-const mk=(by,why)=>({by,why,t:S.t,h:g.pos.y,agl:g.agl,x:g.pos.x,z:g.pos.z,lift:g.wind.y,liftAv,gmax:g.pos.y});
+const mk=(by,why)=>({by,why,t:S.t,h:g.pos.y,agl:g.agl,aal:g.pos.y-.8-fieldY(),x:g.pos.x,z:g.pos.z,lift:g.wind.y,liftAv,gmax:g.pos.y});
 // ---------- signals: rocking the wings and waggling the rudder are read from what the tug is really doing ----------
 function signals(dt){const b=Math.asin(cl(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1))/D,y=S.ctl.y,air=S.tel.agl>8;
  // counts swings bigger than amp either way inside the last win seconds
@@ -1195,7 +1198,7 @@ function launch(dt){st.t+=dt;const ds=tugPt(a0).distanceTo(glPt(a1));st.gap=ds;
  if(st.phase==='roll'){if(!g.onG&&!st.gup&&g.agl>.4){st.gup=S.t;say('gup',0);}if(S.tel.agl>15){st.phase='tow';say('climb',0);}return;}
  if(st.phase==='tow'||st.phase==='stuck'){liftAv+=(g.wind.y-liftAv)*Math.min(1,dt/4);st.liftAv=liftAv;
   if(st.brakeAt&&g.agl>st.brakeAt){st.brakeAt=null;st.brk=1;say('brk',0);}
-  if(st.phase==='tow'&&st.gl&&st.tug&&!O.noAuto&&O.target){const h=g.agl,w=S.wind.therm||0,good=liftAv>.35+.35*w;if(h>O.target+45||h>O.target-60&&good){if(st.isStuck)stuck();else if(!st.wantT){st.wantT=S.t+1.2;}else if(S.t>st.wantT)release('gl',good?'found lift':'height');}else st.wantT=0;}}
+  if(st.phase==='tow'&&st.gl&&st.tug&&!O.noAuto&&O.target){const h=g.pos.y-.8-fieldY(),w=S.wind.therm||0,good=liftAv>.35+.35*w;if((h>O.target||h>O.target-60&&good)&&g.agl>90){if(st.isStuck)stuck();else if(!st.wantT){st.wantT=S.t+1.2;}else if(S.t>st.wantT)release('gl',good?'found lift':'height');}else st.wantT=0;}}
  if(st.rel&&!g.crashed){st.rel.gmax=Math.max(st.rel.gmax,g.pos.y);}}
 // the wash of rope and glider on the ground: once the tug has let go, the rope belongs to the glider or falls away
 function after(){if(!st.tug&&!st.gl&&!st.ropeGone){let low=0;for(let i=0;i<=N;i++)if(P[i*3+1]-relief(P[i*3],P[i*3+2])<.2)low++;if(low>N-1)st.ropeGone=1;}}
@@ -1993,9 +1996,94 @@ function catModel({add,part,piv,tube,blade,A,E}){
   const h=new THREE.Mesh(new THREE.IcosahedronGeometry(0.11,1),mat.skin);h.position.set(0,0.62,-0.02);g.add(h);const c=new THREE.Mesh(new THREE.TorusGeometry(0.115,0.018,5,12,Math.PI),mat.dark);c.position.set(0,0.62,-0.02);g.add(c);for(const s of[-1,1])part(0.04,0.09,0.07,mat.dark,s*0.115,0.61,-0.02,g);}
 }
 
+// ---------- Pawnee instrument panel, laid out from the owner's photo of a 235's panel: flat black slab, leather roll on top, switch rail below ----------
+// Local frame: x right, y up, metres, origin in the middle of the slab. Positions are scaled off the photo, so good to about 5 mm. Readings that the sim does not model (oil, amps) only follow the engine.
+const PASPD=[[0,0],[40,48],[60,94],[80,143],[100,187],[120,226],[140,258],[160,281],[180,302],[200,328],[210,338]],PTACH=[[0,225],[5,263],[10,301],[15,339],[20,377],[25,415],[30,453],[35,491]];
+const PP={w:0.78,y0:-0.062,y1:0.088,rw:0.73,rh:0.052,asi:[-0.136,0.016],alt:[-0.050,0.016],cmp:[0.029,0.036],oil:[0.104,0.014],tac:[0.187,0.018],amp:[0.346,-0.001],stl:[-0.228,0.012],rad:[-0.325,0.008],R:0.0365};
+let pawPT=null;
+function pawPanelTex(){if(pawPT)return pawPT;
+ const kit=(g,X,Y,k)=>{const o={T(s,x,y,h,c='#eceade',w=700,f='Arial, sans-serif'){g.fillStyle=c;g.font=`${w} ${h*k}px ${f}`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,X(x),Y(y));},
+  C(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r*k,0,7);g.fill();},B(x,y,w,h,c){g.fillStyle=c;g.fillRect(X(x)-w*k/2,Y(y)-h*k/2,w*k,h*k);},F(x,y,w,h,c,l=.0006){g.strokeStyle=c;g.lineWidth=l*k;g.strokeRect(X(x)-w*k/2,Y(y)-h*k/2,w*k,h*k);},
+  screw(x,y,r=.0027){o.C(x,y,r*1.25,'#050606');o.C(x,y,r,'#2c2f32');g.strokeStyle='#08090a';g.lineWidth=r*.45*k;const a=(x*977+y*431)%3;for(const q of[a,a+Math.PI/2]){g.beginPath();g.moveTo(X(x)-Math.cos(q)*r*.7*k,Y(y)-Math.sin(q)*r*.7*k);g.lineTo(X(x)+Math.cos(q)*r*.7*k,Y(y)+Math.sin(q)*r*.7*k);g.stroke();}},
+  tag(s,x,y,w,h=.0068){o.B(x,y,w,h,'#0a0b0c');o.F(x,y,w-.001,h-.001,'#c9c7bb');o.T(s,x,y-.0003,h*.56);},
+  four(x,y,d){for(const a of[-1,1])for(const b of[-1,1])o.screw(x+a*d,y+b*d);},
+  dial(x,y,r){o.C(x,y,r*1.06,'#040505');o.C(x,y,r,'#0d0f10');const at=(a,q)=>[X(x)+Math.sin(a*D)*r*q*k,Y(y)-Math.cos(a*D)*r*q*k];return{at,tick(a,q0,q1,w,c='#f2f0e6'){g.strokeStyle=c;g.lineWidth=w*r*k;g.beginPath();g.moveTo(...at(a,q0));g.lineTo(...at(a,q1));g.stroke();},
+   arc(a0,a1,c,q,w=.05){g.strokeStyle=c;g.lineWidth=r*w*k;g.beginPath();g.arc(X(x),Y(y),r*q*k,(a0-90)*D,(a1-90)*D);g.stroke();},num(s,a,q,h,c='#f2f0e6'){g.fillStyle=c;g.font=`700 ${h*r*k}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,...at(a,q));},txt(s,dy,h,dx=0){g.fillStyle='#eceade';g.font=`700 ${h*r*k}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,X(x+dx*r),Y(y+dy*r));}};}};return o;};
+ const paint=(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#1f2225');q.addColorStop(.5,'#191b1e');q.addColorStop(1,'#141618');g.fillStyle=q;g.fillRect(0,0,W,H);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<2600;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.022)':'rgba(0,0,0,.10)';g.fillRect(r()*W,r()*H,1+r()*3,1+r()*2);}g.strokeStyle='rgba(190,190,180,.10)';for(let i=0;i<14;i++){const x=r()*W,y=r()*H;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*70,y+(r()-.5)*26);g.stroke();}};
+ const W=3072,k=W/PP.w,H=Math.round((PP.y1-PP.y0)*k);
+ const face=canvasTex(W,H,(g,W,H)=>{paint(g,W,H);const X=x=>(x+PP.w/2)*k,Y=y=>(PP.y1-y)*k,o=kit(g,X,Y,k);let d;
+  // radio, in a round plate
+  {const[x,y]=PP.rad;o.C(x,y,.0405,'#101214');o.four(x,y,.0315);o.B(x,y+.001,.046,.019,'#050605');o.B(x,y+.001,.043,.016,'#5fd13c');g.textAlign='center';o.T('119.1',x,y+.001,.0125,'#17340e',700,'"Courier New", monospace');o.T('VOL',x+.016,y+.0255,.0036);o.T('SQ',x-.014,y+.0255,.0036);o.T('MODE',x-.0145,y-.019,.0036);o.T('kHz',x+.0165,y-.0125,.0036);o.C(x-.014,y+.019,.0030,'#2b2e31');o.C(x-.014,y-.0255,.0030,'#2b2e31');o.T('ACTIVE',x-.0315,y+.006,.0030);o.T('STBY',x-.0315,y-.002,.0030);}
+  // stall lamp, in the blank cover of an unused hole
+  {const[x,y]=PP.stl;g.strokeStyle='#060708';g.lineWidth=.0012*k;g.beginPath();g.arc(X(x),Y(y),.0385*k,0,7);g.stroke();o.screw(x,y+.045);o.screw(x,y-.045);o.C(x,y+.003,.0125,'#070808');o.tag('STALL WARNING',x,y-.0185,.043);}
+  // airspeed: mph outside, knots inside
+  {const[x,y]=PP.asi,a=v=>lerpTab(PASPD,v);o.four(x,y,.0375);d=o.dial(x,y,PP.R);d.arc(a(61),a(124),'#2f9a55',.955);d.arc(a(124),a(156),'#dcb32e',.955);d.arc(a(60),a(109),'#f4f2ea',.895,.04);for(let v=40;v<=200;v+=5)d.tick(a(v),v%10?.80:.74,.90,v%10?.018:.032);d.tick(a(156),.74,1,.055,'#e0392b');for(let v=40;v<=200;v+=20)if(v!==100)d.num(v,a(v),.60,.155);d.txt('100 MPH',-.60,.145,.02);
+   for(let v=30;v<=170;v+=10)d.tick(a(v*1.1508),.37,.44,.016);for(let v=40;v<=160;v+=20)d.num(v,a(v*1.1508),.285,.085);d.txt('AIRSPEED',.13,.105);d.txt('KNOTS',-.13,.095);}
+  // altimeter
+  {const[x,y]=PP.alt;o.four(x,y,.0375);d=o.dial(x,y,PP.R);for(let v=0;v<50;v++)d.tick(v*7.2,v%5?.86:.79,.95,v%5?.018:.035);for(let v=0;v<10;v++)d.num(v,v*36,.66,.20);d.txt('100',.84,.075,-.27);d.txt('FEET',.84,.075,.28);g.strokeStyle='#3a3e42';g.lineWidth=.0006*k;g.beginPath();g.arc(X(x),Y(y),PP.R*.50*k,0,7);g.stroke();d.txt('1000 FEET',.33,.07);d.txt('ALTITUDE',.12,.115);o.B(x+PP.R*.70,y,.0098,.0125,'#050606');o.T('30.1',x+PP.R*.70,y+.004,.0036);o.T('29.9',x+PP.R*.70,y-.0002,.0036);o.T('29.8',x+PP.R*.70,y-.0043,.0036);}
+  // compass housing and its correction card, then the registration tape
+  {const[x,y]=PP.cmp;o.C(x,y,.0335,'#08090a');o.four(x,y,.0285);o.B(x,y-.0485,.034,.0215,'#050606');o.B(x,y-.0485,.0322,.0197,'#e5d29c');g.strokeStyle='#8a7440';g.lineWidth=.0003*k;for(let i=0;i<=5;i++){g.beginPath();g.moveTo(X(x-.0155),Y(y-.0400-i*.0034));g.lineTo(X(x+.0155),Y(y-.0400-i*.0034));g.stroke();}const R=[['FOR','N','30','60','E','120','150'],['STEER','1','31','62','91','119','149'],['FOR','S','210','240','W','300','330'],['STEER','179','208','238','270','301','331']];R.forEach((r,i)=>r.forEach((s,j)=>o.T(s,x-.0128+j*.00435,y-.0417-i*.0034,.0021,'#3c2f12')));o.B(x,y-.0665,.034,.0085,'#56655c');o.T('ZK-TPO',x,y-.0667,.0062,'#eef0e6',800,'"Courier New", monospace');}
+  // oil pressure over oil temperature
+  {const[x,y]=PP.oil;o.four(x,y,.0375);d=o.dial(x,y,PP.R);const p=v=>-90+v*1.75,t=v=>100+(v-100)*1.14;d.arc(p(60),p(90),'#2f9a55',.90);d.arc(p(25),p(60),'#dcb32e',.90);d.arc(t(120),t(245),'#2f9a55',.90);d.arc(t(60),t(120),'#dcb32e',.90);for(let v=0;v<=100;v+=5)d.tick(p(v),v%20?.84:.78,.93,.02);for(let v=60;v<=250;v+=10)d.tick(t(v),v%20?.84:.78,.93,.02);d.tick(p(25),.76,1,.045,'#e0392b');d.tick(t(245),.76,1,.045,'#e0392b');for(const v of[0,40,60,80,100])d.num(v,p(v),.64,.105);for(const v of[100,140,180,200,220,240])d.num(v,t(v),.64,.105);d.txt('OIL',.34,.09);d.txt('PRESSURE',.23,.09);d.txt('OIL TEMP.',-.33,.09);}
+  // tachometer and hours
+  {const[x,y]=PP.tac,a=v=>lerpTab(PTACH,v);o.four(x,y,.0375);d=o.dial(x,y,PP.R);d.arc(a(5),a(25.75),'#2f9a55',.95,.035);for(let v=0;v<=35;v++)d.tick(a(v),v%5?.82:.75,.92,v%5?.018:.035);for(let v=5;v<=35;v+=5)d.num(v,a(v),.58,.17);d.tick(a(25.75),.70,1,.06,'#e0392b');d.txt('RPM',.25,.10);d.txt('x100',.13,.07);o.B(x,y-PP.R*.38,.0225,.0065,'#050606');for(let i=0;i<5;i++)o.T('41862'[i],x-.0088+i*.0044,y-PP.R*.383,.0050,i<4?'#eceade':'#e0766a');d.txt('HOURS',-.56,.07);}
+  // breakers, alternator, master, ammeter
+  for(const y of[.073,-.014])o.C(.243,y,.0042,'#020303');o.C(.270,.073,.0038,'#020303');o.B(.270,.063,.021,.0052,'#0a0b0c');o.T('ALTERNATOR',.270,.0629,.0030);o.B(.301,.056,.022,.0068,'#6d7578');o.T('ALT INOP',.301,.0559,.0042);o.B(.270,.015,.024,.0062,'#6d7578');o.T('ALT FIELD',.270,.0149,.0042);o.tag('MASTER SWITCH',.301,.0235,.027,.0058);o.tag('ON',.299,.0135,.0075,.0052);o.tag('OFF',.299,-.0165,.0085,.0052);o.screw(.299,.034,.0022);o.screw(.299,-.026,.0022);
+  {const[x,y]=PP.amp;d=o.dial(x,y,.0255);for(let i=0;i<=8;i++)d.tick(-60+i*15,i%2?.70:.64,.82,.03);d.num('-',-62,.48,.26);d.num('+',62,.48,.26);d.num('0',0,.48,.18);d.num('20',44,.52,.13);d.num('20',-44,.52,.13);d.txt('AMPERES',-.18,.14);}
+  // big panel screws, and the labels for the rail below
+  for(const[x,y]of[[-.347,.075],[.347,.075],[.374,-.040],[-.376,-.050]]){o.C(x,y,.0095,'#8c9090');o.C(x,y,.0085,'#b9bcba');o.screw(x,y,.0038);}
+  o.tag('PRIMER',-.318,-.0520,.038,.0078);o.tag('L MAG',-.255,-.0520,.019);o.tag('R MAG',-.219,-.0520,.019);});
+ const rail=canvasTex(2048,Math.round(2048*PP.rh/PP.rw),(g,W,H)=>{paint(g,W,H);const k=W/PP.rw,X=x=>(x+PP.rw/2)*k,Y=y=>(PP.rh/2-y)*k,o=kit(g,X,Y,k);o.screw(-.352,-.004,.0045);o.screw(.354,.014,.0038);
+  for(const s of[-1,1]){}o.tag('ON',-.262,.019,.011,.0066);o.tag('OFF',-.259,-.018,.013,.0066);
+  const pl=(x,w,h,L,z)=>{o.B(x,0,w,h,'#3b4044');o.F(x,0,w-.003,h-.003,'#aeb2b0',.0005);g.textAlign='left';L.forEach((s,i)=>{g.fillStyle='#eceade';g.font=`700 ${z*k}px Arial, sans-serif`;g.textBaseline='middle';g.fillText(s,X(x-w/2+.005),Y((L.length/2-.5-i)*z*1.42));});};
+  pl(-.085,.168,.040,['UNUSABLE FUEL 3 GALLONS WHEN FUEL QUANTITY','INDICATOR READS ZERO. FUEL REMAINING IN TANK','CANNOT BE USED SAFELY IN FLIGHT'],.0058);pl(.062,.108,.036,['WINDOWS CLOSED WHILE IN FLIGHT','','NO SMOKING'],.0051);pl(.180,.116,.017,['ROUGH AIR OR MANEUVERING SPEED 120 MPH'],.0045);
+  for(const x of[.256,.276])o.C(x,.002,.0046,'#020303');o.tag('LDG LIGHTS',.306,-.017,.026,.0058);o.tag('PUSH STARTER',.340,-.017,.032,.0058);});
+ // compass card. Seen from the front of a magnetic compass the numbers run backwards
+ const card=canvasTex(1024,64,(g,W,H)=>{g.fillStyle='#14181a';g.fillRect(0,0,W,H);for(let h=0;h<360;h+=5){const x=(360-h)/360*W;g.fillStyle='#f0eee2';for(const q of[x,x-W]){g.fillRect(q-1,h%10?44:38,2,H);if(h%30===0){g.font='800 30px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(h===0?'N':h===90?'E':h===180?'S':h===270?'W':h/10,q,20);}}}});card.wrapS=THREE.RepeatWrapping;card.repeat.x=64/360;
+ // the hopper's front wall: bare glass cloth and old resin
+ const wall=canvasTex(512,512,(g,W,H)=>{g.fillStyle='#2e241b';g.fillRect(0,0,W,H);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){const x=r()*W;g.fillStyle=['rgba(120,84,38,.35)','rgba(28,19,14,.5)','rgba(150,108,48,.22)','rgba(70,45,30,.45)'][i%4];g.fillRect(x,0,6+r()*34,H);}g.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1);for(let x=0;x<W;x+=4)g.fillRect(x,0,1,H);});
+ return pawPT={face,rail,card,wall};}
+function pawPanel({tube,part,A}){const t=pawPanelTex(),G=new THREE.Group();G.position.set(0,0.584,0.985);G.rotation.x=-0.20;acInAdd(G);
+ const P=(c,s=40,e=0)=>new THREE.MeshPhongMaterial({color:c,shininess:s,specular:0x555555,emissive:e}),black=P(0x141618,50),chrome=P(0xb9bdbf,90,0x1c1d1e),brass=P(0x8f7c5e,80),red=P(0x8d1f1a,60),plast=P(0x0c0d0e,70);black.side=THREE.DoubleSide;
+ const add=(g,m,x,y,z,p=G)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;},cyl=(r,l,m,x,y,z,r2=r,n=18,p=G)=>add(new THREE.CylinderGeometry(r2,r,l,n).rotateX(Math.PI/2),m,x,y,z+l/2,p),pic=m=>new THREE.MeshLambertMaterial({map:m,emissive:0x3c3c3c,emissiveMap:m});
+ {const s=new THREE.Shape([[-.39,PP.y0],[.39,PP.y0],[.358,PP.y1],[-.358,PP.y1]].map(q=>new THREE.Vector2(...q))),g=new THREE.ShapeGeometry(s),p=g.attributes.position;for(let i=0;i<p.count;i++)g.attributes.uv.setXY(i,p.getX(i)/PP.w+.5,(p.getY(i)-PP.y0)/(PP.y1-PP.y0));add(g,pic(t.face),0,0,0);}add(new THREE.BoxGeometry(PP.w,.003,.02),black,0,PP.y0,-.008);
+ const ry=PP.y0-PP.rh/2-.001,rx=-.022;{const r=new THREE.Group();r.position.set(rx,ry,.010);r.rotation.x=-.10;G.add(r);add(new THREE.PlaneGeometry(PP.rw,PP.rh),pic(t.rail),0,0,0,r);add(new THREE.BoxGeometry(PP.rw,.003,.03),black,0,-PP.rh/2,-.014,r);add(new THREE.BoxGeometry(PP.rw,.002,.022),black,0,PP.rh/2,-.009,r);
+  // primer, magneto switches with their red guards, lights, starter
+  cyl(.013,.016,chrome,-.318,0,0,.013,24,r);cyl(.0155,.007,chrome,-.318,0,.016,.0155,28,r);
+  for(const x of[-.235,-.199]){cyl(.0062,.004,brass,x,.006,0,.0062,6,r);const s=cyl(.0022,.018,chrome,x,.010,.004,.0032,10,r);s.rotation.x=-.45;const b=(w,h,l,dx,dy,dz)=>add(new THREE.BoxGeometry(w,h,l),red,x+dx,dy,dz,r);b(.017,.003,.014,0,-.021,.010);b(.003,.017,.014,-.007,-.013,.010);b(.003,.017,.014,.007,-.013,.010);b(.017,.007,.003,0,-.018,.018);}
+  {cyl(.005,.004,chrome,.306,.004,0,.005,6,r);const s=cyl(.002,.018,chrome,.308,.003,.004,.003,10,r);s.rotation.y=.5;}cyl(.0075,.006,chrome,.340,.004,0,.0075,6,r);cyl(.006,.012,chrome,.340,.004,.005,.006,18,r);}
+ // bezels
+ for(const q of[PP.asi,PP.alt,PP.oil,PP.tac])add(new THREE.TorusGeometry(PP.R*1.035,.0026,8,44),plast,q[0],q[1],.001);add(new THREE.TorusGeometry(.0268,.0028,8,36),chrome,PP.amp[0],PP.amp[1],.002);
+ cyl(.0068,.016,plast,PP.alt[0]-.030,PP.alt[1]-.031,0,.0062,20);for(const[dx,dy]of[[.004,.019],[.0045,-.0255]])cyl(.0052,.011,plast,PP.rad[0]+dx,PP.rad[1]+dy,0,.0046,16);
+ // compass: round housing, square window, live card
+ {const[x,y]=PP.cmp;add(new THREE.TorusGeometry(.030,.0035,8,40),plast,x,y,.003);add(new THREE.BoxGeometry(.036,.036,.006),plast,x,y,.003);add(new THREE.PlaneGeometry(.029,.027),new THREE.MeshBasicMaterial({color:0x1c2224}),x,y,.0063);add(new THREE.PlaneGeometry(.029,.0125),new THREE.MeshBasicMaterial({map:t.card}),x,y,.0066);add(new THREE.PlaneGeometry(.0006,.017),new THREE.MeshBasicMaterial({color:0xff8a3a}),x,y,.0070);gauges.push(()=>{t.card.offset.x=(360-(S.tel.hdg||0)-(sim.fld().mag||0))/360-t.card.repeat.x/2;});}
+ // needles
+ const ndl=new THREE.MeshBasicMaterial({color:0xf4f2e8}),need=(x,y,L,w,f,z=.0022,c=ndl,tail=.2)=>{const n=new THREE.Group();n.position.set(x,y,z);n.live=1;G.add(n);box(w,L*(1+tail),.0006,c,0,L*(1-tail)/2,0,n);gauges.push(()=>{n.rotation.z=-f()*D;});return n;},hub=(x,y,r)=>add(new THREE.CircleGeometry(r,18),plast,x,y,.0034),altf=()=>Math.max(0,AAL())*3.281,run=()=>S.rpm>300;
+ need(...PP.asi,.030,.0024,()=>lerpTab(PASPD,(S.tel.ias||0)*2.237));hub(...PP.asi,.0035);need(...PP.alt,.017,.0042,()=>altf()/10000*360,.0018);need(...PP.alt,.0305,.0018,()=>altf()/1000*360,.0026);hub(...PP.alt,.0035);need(...PP.tac,.028,.0018,()=>lerpTab(PTACH,S.rpm/100));hub(...PP.tac,.0035);
+ // oil: an estimate that follows the cylinder heads and the engine speed
+ {let T=70;const[x,y]=PP.oil;need(x,y+.004,.021,.0013,()=>-90+1.75*(run()?28+47*clamp((S.rpm-600)/1500,0,1):0));need(x,y-.004,.021,.0013,()=>{T+=((run()?90+Math.max(0,(S.cht||100)-60)*.68:70)-T)*.004;return 100+(clamp(T,60,250)-100)*1.14;});add(new THREE.CircleGeometry(.003,14),plast,x,y+.004,.0034);add(new THREE.CircleGeometry(.003,14),plast,x,y-.004,.0034);}
+ need(...PP.amp,.016,.0012,()=>run()?S.rpm<900?-6:9:-22,.0022);
+ // breakers and switches
+ for(const[x,y]of[[.243,.052],[.243,.030],[.243,-.036],[.270,.052],[.270,.030],[.270,.000],[.270,-.034]]){cyl(.0078,.0035,y<-.03||x>.27&&y>.02&&y<.04?brass:chrome,x,y,0,.0078,6);cyl(.0052,.0045,chrome,x,y,.0035,.0052,18);cyl(.0042,.006,plast,x,y,.008,.0042,16);}
+ {cyl(.005,.004,chrome,.299,-.003,0,.005,6);const s=cyl(.0022,.019,chrome,.299,-.001,.004,.0034,10);s.rotation.x=-.4;}
+ const inop=new THREE.MeshBasicMaterial({color:0x6a2c08}),stall=new THREE.MeshBasicMaterial({color:0x5a1018});{const o=add(new THREE.SphereGeometry(.0052,12,8),inop,.301,.045,.002);o.scale.z=.9;cyl(.0062,.002,chrome,.301,.045,0);const[x,y]=PP.stl;cyl(.0118,.004,red,x,y+.003,0,.0112,24);const b=add(new THREE.SphereGeometry(.0100,18,10),stall,x,y+.003,.003);b.scale.z=.75;}
+ gauges.push(()=>{inop.color.set(S.rpm<900?0xff8a1e:0x6a2c08);stall.color.set(!S.onGround&&((S.tel.stall||[]).length||(S.tel.buffet||0)>.04)?0xff3a30:0x5a1018);});
+ // slip ball: a curved tube in a small bracket, just under the rev counter
+ {const x=.197,y=-.0345,Rb=.16;add(new THREE.BoxGeometry(.066,.0165,.010),plast,x,y,.005);add(new THREE.BoxGeometry(.012,.022,.014),plast,x-.032,y+.001,.007);const a=new THREE.Shape(),n=14,w=.0042,q=.021;for(let i=0;i<=n;i++){const u=-q+2*q*i/n;a[i?'lineTo':'moveTo'](u,u*u/2/Rb+w);}for(let i=n;i>=0;i--){const u=-q+2*q*i/n;a.lineTo(u,u*u/2/Rb-w);}add(new THREE.ShapeGeometry(a),new THREE.MeshBasicMaterial({color:0xd9dccb}),x,y-.001,.0103);for(const s of[-1,1])add(new THREE.PlaneGeometry(.0007,.0084),plast,x+s*.0052,y-.0009,.0107);const b=add(new THREE.CircleGeometry(.0037,16),plast,x,y,.0110);b.live=1;gauges.push(()=>{const u=clamp(S.tel.ball||0,-1,1)*.0165;b.position.set(x+u,y-.001+u*u/2/Rb,.0110);});}
+ // leather roll along the top, tacked to the slab
+ {const V=[],I=[],n=36,pr=[[.662,.971],[.671,.984],[.688,.993],[.710,.990],[.729,.975],[.741,.950],[.742,.920],[.730,.895],[.68,.885]],m=pr.length;for(let i=0;i<=n;i++){const u=i/n*2-1,e=1-.55*Math.pow(Math.abs(u),5),x=.362*u;pr.forEach(([y,z],j)=>V.push(x,.665+(y-.665)*(y>.665?e:1)+(j>1?.0022*Math.sin(i*1.7+j*.8)+.0012*Math.sin(i*3.1-j*2):0),z+(j&&j<6?.0016*Math.sin(i*2.3+j*1.9):0)));}for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j;I.push(a,a+m,a+1,a+1,a+m,a+m+1);}for(const s of[0,n]){const a=s*m;for(let j=1;j<m-1;j++)I.push(a,a+j,a+j+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();const L=new THREE.MeshPhongMaterial({color:0x1b1e23,specular:0x4a5058,shininess:22,side:THREE.DoubleSide});acInAdd(new THREE.Mesh(g,L));for(let i=0;i<6;i++)cyl(.0026,.0015,brass,-.30+i*.12,.083,.001,.002,10);}
+ // hopper wall behind, and the loose wiring under the slab
+ {const o=new THREE.Mesh(new THREE.PlaneGeometry(.93,.86),new THREE.MeshLambertMaterial({map:t.wall}));o.position.set(0,.07,.935);acInAdd(o);}
+ const wire=(c,a,b,sag)=>{const q=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a),new THREE.Vector3((a[0]+b[0])/2,Math.min(a[1],b[1])-sag,(a[2]+b[2])/2+.01),new THREE.Vector3(...b));acInAdd(new THREE.Mesh(new THREE.TubeGeometry(q,12,.0017,5),new THREE.MeshLambertMaterial({color:c})));};[[0xd8d6cc,.16,.33,.05],[0xd8d6cc,.19,.35,.08],[0xb0452e,.22,.31,.035],[0xc9b458,.24,.36,.06],[0xd8d6cc,-.30,-.12,.05],[0x1a1c1e,-.36,-.20,.10],[0x1a1c1e,-.33,-.17,.07]].forEach(([c,a,b,s])=>wire(c,[a,.49,.965],[b,.485,.955],s));
+ {const o=new THREE.Mesh(new THREE.SphereGeometry(.011,12,8),plast);o.position.set(.372,.40,1.0);acInAdd(o);tube([.372,.40,.94],[.372,.40,.99],.004,mat.metal);} // cabin heat
+ // everything that never moves is joined up by material, so a headset has a handful of things to draw instead of a hundred
+ {const by=new Map(),inv=new THREE.Matrix4(),gone=[];G.updateMatrixWorld(true);inv.copy(G.matrixWorld).invert();const walk=o=>{if(o.live)return;if(o.isMesh){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}o.children.forEach(walk);};walk(G);
+  for(const o of gone)o.updateWorldMatrix(false,false);for(const[m,L]of by){const P=[],N=[],U=[];for(const o of L){const i=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();i.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const a=i.attributes;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);for(const v of a.uv.array)U.push(v);}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));for(const o of L)o.parent.remove(o);G.add(new THREE.Mesh(g,m));}
+  }
+}
+
 // ---------- ZK-TPO: PA-25-235 Pawnee D, shape from the owner's handbook three-view, paint from the owner's photo (z=0 is the wing leading edge) ----------
-const PASIT=[[0,0],[40,28],[60,62],[80,102],[100,143],[120,184],[140,224],[160,262],[180,300]],PTACH=[[0,225],[5,263],[10,301],[15,339],[20,377],[25,415],[30,453],[35,491]];
-const PPN={w:0.72,top:0.70,h:0.30,z:0.98,X:x=>(x+0.36)/0.72*1200,Y:y=>(0.70-y)/0.30*500};
 let pawTex=null;
 function pawTextures(){if(pawTex)return pawTex;const red='#cf2027';
  // side decal in airframe metres; dir=1 is the right side (nose to the right)
@@ -2003,20 +2091,7 @@ function pawTextures(){if(pawTex)return pawTex;const red='#cf2027';
   g.fillStyle=red;g.beginPath();[[-1.82,0.10],[-1.0,0.17],[0.4,0.30],[1.5,0.33],[3.9,0.41],[4.9,0.42],[4.9,-0.06],[3.9,-0.03],[1.5,-0.04],[0.4,-0.03],[-1.0,0.0],[-1.82,0.0]].forEach(([z,y],i)=>i?g.lineTo(X(z),Y(y)):g.moveTo(X(z),Y(y)));g.fill();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fbfaf6';const txt=(s,z,y,h,k)=>{g.save();g.translate(X(z),Y(y));g.scale(sx/sy*k,1);g.font='800 '+h*sy+'px "Gill Sans","Trebuchet MS",Arial,sans-serif';g.fillText(s,0,0);g.restore();};
   txt('TPO',3.40,0.185,0.40,1.0);txt('235',-1.38,0.075,0.12,1.4);});
- const panel=canvasTex(1200,500,(g,W,H)=>{g.fillStyle='#191c1f';g.fillRect(0,0,W,H);const X=PPN.X,Y=PPN.Y,k=1200/0.72;g.textAlign='center';g.textBaseline='middle';
-  const T=(s,x,y,px,c='#e9e6da',w=800)=>{g.fillStyle=c;g.font=`${w} ${px}px Arial, sans-serif`;g.fillText(s,x,y);};
-  const dial=(x,y,r)=>{const cx=X(x),cy=Y(y),R=r*k;g.fillStyle='#767c82';g.beginPath();g.arc(cx,cy,R*1.07,0,7);g.fill();g.fillStyle='#090b0d';g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
-   return{cx,cy,R,at:(a,q)=>[cx+Math.sin(a*D)*R*q,cy-Math.cos(a*D)*R*q],tick(a,q0,q1,w,c='#e9e6da'){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...this.at(a,q0));g.lineTo(...this.at(a,q1));g.stroke();},arc(a0,a1,c,q=0.95){g.strokeStyle=c;g.lineWidth=R*0.07;g.beginPath();g.arc(cx,cy,R*q,(a0-90)*D,(a1-90)*D);g.stroke();}};};
-  const as=v=>lerpTab(PASIT,v),ta=v=>lerpTab(PTACH,v);
-  let d=dial(-0.16,0.60,0.052);d.arc(as(61),as(124),'#3aa35a');d.arc(as(124),as(156),'#d8b53a');d.arc(as(60),as(109),'#f2f0e6',0.86);for(let v=40;v<=180;v+=10)d.tick(as(v),0.72,0.82,v%20?2:4);d.tick(as(156),0.66,1,6,'#e0392b');for(let v=40;v<=180;v+=20)T(v,...d.at(as(v),0.55),19);T('MPH',d.cx,d.cy-d.R*0.28,13);
-  d=dial(-0.04,0.60,0.052);for(let v=0;v<50;v++)d.tick(v*7.2,v%5?0.85:0.76,0.93,v%5?1.5:4);for(let v=0;v<10;v++)T(v,...d.at(v*36,0.62),24);T('ALT',d.cx,d.cy-d.R*0.3,13);
-  d=dial(0.08,0.60,0.052);d.arc(ta(5),ta(25.75),'#3aa35a');for(let v=0;v<=35;v++)d.tick(ta(v),v%5?0.80:0.72,0.88,v%5?1.5:4);for(let v=0;v<=35;v+=5)T(v,...d.at(ta(v),0.55),19);d.tick(ta(25.75),0.66,1,6,'#e0392b');T('RPM ×100',d.cx,d.cy+d.R*0.3,12);
-  d=dial(0.195,0.60,0.046);for(let v=0;v<=5;v++){d.tick(-75+v*30,0.76,0.9,3);d.tick(105+v*30,0.76,0.9,3);}T('OIL PRESS',d.cx,d.cy-d.R*0.34,11);T('OIL TEMP',d.cx,d.cy+d.R*0.38,11);d.tick(40,0,0.68,4,'#e9d98a');d.tick(170,0,0.68,4,'#e9d98a');
-  d=dial(-0.265,0.60,0.036);for(let v=0;v<=4;v++)d.tick(-60+v*30,0.7,0.9,3);T('E',...d.at(-60,0.5),16);T('F',...d.at(60,0.5),16);T('FUEL',d.cx,d.cy+d.R*0.45,13);
-  g.fillStyle='#e8e4d4';g.fillRect(X(-0.10)-78,Y(0.505)-15,156,30);g.fillStyle='#1b1e21';g.fillRect(X(-0.10)-15,Y(0.505)-15,3,30);g.fillRect(X(-0.10)+13,Y(0.505)-15,3,30);
-  const tag=(s,x,y,w,c='#0c0e10',f='#e9e6da')=>{g.fillStyle=c;g.fillRect(X(x)-w/2,Y(y)-13,w,26);T(s,X(x),Y(y),14,f,800);};tag('ZK-TPO',0.03,0.505,92,'#55604e','#e6e2d2');tag('SPINS PROHIBITED',0.175,0.505,170);tag('ROUGH AIR 120 MPH',0.175,0.47,170);tag('FLAPS 109 MPH',-0.10,0.462,150);
-  for(let i=0;i<6;i++){g.fillStyle='#050607';g.fillRect(X(0.262)-26+(i%2)*40,Y(0.64)+Math.floor(i/2)*44,24,34);}});
- return pawTex={R:side(1),L:side(-1),panel};}
+ return pawTex={R:side(1),L:side(-1)};}
 function pawModel({add,part,piv,tube,blade,A,E}){
  const wy=-0.41,dih=7*D,RED=0xcf2027,WH=0xf5f5f2,GY=0xd2d5d8,tx=pawTextures();gauges=[];
  // stations: z, top, crown half width, crown drop, hood/sill half width and height, side half width and height, bottom
@@ -2073,14 +2148,9 @@ function pawModel({add,part,piv,tube,blade,A,E}){
  blades=new THREE.Group();prop.add(blades);const Rp=E.D/2;for(let i=0;i<2;i++){const b=new THREE.Group();b.rotation.z=i*Math.PI;blades.add(b);const q=(y,w,t,a)=>[[-w,-t],[w,-t],[w,t],[-w,t]].map(([x,z])=>[x*Math.cos(a)-z*Math.sin(a),y,x*Math.sin(a)+z*Math.cos(a)]);add(loftTris([q(0.10,0.06,0.026,0.9),q(Rp*0.45,0.085,0.014,0.5),q(Rp*0.88,0.072,0.009,0.28),q(Rp*0.9,0.071,0.009,0.28),q(Rp,0.05,0.005,0.24)],k=>k<2?0x25282d:0xe8e6de),b);}
  disc=new THREE.Mesh(new THREE.CircleGeometry(Rp,28),new THREE.MeshBasicMaterial({color:0x223,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide}));prop.add(disc);
  // ---- cockpit
- {const sh=new THREE.Shape(),n=20;sh.moveTo(-0.355,0.40);sh.lineTo(-0.355,0.58);for(let i=0;i<=n;i++){const a=Math.PI*(1-i/n);sh.lineTo(0.355*Math.cos(a),0.58+0.11*Math.pow(Math.sin(a),0.6));}sh.lineTo(0.355,0.40);const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,PPN.X(p.getX(i))/1200,1-PPN.Y(p.getY(i))/500);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx.panel,emissive:0x0c0d0f,side:THREE.DoubleSide}));m.position.z=PPN.z;acInAdd(m);}
- const need=(x,y,L,w,f,c=mat.dial)=>{const n=new THREE.Group();n.position.set(x,y,PPN.z+0.004+w*0.2);acInAdd(n);box(w,L*1.2,0.0008,c,0,L*0.4,0,n);gauges.push(()=>{n.rotation.z=-f()*D;});return n;};
- need(-0.16,0.60,0.036,0.0026,()=>lerpTab(PASIT,(S.tel.ias||0)*2.237));need(0.08,0.60,0.036,0.0026,()=>lerpTab(PTACH,S.rpm/100));const altf=()=>Math.max(0,S.pos.y-A.h0)*3.281;need(-0.04,0.60,0.022,0.005,()=>altf()/10000*360);need(-0.04,0.60,0.040,0.0024,()=>altf()/1000*360);need(-0.265,0.60,0.024,0.0024,()=>-60+120*Math.min(1,CFG.fuel/136));
- {const b=new THREE.Mesh(new THREE.CircleGeometry(0.0072,12),mat.dark);b.position.set(-0.10,0.505,PPN.z+0.003);acInAdd(b);gauges.push(()=>{b.position.x=-0.10+clamp(S.tel.ball||0,-1,1)*0.036;});}
+ pawPanel({tube,part,A});
  {const T=[],q=rings[5].map(([x,y])=>[x*0.985,y-0.006,0.925]);for(let j=1;j<q.length-1;j++)T.push([q[0],q[j],q[j+1],0x23272c]);const o=add(T);o.material=new THREE.MeshLambertMaterial({color:0x23272c,side:THREE.DoubleSide});}
 part(0.80,0.02,1.2,mat.dark,0,-0.40,1.45);
- // compass on the glareshield
- part(0.07,0.065,0.06,mat.dark,0,0.745,1.02);
  {part(0.46,0.08,0.44,mat.dark,0,0.12,1.62);const b=part(0.44,0.66,0.06,mat.dark,0,0.45,1.86);b.rotation.x=0.14;const k=piv(0,-0.36,1.26);tube([0,0,0],[0,0.62,0.06],0.013,mat.dark,k);part(0.04,0.13,0.04,mat.tyre,0,0.67,0.065,k);sticks.push(k);}
  tube([-0.40,0.36,1.10],[-0.40,0.36,1.60],0.008,mat.metal);{const o=new THREE.Mesh(new THREE.SphereGeometry(0.022,10,8),mat.dark);o.position.set(-0.385,0.40,1.3);acInAdd(o);gauges.push(()=>{o.position.z=1.42-S.thrEff*0.18;});}
  tube([-0.36,-0.1,1.55],[-0.36,0.28,1.38],0.013,mat.red); // hopper gate handle
@@ -2286,7 +2356,7 @@ const fUpd=seg('g-field',[['turangi','Turangi','860 m'],['nzcg','Centennial Park
  s.onload=()=>{if(fWant!==v)return;if(LES||!paused){fNote();return;}fSet(v);fUpd();};s.onerror=()=>{s.remove();if(fWant===v)$('fieldnote').textContent='That map did not load. Check the connection and try again.';};document.head.append(s);});fNote();
 const rpS=()=>$('rp-s').textContent=(W.link>600?'no weak link':W.link+' daN')+', '+W.hook+' hook';
 const tseg=(id,k,o,num,f)=>seg(id,o,()=>W[k],v=>{W[k]=num?+v:v;Object.assign(TO,{link:W.link,hook:W.hook,pilot:W.gp,target:W.tgt*.3048});rpS();save();});rpS();
-tseg('g-tgt','tgt',[['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
+tseg('g-tgt','tgt',[['1000','1,000 ft','short'],['1500','1,500 ft','quick'],['2000','2,000 ft','usual'],['3000','3,000 ft','long']],1);
 tseg('g-gp','gp',[['instr','Instructor','glued on'],['club','Club pilot','the odd wobble'],['early','Early solo','watch the mirror']]);
 tseg('g-trf','trf',[['1','Gliders stay up','they become traffic'],['0','Empty sky','just the one on tow']],0,()=>{if(W.trf==='0')trafClear();});
 tseg('g-surp','surp',[['0','No surprises','a normal tow'],['1','Surprises','anything might happen']]);
@@ -2451,6 +2521,7 @@ function drawRope(P,c){const a=new THREE.Vector3(),b=new THREE.Vector3(),v=new T
 // ---- the person giving the signals, ahead and to the left where the tug pilot can see them
 const sig=new THREE.Group();scene.add(sig);sig.visible=false;{const V=M(0xff8a1f),J=M(0x2b4b6b);box(.42,.62,.26,V,0,1.15,0,sig);box(.16,.85,.18,J,-.12,.42,0,sig);box(.16,.85,.18,J,.12,.42,0,sig);const h=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,1),mat.skin||M(0xd9a27c));h.position.y=1.62;sig.add(h);sig.arm=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.27,1.42,0);box(.11,.66,.11,V,0,-.32,0,a);box(.2,.2,.03,mat.mark,0,-.72,0,a);sig.add(a);return a;});sig.traverse(o=>{if(o.isMesh)o.castShadow=true;});}
 function sigPose(){if(!sig.visible)return;const p=TST.phase,t=S.t;const [a,b]=sig.arm;a.rotation.set(0,0,0);b.rotation.set(0,0,0);if(p==='slack'&&TST.hold)b.rotation.z=Math.PI;else if(p==='slack')b.rotation.z=.35+.45*Math.sin(t*3.4);else if(p==='roll'&&S.t<TST.t0+7)b.rotation.z=Math.PI+.5*Math.sin(t*4.4);} // low swing: take up slack. High swing: all out
+const AAL=()=>S.pos.y-sim.AC.h0-sim.relief(0,-20); // height above the airfield
 // ---- mirror
 const mirRT=new THREE.WebGLRenderTarget(isTouch?288:420,isTouch?112:160),mirC=new THREE.PerspectiveCamera(17,2.6,.5,9000),mirS=new THREE.Scene(),mirO=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const mirQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:mirRT.texture,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));mirS.add(mirQ);mirQ.scale.x=-1;let mirK=0,mirOn=false;
@@ -2473,7 +2544,7 @@ function dropRope(){if(!towOn()||S.crashed||DB)return;if(!TST.tug){say('Rope alr
 // ---- what the ground crew and the glider pilot say
 const FT=v=>Math.round(v*3.281/10)*10;
 const CALL={taut:v=>v>1.9?['That was a snatch.','Creep forward until the rope lifts, then wait.']:0,allout:()=>TSC.early?['All out.','You opened up before the signal. Wait for it.']:['All out, all out.','Full power, feet busy.'],gup:()=>['Glider is flying.','Hold yours down until it is ready. The glider holds low too.'],
- climb:()=>[`Climb at 65 to 70 kt.`,`"${Math.round(W.tgt/100)*100} feet please, somewhere under a good cloud."`],
+ climb:()=>[`Climb at 65 to 70 kt.`,`"${(Math.round(TO.target*3.281/100)*100).toLocaleString()} feet above the field please, somewhere under a good cloud."`],
  glrel:v=>v==='wing rock'?['Glider away.','It saw the wing rock.']:v==='found lift'?['"In lift, releasing. Thanks for the tow."','Look for it in the mirror, then turn left and down.']:v==='height'?['"That will do. Releasing."','Look for it in the mirror, then turn left and down.']:v==='lost it'?['The glider let go.','It was too far out of place to get back.']:0,
  tugrel:v=>v?['Rope gone.','You let go. The glider has the rope and is on its own.']:['Rope dropped.',''],link:()=>['Weak link broke.',''],rock:()=>TST.phase==='stuck'?0:['Wings rocked: release now.',''],wag:()=>['Rudder waggled: check your airbrakes.',''],brkfix:()=>['"Sorry, brakes were out. Closed now."',''],brkok:()=>['"Brakes are in, all good."',''],
  brk:()=>0,stuck:()=>['Glider out to your left, rocking its wings.','It cannot release. Take it back over the field, then drop the rope from your end.'],fence:()=>['The rope caught the fence!','Come in higher while it is trailing. It hangs well below you.'],gcrash:()=>['The glider has hit the ground.',''],crack:()=>['Rough running: a cracked cylinder.','Cooled too fast or run too hot. You have lost power.']};
@@ -2492,9 +2563,9 @@ function towCard(A){if(!TSC||!TSC.t0||scn!=='tow')return null;const r=TSC.rel,o=
  add('Straight on the ground run',`${TSC.side.toFixed(1)} m off`,1-(TSC.side-3)/6,8,'The rope pulls your tail about. Small, early rudder.');
  if(TSC.spN>5)add('Held 63 to 73 kt',`${Math.round(TSC.sp/TSC.spN*100)}%`,(TSC.sp/TSC.spN-.3)/.6,18,'Set the climb attitude, trim, and leave it. Chasing the needle makes the glider surge.');
  if(TSC.spN>5)add('Bank 25° or less',`${Math.round(TSC.bank)}°`,1-(TSC.bank-25)/12,10,'Turn more gently. The glider has to fly round the outside of you.');
- if(r&&!dr){const dh=(r.agl-TO.target)*3.281;add('Release height',`${FT(r.agl).toLocaleString()} ft`,1-(Math.abs(dh)-200)/900,12,dh<0?'It came off low. Climb to the height asked for.':'Higher than the pilot asked for. Look for lift nearer the field.');
+ if(r&&!dr){const dh=(r.aal-TO.target)*3.281;add('Release height',`${FT(r.aal).toLocaleString()} ft`,1-(Math.abs(dh)-200)/900,12,dh<0?'It came off low. Climb to the height asked for.':'Higher than the pilot asked for. Look for lift nearer the field.');
   add('Dropped in lift',`${r.liftAv>0?'up':'down'} ${Math.round(Math.abs(r.liftAv)*196.85/10)*10} fpm`,S.wind.therm||S.wind.spd>5?(r.liftAv+.1)/1.1:.8,14,'Steer for the dark base of a growing cumulus, or the windward side of a hill.');
-  const d=Math.hypot(r.x,r.z+350),lim=r.agl*18;add('Within gliding range of home',`${(d/1000).toFixed(1)} km`,1-(d-lim*.6)/(lim*.4),6,'Too far out. If the lift dies, the glider cannot get back.');add('Turned left, away from the glider',TSC.dir<0?'yes':TSC.dir>0?'turned right':'no turn',TSC.dir<0?1:TSC.dir>0?0:.6,4,'The glider clears to the right, so you go left.');}
+  const d=Math.hypot(r.x,r.z+350),lim=r.aal*18;add('Within gliding range of home',`${(d/1000).toFixed(1)} km`,1-(d-lim*.6)/(lim*.4),6,'Too far out. If the lift dies, the glider cannot get back.');add('Turned left, away from the glider',TSC.dir<0?'yes':TSC.dir>0?'turned right':'no turn',TSC.dir<0?1:TSC.dir>0?0:.6,4,'The glider clears to the right, so you go left.');}
  const w=TST.wear||0;add('Engine looked after',S.cracked?'cracked a cylinder':w>.6?'cooled too fast':`peak ${Math.round(TST.chtMax)}°`,1-w*.9,14,`Ease the power back over 15 s, then hold about 2,300 rpm down. Keep the cooling under ${TW.CHT.cool}° a minute.`);
  if(TSC.stop&&!dr){const t=TSC.stop-TSC.t0,par=(TO.target*3.281/700+4.2)*60;add('Turnaround',mm(t),1-(t-par)/(par*.7),8,`About ${mm(par)} is good for this height.`);}
  if(TR.st.min<1e8&&!dr)add('Clear of other gliders',`${Math.round(TR.st.min)} m`,1-(200-TR.st.min)/180,8,'Gliders have right of way. Look out on the climb and the way down, and pass well behind them.');
@@ -2581,7 +2652,7 @@ function updCam(dt){
 // ---------- HUD ----------
 let hudT=0;const ft=3.2808;
 function hud(){const t=S.tel;if(!t.hdg&&t.hdg!==0)return;
- $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(t.agl*ft));
+ $('h-ias').textContent=Math.round(t.ias*1.944);$('h-alt').textContent=Math.max(0,Math.round(AAL()*ft));
  $('h-vs').textContent=Math.round(S.vel.y*196.85/10)*10;$('h-hdg').textContent=String(Math.round((t.hdg+(sim.fld().mag||0))%360)||360).padStart(3,'0');
  $('h-rpm').textContent=Math.round(t.rpm/10)*10;$('h-thr').textContent=Math.round((DB?S.thr:thr)*100)+'%';
  $('ball').style.transform=`translateX(${t.ball*26}px)`;
@@ -2827,7 +2898,7 @@ $(isTouch?'hp-t':'hp-k').open=true;tab('fly');resUI();wxUI();
 cfgChanged();sim.place('takeoff');
 raf=requestAnimationFrame(frame);
 VR.setup({sun,again:()=>scn==='tow'&&!LES&&!S.crashed?nextTow():again(),menu:[{t:'Tow',go:()=>$('s-tow').click()},{t:'Final, rope on',go:()=>$('s-fin').click()},{t:'Solo',go:()=>$('s-to').click()},{t:'Airfield',id:'g-field'},{t:'Runway',id:'g-rwy'},{t:'Release at',id:'g-tgt'},{t:'Glider pilot',id:'g-gp'},{t:'Wind',id:'w-spd',out:'o-spd'},{t:'Wind from',id:'w-dir',out:'o-dir',by:10},{t:'Gusts',id:'w-gst',out:'o-gst',by:.05},{t:'Thermals',id:'w-therm',out:'o-therm',by:.5}],
- map:()=>null,lines:()=>[['Height',Math.round(Math.max(0,S.tel.agl||0)*3.281/10)*10+' ft'],['Engine',Math.round(S.cht||0)+'\u00b0C, '+Math.round(S.rpm/10)*10],['Rope',!TST.on?'none':TST.tug?TST.gl&&!TST.rel?Math.round((TST.ten||0)/10)+' daN':'trailing':'dropped'],['Throttle',Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0']],
+ map:()=>null,lines:()=>[['Above field',Math.round(Math.max(0,AAL())*3.281/10)*10+' ft'],['Engine',Math.round(S.cht||0)+'\u00b0C, '+Math.round(S.rpm/10)*10],['Rope',!TST.on?'none':TST.tug?TST.gl&&!TST.rel?Math.round((TST.ten||0)/10)+' daN':'trailing':'dropped'],['Throttle',Math.round(thr*100)+'%'],['Flaps',S.FLAPS[S.flap]+'\u00b0']],
  help:[['Right trigger','let go of the rope']],act:{trigger:dropRope,stick:()=>{},x:()=>{}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!VR.on&&!paused&&$('menu').hidden)togglePause();});
 }

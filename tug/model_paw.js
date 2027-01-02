@@ -1,6 +1,4 @@
 // ---------- ZK-TPO: PA-25-235 Pawnee D, shape from the owner's handbook three-view, paint from the owner's photo (z=0 is the wing leading edge) ----------
-const PASIT=[[0,0],[40,28],[60,62],[80,102],[100,143],[120,184],[140,224],[160,262],[180,300]],PTACH=[[0,225],[5,263],[10,301],[15,339],[20,377],[25,415],[30,453],[35,491]];
-const PPN={w:0.72,top:0.70,h:0.30,z:0.98,X:x=>(x+0.36)/0.72*1200,Y:y=>(0.70-y)/0.30*500};
 let pawTex=null;
 function pawTextures(){if(pawTex)return pawTex;const red='#cf2027';
  // side decal in airframe metres; dir=1 is the right side (nose to the right)
@@ -8,20 +6,7 @@ function pawTextures(){if(pawTex)return pawTex;const red='#cf2027';
   g.fillStyle=red;g.beginPath();[[-1.82,0.10],[-1.0,0.17],[0.4,0.30],[1.5,0.33],[3.9,0.41],[4.9,0.42],[4.9,-0.06],[3.9,-0.03],[1.5,-0.04],[0.4,-0.03],[-1.0,0.0],[-1.82,0.0]].forEach(([z,y],i)=>i?g.lineTo(X(z),Y(y)):g.moveTo(X(z),Y(y)));g.fill();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fbfaf6';const txt=(s,z,y,h,k)=>{g.save();g.translate(X(z),Y(y));g.scale(sx/sy*k,1);g.font='800 '+h*sy+'px "Gill Sans","Trebuchet MS",Arial,sans-serif';g.fillText(s,0,0);g.restore();};
   txt('TPO',3.40,0.185,0.40,1.0);txt('235',-1.38,0.075,0.12,1.4);});
- const panel=canvasTex(1200,500,(g,W,H)=>{g.fillStyle='#191c1f';g.fillRect(0,0,W,H);const X=PPN.X,Y=PPN.Y,k=1200/0.72;g.textAlign='center';g.textBaseline='middle';
-  const T=(s,x,y,px,c='#e9e6da',w=800)=>{g.fillStyle=c;g.font=`${w} ${px}px Arial, sans-serif`;g.fillText(s,x,y);};
-  const dial=(x,y,r)=>{const cx=X(x),cy=Y(y),R=r*k;g.fillStyle='#767c82';g.beginPath();g.arc(cx,cy,R*1.07,0,7);g.fill();g.fillStyle='#090b0d';g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
-   return{cx,cy,R,at:(a,q)=>[cx+Math.sin(a*D)*R*q,cy-Math.cos(a*D)*R*q],tick(a,q0,q1,w,c='#e9e6da'){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...this.at(a,q0));g.lineTo(...this.at(a,q1));g.stroke();},arc(a0,a1,c,q=0.95){g.strokeStyle=c;g.lineWidth=R*0.07;g.beginPath();g.arc(cx,cy,R*q,(a0-90)*D,(a1-90)*D);g.stroke();}};};
-  const as=v=>lerpTab(PASIT,v),ta=v=>lerpTab(PTACH,v);
-  let d=dial(-0.16,0.60,0.052);d.arc(as(61),as(124),'#3aa35a');d.arc(as(124),as(156),'#d8b53a');d.arc(as(60),as(109),'#f2f0e6',0.86);for(let v=40;v<=180;v+=10)d.tick(as(v),0.72,0.82,v%20?2:4);d.tick(as(156),0.66,1,6,'#e0392b');for(let v=40;v<=180;v+=20)T(v,...d.at(as(v),0.55),19);T('MPH',d.cx,d.cy-d.R*0.28,13);
-  d=dial(-0.04,0.60,0.052);for(let v=0;v<50;v++)d.tick(v*7.2,v%5?0.85:0.76,0.93,v%5?1.5:4);for(let v=0;v<10;v++)T(v,...d.at(v*36,0.62),24);T('ALT',d.cx,d.cy-d.R*0.3,13);
-  d=dial(0.08,0.60,0.052);d.arc(ta(5),ta(25.75),'#3aa35a');for(let v=0;v<=35;v++)d.tick(ta(v),v%5?0.80:0.72,0.88,v%5?1.5:4);for(let v=0;v<=35;v+=5)T(v,...d.at(ta(v),0.55),19);d.tick(ta(25.75),0.66,1,6,'#e0392b');T('RPM ×100',d.cx,d.cy+d.R*0.3,12);
-  d=dial(0.195,0.60,0.046);for(let v=0;v<=5;v++){d.tick(-75+v*30,0.76,0.9,3);d.tick(105+v*30,0.76,0.9,3);}T('OIL PRESS',d.cx,d.cy-d.R*0.34,11);T('OIL TEMP',d.cx,d.cy+d.R*0.38,11);d.tick(40,0,0.68,4,'#e9d98a');d.tick(170,0,0.68,4,'#e9d98a');
-  d=dial(-0.265,0.60,0.036);for(let v=0;v<=4;v++)d.tick(-60+v*30,0.7,0.9,3);T('E',...d.at(-60,0.5),16);T('F',...d.at(60,0.5),16);T('FUEL',d.cx,d.cy+d.R*0.45,13);
-  g.fillStyle='#e8e4d4';g.fillRect(X(-0.10)-78,Y(0.505)-15,156,30);g.fillStyle='#1b1e21';g.fillRect(X(-0.10)-15,Y(0.505)-15,3,30);g.fillRect(X(-0.10)+13,Y(0.505)-15,3,30);
-  const tag=(s,x,y,w,c='#0c0e10',f='#e9e6da')=>{g.fillStyle=c;g.fillRect(X(x)-w/2,Y(y)-13,w,26);T(s,X(x),Y(y),14,f,800);};tag('ZK-TPO',0.03,0.505,92,'#55604e','#e6e2d2');tag('SPINS PROHIBITED',0.175,0.505,170);tag('ROUGH AIR 120 MPH',0.175,0.47,170);tag('FLAPS 109 MPH',-0.10,0.462,150);
-  for(let i=0;i<6;i++){g.fillStyle='#050607';g.fillRect(X(0.262)-26+(i%2)*40,Y(0.64)+Math.floor(i/2)*44,24,34);}});
- return pawTex={R:side(1),L:side(-1),panel};}
+ return pawTex={R:side(1),L:side(-1)};}
 function pawModel({add,part,piv,tube,blade,A,E}){
  const wy=-0.41,dih=7*D,RED=0xcf2027,WH=0xf5f5f2,GY=0xd2d5d8,tx=pawTextures();gauges=[];
  // stations: z, top, crown half width, crown drop, hood/sill half width and height, side half width and height, bottom
@@ -78,14 +63,9 @@ function pawModel({add,part,piv,tube,blade,A,E}){
  blades=new THREE.Group();prop.add(blades);const Rp=E.D/2;for(let i=0;i<2;i++){const b=new THREE.Group();b.rotation.z=i*Math.PI;blades.add(b);const q=(y,w,t,a)=>[[-w,-t],[w,-t],[w,t],[-w,t]].map(([x,z])=>[x*Math.cos(a)-z*Math.sin(a),y,x*Math.sin(a)+z*Math.cos(a)]);add(loftTris([q(0.10,0.06,0.026,0.9),q(Rp*0.45,0.085,0.014,0.5),q(Rp*0.88,0.072,0.009,0.28),q(Rp*0.9,0.071,0.009,0.28),q(Rp,0.05,0.005,0.24)],k=>k<2?0x25282d:0xe8e6de),b);}
  disc=new THREE.Mesh(new THREE.CircleGeometry(Rp,28),new THREE.MeshBasicMaterial({color:0x223,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide}));prop.add(disc);
  // ---- cockpit
- {const sh=new THREE.Shape(),n=20;sh.moveTo(-0.355,0.40);sh.lineTo(-0.355,0.58);for(let i=0;i<=n;i++){const a=Math.PI*(1-i/n);sh.lineTo(0.355*Math.cos(a),0.58+0.11*Math.pow(Math.sin(a),0.6));}sh.lineTo(0.355,0.40);const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,PPN.X(p.getX(i))/1200,1-PPN.Y(p.getY(i))/500);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx.panel,emissive:0x0c0d0f,side:THREE.DoubleSide}));m.position.z=PPN.z;acInAdd(m);}
- const need=(x,y,L,w,f,c=mat.dial)=>{const n=new THREE.Group();n.position.set(x,y,PPN.z+0.004+w*0.2);acInAdd(n);box(w,L*1.2,0.0008,c,0,L*0.4,0,n);gauges.push(()=>{n.rotation.z=-f()*D;});return n;};
- need(-0.16,0.60,0.036,0.0026,()=>lerpTab(PASIT,(S.tel.ias||0)*2.237));need(0.08,0.60,0.036,0.0026,()=>lerpTab(PTACH,S.rpm/100));const altf=()=>Math.max(0,S.pos.y-A.h0)*3.281;need(-0.04,0.60,0.022,0.005,()=>altf()/10000*360);need(-0.04,0.60,0.040,0.0024,()=>altf()/1000*360);need(-0.265,0.60,0.024,0.0024,()=>-60+120*Math.min(1,CFG.fuel/136));
- {const b=new THREE.Mesh(new THREE.CircleGeometry(0.0072,12),mat.dark);b.position.set(-0.10,0.505,PPN.z+0.003);acInAdd(b);gauges.push(()=>{b.position.x=-0.10+clamp(S.tel.ball||0,-1,1)*0.036;});}
+ pawPanel({tube,part,A});
  {const T=[],q=rings[5].map(([x,y])=>[x*0.985,y-0.006,0.925]);for(let j=1;j<q.length-1;j++)T.push([q[0],q[j],q[j+1],0x23272c]);const o=add(T);o.material=new THREE.MeshLambertMaterial({color:0x23272c,side:THREE.DoubleSide});}
 part(0.80,0.02,1.2,mat.dark,0,-0.40,1.45);
- // compass on the glareshield
- part(0.07,0.065,0.06,mat.dark,0,0.745,1.02);
  {part(0.46,0.08,0.44,mat.dark,0,0.12,1.62);const b=part(0.44,0.66,0.06,mat.dark,0,0.45,1.86);b.rotation.x=0.14;const k=piv(0,-0.36,1.26);tube([0,0,0],[0,0.62,0.06],0.013,mat.dark,k);part(0.04,0.13,0.04,mat.tyre,0,0.67,0.065,k);sticks.push(k);}
  tube([-0.40,0.36,1.10],[-0.40,0.36,1.60],0.008,mat.metal);{const o=new THREE.Mesh(new THREE.SphereGeometry(0.022,10,8),mat.dark);o.position.set(-0.385,0.40,1.3);acInAdd(o);gauges.push(()=>{o.position.z=1.42-S.thrEff*0.18;});}
  tube([-0.36,-0.1,1.55],[-0.36,0.28,1.38],0.013,mat.red); // hopper gate handle

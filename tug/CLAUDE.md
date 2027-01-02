@@ -8,6 +8,7 @@ Fly a Piper Pawnee glider tug. `index.html` holds everything but two maps, which
 - `node fulltow.js`: a scripted pilot flies the whole job, tow to stop, in five winds.
 - `node pagetow.js <free|t1|t4|t5|t6> [phone|small|land]`: the same inside the real page, with screenshots `pt_*.png`. Look at them.
 - `node trafval.js`: released gliders as traffic, eight weather and field cases plus the tug. `node pagetraf.js [phone|small|land]`: four tows running in the page, handover, replay, launch hold.
+- `node panelshot.js`: pictures of the Pawnee's panel (`panel_paw.js`, laid out from the owner's photo; Topdresser still has the older one).
 - `node mt.js`: opens every menu tab at four sizes. ERR or OVERFLOW is a failure. Run it after any page change.
 
 ## Files

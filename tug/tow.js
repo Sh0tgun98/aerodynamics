@@ -3,7 +3,7 @@
 // Call step(dt) once before every sim.step(dt): it reads the tug's state and leaves the rope's pull in S.ext.
 function createTow(T,sim){
 const V3=T.Vector3,Q=T.Quaternion,S=sim.S,D=Math.PI/180,G0=9.81,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const O={len:55,link:400,hook:'nose',pilot:'club',crew:165,target:610,lapse:0,stuck:0,brakes:0,dead:0}; // rope m, weak link daN, glider hook, glider pilot, crew kg, release height m
+const O={len:55,link:400,hook:'nose',pilot:'club',crew:165,target:610,lapse:0,stuck:0,brakes:0,dead:0}; // rope m, weak link daN, glider hook, glider pilot, crew kg, release height above the field, m
 const SKILL={ // tc: how old the picture is that the pilot reacts to, s. wan: how far they wander, m. gain: how firmly they correct. slip: lapses a minute
  instr:{name:'Instructor',tc:.12,wan:.5,gain:1,slip:0,bail:1.0},club:{name:'Club pilot',tc:.22,wan:1.1,gain:.9,slip:.10,bail:1.3},
  early:{name:'Early solo',tc:.38,wan:2.2,gain:.75,slip:.45,bail:2.2}};
@@ -38,7 +38,7 @@ function place(gap=.82){
  per={h:0,d:0,vy:0,dv:0,phi:0};wan={h:0,d:0,th:0,td:0,t:0};I_h=0;rock={};wagl={};lap=null;react=null;sepT=0;goal=null;slackT=0;outT=0;liftAv=0;relAgl=0;
  rnd.seed(1+Math.floor((O.seed??Math.random())*2e9));st.lapAt=O.lapse?150+rnd()*200:null;st.brakeAt=O.brakes?40+rnd()*110:null;st.isStuck=!!O.stuck;st.stuckSaid=0;
  S.ext=ext;loss=0;ext[1].F.set(0,0,0);S.cht=S.cht||0;}
-const relief=(x,z)=>sim.relief(x,z);
+const relief=(x,z)=>sim.relief(x,z),fieldY=()=>sim.relief(0,-20); // heights asked for are above the field, as a glider's altimeter reads them, not above the ground below
 // ---------- rope: a chain of weights on springs, run eight times inside each physics step ----------
 const a0=new V3(),a1=new V3(),v0=new V3(),v1=new V3(),F0=new V3(),FN=new V3(),wind=new V3();
 function rope(dt){
@@ -149,7 +149,7 @@ function free(dt){const c=g.ctl;goal=goal||{phi:35,ay:0,t:0,c:null};goal.t+=dt;c
 function release(by,why){if(!st.on)return false;
  if(by==='tug'){if(!st.tug)return false;st.tug=false;const live=st.gl&&!st.rel;say('tugrel',live?1:0);ext[0].F.set(0,0,0);st.ten=0;if(!st.rel)st.rel=mk('tug',why);if(live)react={t:.8,k:'drop'};return true;}
  if(!st.gl)return false;st.gl=false;if(!st.rel)st.rel=mk('gl',why);say('glrel',why||'');relAgl=g.agl;return true;}
-const mk=(by,why)=>({by,why,t:S.t,h:g.pos.y,agl:g.agl,x:g.pos.x,z:g.pos.z,lift:g.wind.y,liftAv,gmax:g.pos.y});
+const mk=(by,why)=>({by,why,t:S.t,h:g.pos.y,agl:g.agl,aal:g.pos.y-.8-fieldY(),x:g.pos.x,z:g.pos.z,lift:g.wind.y,liftAv,gmax:g.pos.y});
 // ---------- signals: rocking the wings and waggling the rudder are read from what the tug is really doing ----------
 function signals(dt){const b=Math.asin(cl(2*(S.q.x*S.q.y+S.q.w*S.q.z),-1,1))/D,y=S.ctl.y,air=S.tel.agl>8;
  // counts swings bigger than amp either way inside the last win seconds
@@ -167,7 +167,7 @@ function launch(dt){st.t+=dt;const ds=tugPt(a0).distanceTo(glPt(a1));st.gap=ds;
  if(st.phase==='roll'){if(!g.onG&&!st.gup&&g.agl>.4){st.gup=S.t;say('gup',0);}if(S.tel.agl>15){st.phase='tow';say('climb',0);}return;}
  if(st.phase==='tow'||st.phase==='stuck'){liftAv+=(g.wind.y-liftAv)*Math.min(1,dt/4);st.liftAv=liftAv;
   if(st.brakeAt&&g.agl>st.brakeAt){st.brakeAt=null;st.brk=1;say('brk',0);}
-  if(st.phase==='tow'&&st.gl&&st.tug&&!O.noAuto&&O.target){const h=g.agl,w=S.wind.therm||0,good=liftAv>.35+.35*w;if(h>O.target+45||h>O.target-60&&good){if(st.isStuck)stuck();else if(!st.wantT){st.wantT=S.t+1.2;}else if(S.t>st.wantT)release('gl',good?'found lift':'height');}else st.wantT=0;}}
+  if(st.phase==='tow'&&st.gl&&st.tug&&!O.noAuto&&O.target){const h=g.pos.y-.8-fieldY(),w=S.wind.therm||0,good=liftAv>.35+.35*w;if((h>O.target||h>O.target-60&&good)&&g.agl>90){if(st.isStuck)stuck();else if(!st.wantT){st.wantT=S.t+1.2;}else if(S.t>st.wantT)release('gl',good?'found lift':'height');}else st.wantT=0;}}
  if(st.rel&&!g.crashed){st.rel.gmax=Math.max(st.rel.gmax,g.pos.y);}}
 // the wash of rope and glider on the ground: once the tug has let go, the rope belongs to the glider or falls away
 function after(){if(!st.tug&&!st.gl&&!st.ropeGone){let low=0;for(let i=0;i<=N;i++)if(P[i*3+1]-relief(P[i*3],P[i*3+2])<.2)low++;if(low>N-1)st.ropeGone=1;}}
