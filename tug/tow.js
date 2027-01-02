@@ -140,7 +140,7 @@ function pilot(dt){
  if(st.brk>0){c.br=Math.min(.75,c.br+dt*.8);}else if(on)c.br=Math.max(0,c.br-dt*1.2);}
 // after release: clear to the right, then go and work the best lift nearby
 function free(dt){const c=g.ctl;goal=goal||{phi:35,ay:0,t:0,c:null};goal.t+=dt;c.br=0;const Vt=goal.t<4?30:23;let phi=35;
- if(goal.t>7){if((srch-=dt)<=0){srch=1;let b=null,bs=-1;for(const q of sim.cellsNear(g.pos.x,g.pos.z,S.t,1)){const d=Math.hypot(q.x-g.pos.x,q.z-g.pos.z),s=q.s*Math.exp(-d/700)*(goal.c&&Math.hypot(q.x-goal.c.x,q.z-goal.c.z)<40?1.4:1);if(s>bs){bs=s;b=q;}}goal.c=(S.wind.therm||0)>0?b:null;}
+ if(goal.t>7){if((srch-=dt)<=0){srch=1;let b=null,bs=-1;for(const q of sim.cellsNear(g.pos.x,g.pos.z,S.t,1,g.agl)){const d=Math.hypot(q.x-g.pos.x,q.z-g.pos.z),s=q.s*Math.exp(-d/700)*(goal.c&&q.id===goal.c.id?1.4:1);if(s>bs){bs=s;b=q;}}goal.c=(S.wind.therm||0)>0?b:null;}
   const q=goal.c;if(q&&g.agl>90){const dx=q.x-g.pos.x,dz=q.z-g.pos.z,d=Math.hypot(dx,dz),r=62;if(d>r*2.2){phi=cl(wrap(Math.atan2(dx,-dz)-g.hdg)/D*1.4,-32,32);}else{const s=goal.sd||(goal.sd=1),tang=Math.atan2(dx,-dz)-s*Math.PI/2+s*cl((d-r)/r,-.6,.9);phi=cl(s*37+wrap(tang-g.hdg)/D*.9,-50,50);}}
   else phi=0;}
  goal.phi=phi;const e=g.ias-Vt;goal.th=cl((e*1.6)-3.5,-14,10);goal.ay=cl(((V=>V*Math.tan(goal.th*D))(g.ias)-(g.vel.y-g.wind.y))*.6,-3.5,3.5);

@@ -20,9 +20,9 @@ function think(e,h){const P=e.pos,c=line(),gy=sim.relief(P.x,P.z),fy=sim.relief(
  const w=S.wind.therm||0;
  if(e.st==='soar'){
   if(e.left<=0||H<dh/20+235){e.st='home';e.leg=0;e.cell=null;}
-  else{if((e.srch-=h)<=0){e.srch=2;let b=null,bs=.1;if(w)for(const q of sim.cellsNear(P.x,P.z,S.t,1)){const d=Math.hypot(q.x-P.x,q.z-P.z),hd=Math.hypot(q.x-c.x,q.z-c.mid);
-      if(H-d/24<hd/20+250||hd>5000)continue;const same=e.cell&&Math.hypot(q.x-e.cell.x,q.z-e.cell.z)<60;if(same&&e.full)continue;const s=q.s*Math.exp(-d/800)*Math.exp(-hd/6000)*(same?1.5:1);if(s>bs){bs=s;b=q;}}
-     if(b&&e.cell&&e.full&&Math.hypot(b.x-e.cell.x,b.z-e.cell.z)>60)e.full=0;if(b||!e.full)e.cell=b;}
+  else{if((e.srch-=h)<=0){e.srch=2;let b=null,bs=.1;if(w)for(const q of sim.cellsNear(P.x,P.z,S.t,1,P.y-gy)){const d=Math.hypot(q.x-P.x,q.z-P.z),hd=Math.hypot(q.x-c.x,q.z-c.mid);
+      if(H-d/24<hd/20+250||hd>5000)continue;const same=e.cell&&q.id===e.cell.id;if(same&&e.full)continue;const s=q.s*Math.exp(-d/800)*Math.exp(-hd/6000)*(same?1.5:1);if(s>bs){bs=s;b=q;}}
+     if(b&&e.cell&&e.full&&b.id!==e.cell.id)e.full=0;if(b||!e.full)e.cell=b;}
    if(P.y-gy>sim.ZI*.88)e.full=1;
    const q=e.cell;if(q&&!e.full){const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz),r=62;if(d>r*2.2){phi=cl(toPt(e,q.x,q.z)*1.3,-32,32);Vt=27;}else{const tang=Math.atan2(dx,-dz)-Math.PI/2+cl((d-r)/r,-.6,.9);phi=cl(37+wrap(tang-e.hdg)/D*.9,-10,48);Vt=23.5;}}
    else{const a=(e.t*.012+L.indexOf(e)*1.7),x=c.x+Math.cos(a)*1100,z=c.mid+Math.sin(a)*1100;phi=cl(toPt(e,x,z)*1.2,-28,28);Vt=e.full?28:24;}}}

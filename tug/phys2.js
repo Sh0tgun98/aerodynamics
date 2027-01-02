@@ -1,3 +1,4 @@
+if(typeof module!=='undefined')createSim.air=require('../shared/air.js');
 //PHYS-START
 function createSim(T){
 const V3=T.Vector3,Q=T.Quaternion,D=Math.PI/180,rho=1.225,RHO0=rho,g=9.81;
@@ -210,7 +211,6 @@ function ground(x,z,bf=1){
  return{h,sealed,rw,soft,long,mu:(sealed?(wet?0.6:0.8):wet?0.36:0.62)*TUNE.grip,
   rr:(sealed?0.02:long?0.14:0.095)+(sealed||!wet?0:long?0.045:0.012)+soft*0.14,brk:sealed?(wet?0.19:0.36):wet?0.035:long?0.12:0.14};
 }
-const TW=[[0.021,0.3,1.3,1],[0.045,1.9,0.2,0.75],[0.09,2.6,4.1,0.5],[0.17,0.9,2.2,0.32],[0.33,4.0,5.1,0.18]];
 // --- wakes: a belt or shed slows the wind behind it out to ~25 heights, with sink close in, a rough shear layer at its top and lift in front
 function wake(p,U,ux,uz,out){
  out.k=1;out.w=0;out.tu=0;if(!CFG.local||U<1||p.y>60)return out;
@@ -227,12 +227,8 @@ function wake(p,U,ux,uz,out){
  for(const [x,z,hx,hz,H] of ENV.sheds){const dx=p.x-x,dz=p.z-z,d=dx*ux+dz*uz,c=Math.abs(-dx*uz+dz*ux),half=Math.abs(uz)*hx+Math.abs(ux)*hz;one((d-Math.abs(ux)*hx-Math.abs(uz)*hz)/H,H,sm((half+H*0.6-c)/(H*1.2)),0.8);}
  return out;
 }
-// --- thermals: one per 650 m cell, drifting with the wind, pulsing, capped at 1300 m, with weak sink between them
-const hash=(i,j,k)=>{const s=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return s-Math.floor(s);};
-const CELL=650,ZI=1300;
-function cellAt(i,j,t){t+=S.tb||0;const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*t;return{x:(i+0.2+0.6*hash(i,j,1))*CELL-Math.sin(d)*off,z:(j+0.2+0.6*hash(i,j,2))*CELL+Math.cos(d)*off,
- R:(55+55*hash(i,j,3))*(CFG.soar?1.55:1),s:(CFG.soar?hash(i,j,7)<.5?.12:1.75:1)*(0.45+0.75*hash(i,j,4))*(0.72+0.28*Math.sin(t*0.013*(1+hash(i,j,5))+6.28*hash(i,j,6)))};}
-function cellsNear(x,z,t,n){const w=S.wind,d=w.dir*D,off=(w.spd||0)*0.9*(t+(S.tb||0)),ci=Math.floor((x+Math.sin(d)*off)/CELL),cj=Math.floor((z-Math.cos(d)*off)/CELL),o=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)o.push(cellAt(ci+i,cj+j,t));return o;}
+// --- gusts and thermals come from shared/air.js
+const AIR=createSim.air({S,CFG,relief,far:()=>FAR}),ZI=AIR.ZI,cellsNear=AIR.near;
 let near=[],mt={w:0,tu:0},nearT=-1;
 // slope lift, lee sink with rotor, and standing wave downwind of the big hills when it blows hard enough
 function mountainAir(p){
@@ -246,7 +242,7 @@ function mountainAir(p){
 const wk={k:1,w:0,tu:0};
 function windAt(p,t){
  const w=S.wind,v=new V3();if(!w.spd&&!w.therm)return v;
- if(t!==nearT){nearT=t;near=[];if(w.therm)near=cellsNear(p.x,p.z,t,1).filter(c=>Math.hypot(c.x-p.x,c.z-p.z)<c.R*2.6);mountainAir(p);}
+ if(t!==nearT){nearT=t;near=[];if(w.therm)near=cellsNear(p.x,p.z,t,1,Math.max(0,p.y-relief(p.x,p.z))).filter(c=>Math.hypot(c.x-p.x,c.z-p.z)<c.R*2.6);mountainAir(p);}
  const y=Math.max(p.y-relief(p.x,p.z),0.3),up=Math.min(1,y/25);
  const f=cl(Math.log(y/0.03)/Math.log(10/0.03),0.25,1.5),d=(w.dir-12*Math.min(1,y/300))*D,ux=-Math.sin(d),uz=Math.cos(d),s=w.spd*f; // wind strengthens and backs with height
  let tu=mt.tu;
@@ -257,16 +253,9 @@ function windAt(p,t){
   for(const c of near){const dx=p.x-c.x,dz=p.z-c.z,R=c.R*(0.7+0.6*Math.min(z,1)),r2=(dx*dx+dz*dz)/(R*R),e=Math.exp(-r2);v.y+=w.therm*c.s*prof*e*(1.15-0.45*r2);q=Math.max(q,Math.exp(-(((Math.sqrt(r2)-0.9)/0.5)**2))*c.s);
    const inn=w.therm*c.s*0.22*Math.exp(-r2)*Math.max(0,1-2.2*z)*up;v.x-=dx/R*inn;v.z-=dz/R*inn;}
   v.y-=w.therm*0.07*prof;tu+=w.therm*0.28*q*up;}
- // turbulence: broad gusts from the slider, plus tighter chop from wakes, rotor and thermal edges
- const amp=(w.gust||0)*w.spd;
- if(amp||tu>0.02){
-  const xi=p.x-ux*w.spd*t,ze=p.z-uz*w.spd*t;let a=0,b=0,c=0,a2=0,b2=0,c2=0,i=0;
-  for(const [k,th,ph,A] of TW){const arg=k*(xi*Math.cos(th)+ze*Math.sin(th))+0.9*k*y,s1=Math.sin(arg+ph),s2=Math.sin(arg*1.13+ph*2.1+1),s3=Math.sin(arg*0.91+ph*1.7+2);a+=A*s1;b+=A*s2;c+=A*s3;
-   if(i++>1){a2+=s1;b2+=s2;c2+=s3;}}
-  const slow=0.5*Math.sin(0.23*t)+0.3*Math.sin(0.61*t+1);
-  v.x+=amp*(0.55*a+0.35*slow)*ux-0.4*amp*b*uz;v.z+=amp*(0.55*a+0.35*slow)*uz+0.4*amp*b*ux;v.y+=amp*0.35*c*up;
-  if(tu>0.02){v.x+=tu*0.55*a2;v.z+=tu*0.55*b2;v.y+=tu*0.38*c2*Math.min(1,y/6);}
- }
+ // gusts from the slider, a little roughness through the whole warm layer, and tighter chop from wakes, rotor and thermal edges
+ const sw=Math.hypot(AIR.sigW(y,w.spd,w.gust||0),FAR&&relief(p.x,p.z)<FAR.lk?0:.14*(w.therm||0)*cl(1.3-y/ZI,0,1));
+ if(sw>.001||tu>.02){const g=AIR.gust(p.x-ux*w.spd*t,y,p.z-uz*w.spd*t,t,sw,tu>.02?tu:0);v.x+=g.a*ux-g.b*uz;v.z+=g.a*uz+g.b*ux;v.y+=g.c*Math.min(1,y/8);}
  return v;
 }
 const slack=y=>Math.sign(y)*Math.max(0,Math.abs(y)-0.2)/0.8;
@@ -597,7 +586,7 @@ S.thr=S.thrEff=cl(0.3*64/AC.E.hp*(P.eng?AC.mass/450:1),0.15,0.4);S.rpm=AC.E.rpm*
  }
 }
 build();
-return{far:()=>FAR,rev,airSig,setField,FIELDS,GRID:{GX,GZ0,GZ1,GS,NX,NZ},fld:()=>FLD,surf,PS,S,step,hopper,feel,autoTrim,trimFor,wreck,place,windAt,ground,relief,hill,ENV,cellsNear,ZI,build,AC,CFG,TUNE};
+return{far:()=>FAR,rev,airSig,setField,FIELDS,GRID:{GX,GZ0,GZ1,GS,NX,NZ},fld:()=>FLD,surf,PS,S,step,hopper,feel,autoTrim,trimFor,wreck,place,windAt,ground,relief,hill,ENV,cellsNear,ZI,air:AIR,build,AC,CFG,TUNE};
 }
 //PHYS-END
 if(typeof module!=='undefined'){module.exports=createSim;createSim.std=!!process.env.STD;try{new Function('createSim',require('fs').readFileSync(__dirname+'/nztn_data.js','utf8'))(createSim);}catch(e){}}
